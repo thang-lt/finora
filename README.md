@@ -4,11 +4,11 @@
 
 ## Dùng ngay
 
-Giao diện xanh trầm đã được áp dụng vào bản chính. Bản chính tiếp tục dùng khóa localStorage `pfm.data.v1`. Dữ liệu đã nhập trong bản xem thử `Finora-Design.html` dùng khóa riêng `pfm.design.v1`. Nếu cần chuyển dữ liệu đó, xuất JSON từ bản xem thử rồi nhập vào bản chính, sau khi xuất bản sao của dữ liệu hiện tại.
+Giao diện xanh trầm đã được áp dụng vào bản chính. Bản mở trực tiếp dùng khóa localStorage `pfm.data.v1`. Dữ liệu đã nhập trong bản xem thử `Finora-Design.html` dùng khóa riêng `pfm.design.v1`. Nếu cần chuyển dữ liệu đó, xuất JSON từ bản xem thử rồi nhập vào bản chính, sau khi xuất bản sao của dữ liệu hiện tại.
 
 Mở **Finora.html** bằng trình duyệt hiện đại. Có thể mở **index.html** trong thư mục mã nguồn nếu giữ đầy đủ các tệp bên cạnh.
 
-1. Khám phá bảng tổng quan với 12 tháng dữ liệu mẫu.
+1. Hồ sơ mới bắt đầu trống. Chọn **Dữ liệu → Xem dữ liệu mẫu** nếu muốn khám phá 12 tháng minh họa.
 2. Bấm **Dữ liệu mẫu → Bắt đầu** để chuyển sang hồ sơ cá nhân trống. Thao tác này xóa cả các chỉnh sửa trong bản mẫu.
 3. Điền tên, nhóm và giá trị hiện tại của từng khoản. Nhập số tiền nguyên theo đồng, kể cả khoản nợ cũng nhập số dương. Dùng **Thêm khoản** để nhập nhiều tài khoản trong cùng nhóm. Bấm **Lưu cập nhật**.
 4. Sang tháng mới, chọn **Cập nhật tài sản** và chuyển tháng bằng mũi tên. Ứng dụng sao chép kỳ gần nhất trước đó. Sửa các số dư đã thay đổi rồi lưu. Nhấn Enter tại ô giá trị để chuyển sang khoản kế tiếp.
@@ -17,9 +17,9 @@ Mở **Finora.html** bằng trình duyệt hiện đại. Có thể mở **index
 
 ## Cách đọc số liệu
 
-Mỗi dòng cổ phiếu có thể ghi một mã riêng, ví dụ FPT hoặc VNM. Mỗi dòng vàng có thể ghi một loại riêng, ví dụ vàng miếng SJC hoặc nhẫn 9999. Mã và loại được giữ khi sao chép tháng hoặc sao lưu. CSV có mã hoặc loại dùng định dạng Finora v3, thêm cột **Mã cổ phiếu / Loại vàng**. Ứng dụng vẫn nhập được CSV v1 và v2. Ô nhập giữ nguyên ký tự bạn gõ. Thành tiền và các số tổng hợp hiển thị dấu phân cách hàng nghìn.
+Ứng dụng không lưu trường mã cổ phiếu và loại vàng riêng. Khi mở dữ liệu cũ hoặc nhập bản sao lưu JSON/CSV v3, hai thông tin này được loại bỏ; tên khoản, số dư, số lượng và đơn giá được giữ lại. Ô nhập giữ nguyên ký tự bạn gõ. Thành tiền và các số tổng hợp hiển thị dấu phân cách hàng nghìn.
 
-Với **Cổ phiếu** và **Vàng**, chọn **Số lượng × đơn giá** hoặc **Nhập tổng tiền**. Tạo một dòng riêng cho từng mã hoặc loại vàng. Nhập số cổ phiếu nguyên và giá mỗi cổ phiếu theo đồng. Vàng cho phép số lẻ như 1,5 chỉ, tối đa 6 chữ số thập phân. Đơn vị có thể là chỉ, lượng hoặc gram. Nhập giá ứng với đơn vị đó. Việc chuyển đơn vị không tự quy đổi. Ứng dụng làm tròn thành tiền đến đồng và sao chép số lượng cùng giá sang tháng mới. Chuyển về nhập tổng tiền rồi lưu sẽ chỉ giữ tổng giá trị.
+Với **Cổ phiếu** và **Vàng**, chọn **Số lượng × đơn giá** hoặc **Nhập tổng tiền**. Tạo một dòng riêng cho từng khoản. Nhập số cổ phiếu nguyên và giá mỗi cổ phiếu theo đồng. Vàng cho phép số lẻ như 1,5 chỉ, tối đa 6 chữ số thập phân. Đơn vị có thể là chỉ, lượng hoặc gram. Nhập giá ứng với đơn vị đó. Việc chuyển đơn vị không tự quy đổi. Ứng dụng làm tròn thành tiền đến đồng và sao chép số lượng cùng giá sang tháng mới. Chuyển về nhập tổng tiền rồi lưu sẽ chỉ giữ tổng giá trị.
 
 Trong **Tổng quan**, biểu đồ **Phân bổ tài sản theo tháng** dùng các cột chồng. Chọn **Tỷ trọng** để so sánh cơ cấu hoặc **Giá trị** để so sánh số tiền. Di chuột hoặc chạm một cột để xem số dư và tỷ lệ từng nhóm của tháng đó. Dấu gạch ngang cho biết tháng chưa được cập nhật.
 
@@ -32,22 +32,34 @@ Trong **Chi tiết tài sản**, chọn một dòng để xem biểu đồ biế
 
 ## Dữ liệu và sao lưu
 
-Ứng dụng lưu dữ liệu trong localStorage của trình duyệt với khóa `pfm.data.v1`. Dữ liệu lưu cục bộ và tệp xuất không được mã hóa. Nên dùng hồ sơ trình duyệt riêng, tránh chế độ ẩn danh và giữ bản sao JSON ở nơi an toàn. Trình duyệt có thể giới hạn lưu trữ khi mở tệp trực tiếp. Đổi trình duyệt, đường dẫn tệp, địa chỉ web hoặc thiết bị có thể tạo vùng lưu khác. Xuất và nhập lại để chuyển dữ liệu.
+Bản web lưu hồ sơ trong IndexedDB. Lần đầu mở trên cùng địa chỉ và trình duyệt, Finora kiểm tra và sao chép dữ liệu từ khóa localStorage `pfm.data.v1`, giữ nguyên bản cũ. Bản mở trực tiếp bằng tệp HTML tiếp tục dùng localStorage. Khi chuyển từ tệp sang web, hãy xuất JSON rồi nhập trên web. Dữ liệu lưu cục bộ và tệp xuất không được mã hóa. Nên dùng hồ sơ trình duyệt riêng, tránh chế độ ẩn danh và giữ bản sao JSON ở nơi an toàn. Trình duyệt có thể giới hạn lưu trữ khi mở tệp trực tiếp. Đổi trình duyệt, đường dẫn tệp, địa chỉ web hoặc thiết bị có thể tạo vùng lưu khác. Xuất và nhập lại để chuyển dữ liệu.
 
 JSON là định dạng sao lưu đầy đủ. CSV của Finora dùng UTF-8. **Finora v1** gồm sáu cột. Khi có khoản định giá theo số lượng, **Finora v2** thêm ba cột số lượng, đơn vị và đơn giá. Cả hai định dạng đều nhập được. Khi chỉnh bằng bảng tính, giữ nguyên tiêu đề, dòng nhận dạng, mã khoản, kỳ YYYY-MM và tên nhóm. Dùng số nguyên không có dấu phân cách ở cột giá trị và đơn giá. Thành tiền phải khớp với số lượng nhân đơn giá sau khi làm tròn đến đồng. Dùng dấu phẩy hoặc chấm phẩy để tách cột. Tối đa 1.200 tháng, 500 khoản mỗi tháng, tên khoản tối đa 100 ký tự, tùy dung lượng trình duyệt.
 
+## Đồng bộ tùy chọn
+
+Xem [cấu hình SQLite và Google](SERVER.md). Chọn **Dữ liệu → Đồng bộ thiết bị → Tiếp tục với Google**, kiểm tra email rồi chọn **Đồng bộ ngay**. Thanh tài khoản hiển thị email và trạng thái đồng bộ. Chọn email để đăng xuất. Mỗi tài khoản đã liên kết có hồ sơ riêng trong IndexedDB. Khi mở lại trang, Finora phải xác minh được phiên để mở hồ sơ đó. Nếu chưa đăng nhập, ứng dụng dùng hồ sơ khách. Đăng xuất ẩn hồ sơ đã liên kết nhưng không mã hóa hoặc xóa bản lưu trên máy. Dùng hồ sơ trình duyệt riêng trên máy dùng chung.
+
+Finora kiểm tra khi mở trang, quay lại tab, có mạng trở lại hoặc sau khi lưu. Mỗi lần kiểm tra tải cả hồ sơ và so sánh với bản đã đồng bộ gần nhất. Mỗi tháng và mục tiêu năm được so sánh riêng, kể cả khi bị xóa. Nếu có khác biệt cần quyết định, chọn **Đồng bộ ngay**. Có thể tải hai bản trước lần hợp nhất có xác nhận gần nhất từ cửa sổ đồng bộ. Nhập tệp thay thế hồ sơ cá nhân cũng có thể đồng bộ các thao tác xóa.
+
+Chế độ ngoại tuyến hỗ trợ chỉnh sửa trang đang mở. Bản web chưa lưu bộ mã ứng dụng để khởi động lại khi mất mạng.
+
 ## Phát triển
 
-Dự án dùng HTML, CSS, JavaScript và SVG thuần. Các lệnh dưới đây chạy trong thư mục dự án bằng Node.js 22 trở lên. Không cần cài gói bên ngoài.
+Dự án dùng HTML, CSS, JavaScript và SVG thuần. Các lệnh dưới đây chạy trong thư mục dự án bằng Node.js 24.2 trở lên. Chạy `npm ci` để cài thư viện máy chủ và kiểm thử.
 
 | Lệnh | Công dụng |
 | --- | --- |
+| `npm start` | Chạy Node.js và API đồng bộ. Cấu hình Google trong `.env` để bật đồng bộ. |
 | `node server.cjs` | Mở máy chủ tại http://127.0.0.1:4173 để dùng địa chỉ ổn định. Nhấn Ctrl+C để dừng. |
 | `node --test` | Chạy các kiểm thử tính toán, lưu trữ, xuất nhập và hiển thị. |
 | `node build.cjs` | Tạo lại Finora.html từ index.html và các tệp nguồn. |
 
 | Thành phần | Trách nhiệm |
 | --- | --- |
+| local.js, sync.js | Lưu cục bộ, chuyển dữ liệu và hợp nhất theo kỳ |
+| cloud.js, sync-ui.js | Đăng nhập Google, API và giao diện đồng bộ |
+| server.mjs, auth.mjs, profiles.mjs | Máy chủ, Better Auth và lưu hồ sơ SQLite |
 | model.js | Tổng hợp số liệu, tiến độ và chuỗi thời gian |
 | storage.js | Kiểm tra cấu trúc, lưu trữ, JSON và CSV |
 | shared.js | Định dạng, nhóm tài sản, biểu tượng, dữ liệu mẫu |

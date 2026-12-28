@@ -1,0 +1,10 @@
+// Inline only local resources so the exported app also runs without a server.
+const fs = require('node:fs')
+const path = require('node:path')
+const read = file=>fs.readFileSync(path.join(__dirname,file),'utf8')
+const html=read('index.html')
+  .replace(/<link rel="stylesheet" href="([\w-]+\.css)">/g,(_,name)=>`<style>\n${read(name)}\n</style>`)
+  .replace(/<script src="([\w-]+\.js)"><\/script>/g,(_,name)=>`<script>\n${read(name)}\n</script>`)
+if (/<script src=|<link rel="stylesheet"/.test(html)) throw Error('Missing resource')
+fs.writeFileSync(path.join(__dirname,'Finora.html'),html)
+console.log('Built Finora.html')

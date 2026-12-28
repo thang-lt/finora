@@ -1,0 +1,3027 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#145b46">
+  <title>Finora · Quản lý tài sản cá nhân</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%23104b40%22%2F%3E%3Cpath%20fill%3D%22%23f5fff9%22%20d%3D%22M10%2031V15a6%206%200%200%201%206-6h13l-5%205h-7a2%202%200%200%200-2%202v10z%22%2F%3E%3Cpath%20fill%3D%22%2370dbad%22%20d%3D%22M17%2019h10l-5%205h-5z%22%2F%3E%3Cpath%20fill%3D%22%23f6c76a%22%20d%3D%22M26%2016l6-6v6z%22%2F%3E%3C%2Fsvg%3E">
+  <style>
+:root{
+  color-scheme:light;
+  --ink:#191b30;--muted:#73778b;--purple:#6545ed;--line:#e7e8f0;
+  --gap:20px;--pad:24px;
+  font:15px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  color:var(--ink);background:#f6f7fb;
+  -webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+body,h1,h2,p{margin:0}
+body:has(dialog[open]){overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button,select,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,a{transition:color .16s,background-color .16s,border-color .16s}
+button{border:0;padding:0;background:none}
+a{color:inherit;text-decoration:none}
+svg{display:block;flex-shrink:0}
+:focus-visible{outline:3px solid #aa96fc;outline-offset:3px}
+h1,h2,.balance,.logo,.donut strong{font-weight:700;letter-spacing:-.035em;line-height:1.25}
+h1{font-size:clamp(25px,2.2vw,32px)}
+h2{font-size:19px;letter-spacing:-.025em}
+strong{font-weight:650}
+.wrap{width:min(91%,1320px);margin-inline:auto}
+#top{background:white;border-bottom:1px solid var(--line)}
+.topbar,.logo,nav,nav a,.controls,.data-menu,.toolbar,.heading,.heading-title,.btn,.demo,
+.stat-label,.comparison,.achievement,.panel-head,.legend,.legend span,.metric,.picker,.link,.cat,.share,
+#footer,#footer span,.popup-head,.popup-foot,.year,.month-foot,.month-foot span,.option,.progress-text{
+  display:flex;align-items:center
+}
+.topbar,.panel-head,.heading,#footer,.popup-head,.month-foot,.progress-text{justify-content:space-between}
+.topbar{height:76px;gap:20px}
+.logo{font-size:27px;letter-spacing:-1.25px;gap:8px;font-weight:750}
+nav{height:100%;gap:clamp(18px,2.5vw,42px)}
+nav a{font-weight:550;color:#65697e;gap:9px;position:relative;height:100%;padding:0 3px}
+nav a[aria-current],nav a:hover,.icon-btn:hover,.data-menu:hover{color:var(--purple)}
+nav a[aria-current]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:4px;background:var(--purple)}
+.controls{gap:17px}
+.divider{width:1px;height:23px;background:var(--line)}
+.icon-btn,.tile{display:inline-grid;place-items:center;flex-shrink:0}
+.icon-btn{width:34px;height:34px;border-radius:9px;color:var(--muted)}
+.icon-btn:hover{background:#f4f2ff}
+.controls .icon-btn{color:#555970}
+.controls .icon-btn svg{width:22px;height:22px}
+.data-menu{gap:9px;font-size:14px;font-weight:600;color:#45495f;min-height:42px}
+#main{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+.heading{margin:32px 0 5px;gap:18px}
+.heading-title{gap:15px}
+.demo{font-size:12px;font-weight:600;color:#6854c0;gap:7px;background:#ece9ff;border-radius:20px;padding:5px 10px;white-space:nowrap}
+.demo:hover{background:#e0daff}
+.demo i,.months i,.month-foot i{background:#8263fa;width:6px;height:6px;border-radius:100%}
+.toolbar{gap:12px}
+.btn,.picker{background:white;border:1px solid #dbdee9;border-radius:10px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;font-size:14px;min-height:43px;justify-content:center;padding:0 16px;gap:9px;box-shadow:0 1px 2px #14143905}
+.btn:hover,.picker:hover{border-color:#bfb3ff;background:#fcfbff}
+.month{color:#36394e;gap:10px}
+.month svg:last-child{margin-left:5px}
+.primary{background:var(--purple);border-color:var(--purple);color:white;box-shadow:0 3px 7px #6444f01f}
+.primary:hover{background:#5433db;border-color:#5433db}
+.danger,.danger:hover{color:white;background:#d53a56;border-color:#d53a56}
+.summary,.panels{display:grid;gap:var(--gap)}
+.summary{grid-template-columns:1.16fr 1fr 1fr 1fr}
+.panel{min-width:0;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 5px #25245704,0 1px 2px #25245702;padding:var(--pad)}
+.stat{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;padding:21px var(--pad);min-height:161px;gap:12px}
+.stat-label{font-size:15px;gap:10px;color:#53586d;font-weight:550;letter-spacing:-.01em}
+.tile{width:35px;height:35px;border-radius:11px;background:#efebff;color:var(--purple)}
+.net{background:linear-gradient(115deg,#5c38e5,#7351fa 90%);color:white;border:0;padding-block:22px}
+.net .tile{background:#ffffff26;color:white}
+.net .stat-label{color:white}
+.net>*:not(svg){position:relative}
+.waves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.assets .tile{color:#0ba580;background:#def9f1}
+.debt .tile{color:#ee5874;background:#ffeaef}
+.goal .tile{color:#ef950c;background:#fff2d8}
+.stat .icon-btn{margin-left:auto;margin-right:-7px}
+.balance{font-size:clamp(23px,2.03vw,31px);overflow-wrap:anywhere;font-variant-numeric:lining-nums;letter-spacing:-.04em}
+.balance.long{font-size:clamp(18px,1.6vw,23px)}
+.comparison{color:var(--muted);font-size:13px;gap:8px;min-height:24px;margin-top:auto}
+.net .comparison{color:#f2efff}
+.delta{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;padding:3px 8px;border-radius:7px;font-size:13px;line-height:18px;font-weight:650}
+.delta svg{stroke-width:2.4}
+.positive{color:#058960;background:#e0f8ef}
+.negative{color:#d74560;background:#ffebef}
+.flat{color:#5c667a;background:#f1f3f9}
+.net .delta{background:#ffffff29;color:white}
+.achievement{gap:9px;flex-wrap:wrap;align-items:baseline}
+.achievement span{font-size:14px;color:var(--muted);font-weight:500}
+.bar{display:block;background:#eeedf6;height:8px;border-radius:8px;overflow:hidden}
+.bar i{display:block;background:var(--purple);height:100%;border-radius:inherit}
+.stat .bar{margin:auto 0 8px}
+.link{display:inline-flex;gap:6px;font-size:14px;color:var(--purple);font-weight:600}
+.link:hover{color:#4324cd;text-decoration:underline}
+.set-goal{margin:auto 0}
+.panels{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.trend,.allocation,.target{display:flex;flex-direction:column;min-height:353px}
+.panel-head{min-height:34px;gap:8px}
+.picker,.metric{position:relative;gap:7px}
+.picker{font-size:13px;font-weight:500;border-color:var(--line);border-radius:8px;color:#45495f}
+.picker select,.metric select{border:0;background:none;appearance:none;padding:7px 32px 7px 12px;outline-offset:1px;border-radius:inherit}
+.picker svg,.metric svg{position:absolute;right:9px;pointer-events:none}
+.metric select{padding:0 18px 0 0;field-sizing:content}
+.metric svg{right:0}
+.legend{gap:21px;margin-top:12px;color:#676d83;font-size:13px}
+.legend span{gap:8px}
+.legend b{width:19px;height:2px;background:repeating-linear-gradient(90deg,#f3a329 0 5px,transparent 5px 7px)}
+.metric i,.dot{display:block;background:var(--purple);border-radius:50%;width:10px;height:10px;flex-shrink:0}
+.plot{position:relative;flex:1;min-height:185px;margin:28px 13px 32px var(--label);font-size:12px;color:var(--muted)}
+.grid-line,.goal-line,.area,.xlabel,.hit,.grid-line span,.hit i,.tip{position:absolute}
+.grid-line,.goal-line{left:0;width:100%;height:1px}
+.grid-line{background:repeating-linear-gradient(90deg,#e4e5ed 0 4px,transparent 4px 7px)}
+.grid-line span{right:calc(100% + 12px);transform:translateY(-50%);white-space:nowrap}
+.goal-line{background:repeating-linear-gradient(90deg,#ffae35 0 6px,transparent 6px 11px);height:1.5px}
+.area{inset:0;width:100%;height:100%;overflow:visible}
+.xlabel{bottom:-32px;transform:translateX(-50%)}
+.one-month{position:absolute;top:25%;left:50%;transform:translate(-50%,-50%);text-align:center;width:max-content;max-width:85%;padding:5px 9px;border-radius:8px;background:#f6f4ff;color:#5b46a7}
+.hit{top:0;height:100%;transform:translateX(-50%);z-index:1;max-width:80px}
+.hit i{top:var(--pos);left:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:white;border:2.4px solid var(--curve)}
+.hit:hover,.hit:focus-visible,.hit:focus{z-index:2}
+.hit.last i,.hit:is(:hover,:focus) i{background:var(--curve);border:2px solid white;width:12px;height:12px;box-shadow:0 0 0 4px color-mix(in srgb,var(--curve) 17%,transparent)}
+.tip{display:none;top:var(--pos);left:50%;transform:translate(-50%,calc(-100% - 12px));background:#24223a;border-radius:10px;color:#e5e2fa;font-size:12px;text-align:left;padding:10px 13px;white-space:nowrap;pointer-events:none;box-shadow:0 5px 12px #22174420}
+.tip.start{transform:translate(-12%,calc(-100% - 12px))}
+.tip.end{transform:translate(-88%,calc(-100% - 12px))}
+.tip strong{display:block;font-size:14px;color:white}
+.hit:is(:hover,:focus) .tip{display:block}
+.placeholder{display:grid;place-items:center;flex:1;color:var(--muted);text-align:center}
+.allocation .icon-btn{margin-right:-6px}
+.distribution{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:clamp(16px,1.9vw,35px);flex:1;padding-top:15px}
+.donut{width:100%;max-width:229px;margin:auto;position:relative}
+.donut svg{width:100%;height:auto}
+.donut div{position:absolute;inset:0;pointer-events:none;display:grid;align-content:center;text-align:center;gap:5px}
+.donut span{color:var(--muted);font-size:13px}
+.donut strong{font-size:clamp(18px,1.55vw,24px)}
+.breakdown{display:grid;gap:3px}
+.breakdown button{display:flex;align-items:center;gap:10px;font-size:14px;min-height:34px;color:#51556a;text-align:left}
+.breakdown button:hover{color:var(--purple)}
+.breakdown strong{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums}
+.table-panel{padding:0;overflow:hidden}
+.table-panel .panel-head{padding:19px var(--pad)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-spacing:0;text-align:left;white-space:nowrap;font-size:14px}
+th,td{padding:13px var(--pad);border-top:1px solid #eeeff5}
+th{background:#f9fafc;font-weight:550;color:#70768a;font-size:13px}
+td{color:#474c63}
+td strong,.cat,.name{color:var(--ink);font-weight:600}
+td:last-child,th:last-child{text-align:right}
+tr[data-action]{cursor:pointer}
+tbody tr:hover{background:#fbfaff}
+.cat{gap:12px}
+.share{gap:10px}
+.share .bar{width:75px;height:6px}
+.spark{width:100px;height:30px}
+.name{max-width:300px;overflow-wrap:anywhere;white-space:normal}
+#footer{padding:23px 0 32px;font-size:13px;color:var(--muted);gap:12px}
+#footer span{gap:7px}
+#footer .link{font-size:13px}
+.target .balance{margin:22px 0}
+.progress-text{margin-top:20px;color:#575971;gap:10px}
+.progress-text strong{color:var(--ink)}
+.target .bar{margin-top:10px}
+.target p,.empty p,#popup p{color:#676d80;line-height:1.65;margin:14px 0 20px}
+.empty{padding:70px var(--pad);text-align:center}
+.empty .tile{width:54px;height:54px;border-radius:16px;margin-bottom:18px}
+.empty .btn{margin:5px}
+.warning,.error{color:#ba334f;overflow-wrap:anywhere}
+.warning{padding-top:16px}
+#popup{color:inherit;border:0;width:min(450px,94vw);max-width:none;padding:26px;border-radius:20px;box-shadow:0 18px 70px #16133136;max-height:90dvh}
+#popup::backdrop{background:#15152f66;backdrop-filter:blur(3px)}
+.popup-head h2{font-size:21px}
+.popup-head .icon-btn{margin-right:-7px}
+.popup-foot{margin-top:24px;justify-content:flex-end;gap:10px}
+#popup p{overflow-wrap:anywhere}
+#popup label{font-size:14px;font-weight:600}
+#amount,#year{background:white;border-radius:10px;border:1px solid #dedaed;font-weight:600;text-align:center;padding:8px}
+#amount{width:100%;text-align:left;padding:12px 14px;margin-top:6px}
+.option{gap:13px;width:100%;text-align:left;padding:14px 4px;border-top:1px solid var(--line)}
+.option:hover{background:#faf9ff}
+.option>svg{margin-left:auto}
+#popup small{font-size:13px;display:block;color:var(--muted);margin-top:3px}
+#popup>small{margin-top:15px}
+.year{justify-content:space-between;margin:22px 0 14px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.months .btn{font-weight:500;padding:0 5px;gap:5px}
+.months .selected{color:var(--purple);background:#f3efff;border-color:var(--purple)}
+.month-foot{margin-top:20px;font-size:13px;color:var(--muted)}
+.month-foot span{gap:6px}
+.error:not(:empty){margin-top:12px;font-size:14px}
+#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:13px 20px;background:#25253d;border-radius:12px;color:white;transition:.2s;z-index:10;text-align:center;max-width:90vw;width:max-content}
+#toast.show{transform:translate(-50%,0);opacity:1}
+
+/* Monthly balances use a stable category order so bands line up across months. */
+.monthly .panel-head{flex-wrap:wrap;gap:14px}
+.monthly-tools,.switch,.month-total,.group-summary,.group-footer{display:flex;align-items:center}
+.monthly-tools{gap:14px}
+.switch{border-radius:9px;background:#f2f3f8;padding:3px;font-size:13px;font-weight:600;color:#686c80}
+.switch button{padding:6px 14px;border-radius:7px}
+.switch [aria-pressed=true]{color:var(--purple);background:white;box-shadow:0 1px 4px #1d15451c}
+.monthly>.placeholder,.group-trend>.placeholder{min-height:190px}
+.monthly-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,32%);gap:26px;margin-top:22px}
+.stack-plot{position:relative;min-height:205px;margin:12px 0 32px 45px;color:var(--muted);font-size:12px}
+.stack-plot.currency{margin-left:72px}
+.columns{display:flex;position:absolute;inset:0}
+.stack-column{position:relative;flex:1;display:flex;justify-content:center;min-width:0}
+.stack{width:58%;max-width:72px;display:flex;flex-direction:column-reverse;border-radius:7px 7px 3px 3px;overflow:hidden}
+.stack i{display:block;box-shadow:inset 0 1px 0 #ffffffc9;flex:none}
+.stack i:last-child{border-radius:6px 6px 0 0;box-shadow:none}
+.stack-label{position:absolute;top:calc(100% + 7px);padding:3px 7px;border-radius:6px}
+.stack-column[aria-pressed=true] .stack-label{background:#ede9ff;color:#5739d2;font-weight:700}
+.stack-column[aria-pressed=true] .stack{width:68%}
+.bar-zero{padding-bottom:5px}
+.month-facts{border-left:1px solid var(--line);padding-left:24px;align-content:center}
+.month-total,.group-summary{justify-content:space-between;gap:10px}
+.month-total{font-size:14px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:7px;flex-wrap:wrap}
+.month-total span{font-weight:600;color:#575b73}
+.month-total strong{font-size:17px;letter-spacing:-.03em}
+.month-item{display:grid;align-items:center;grid-template-columns:auto 1fr auto 50px;gap:9px;color:#55596c;font-size:13px;min-height:31px;font-variant-numeric:tabular-nums}
+.month-item strong{text-align:right;color:var(--ink)}
+.month-facts .placeholder{font-size:13px;min-height:120px}
+#popup:has(.group-trend){width:min(690px,95vw)}
+.group-summary{margin:20px 0 4px;flex-wrap:wrap}
+.group-summary span,.group-diff{font-size:13px;color:var(--muted)}
+.group-summary strong{display:block;margin-top:3px}
+.group-trend .plot{min-height:clamp(170px,30vh,255px);margin-block:38px 50px}
+.group-footer{border-top:1px solid var(--line);padding-top:17px;justify-content:flex-end}
+
+</style>
+  <style>
+@media(max-width:1199px){
+  :root{--gap:16px;--pad:19px}
+  .wrap{width:94%}
+  .distribution{grid-template-columns:1fr 1fr;gap:14px}
+  .panels{grid-template-columns:1.27fr 1fr}
+  .breakdown button{font-size:13px;gap:7px}
+  .comparison{font-size:12px}
+  .donut span{font-size:12px}
+  .stat-label{font-size:14px;gap:8px}
+  .achievement span{font-size:13px}
+  .summary{grid-template-columns:1.1fr 1fr 1fr 1fr}
+}
+@media(max-width:1020px){
+  :root{--gap:14px;--pad:16px}
+  .heading{margin:25px 0 3px}
+  .topbar{height:68px;gap:12px}
+  nav{gap:15px}
+  nav a{font-size:14px;gap:6px}
+  .controls{gap:9px}
+  .logo{font-size:24px}
+  .logo svg{width:32px}
+  .stat-label{gap:6px;font-size:13px}
+  .stat-label .tile{height:30px;width:30px}
+  .balance{font-size:21px}
+  .stat{min-height:145px;padding:18px 14px}
+  .comparison{gap:5px}
+  .delta{font-size:12px;padding:2px 5px}
+  .trend,.allocation{min-height:335px}
+  .breakdown button{font-size:12px;gap:5px}
+  .donut strong{font-size:16px}
+  .distribution{gap:10px}
+  .panels{grid-template-columns:1.19fr 1fr}
+  .plot{font-size:11px}
+  h2{font-size:18px}
+}
+@media(max-width:899px){
+  .summary{grid-template-columns:1fr 1fr}
+  .panels{grid-template-columns:1fr}
+  .stat{padding:19px;gap:8px;min-height:140px}
+  .stat-label{font-size:15px;gap:9px}
+  .balance{font-size:25px}
+  .distribution{grid-template-columns:1fr 1fr;gap:8%;padding:14px 5% 4px}
+  .breakdown button{font-size:14px;gap:10px}
+  .allocation,.target{min-height:250px}
+  .donut strong{font-size:21px}
+  .heading{flex-wrap:wrap;gap:14px}
+  .heading-title{gap:9px}
+  .toolbar{gap:8px}
+  .btn{padding:0 12px;gap:7px}
+  nav{gap:9px}
+  .controls{gap:5px}
+  .divider{display:none}
+  .data-menu{gap:6px}
+  .table-panel .panel-head{padding:12px var(--pad)}
+}
+@media(max-width:760px){
+  .wrap{width:calc(100% - 36px)}
+  .topbar{height:auto;flex-wrap:wrap;gap:0}
+  .logo{height:59px}
+  .controls{gap:14px}
+  .divider{display:block}
+  nav{order:3;width:100%;justify-content:space-between;height:47px}
+  nav a{font-size:14px;padding:0;gap:6px}
+  nav a svg{width:17px}
+  .heading{margin:20px 0 2px;display:grid;grid-template-columns:minmax(0,1fr)}
+  .toolbar{display:grid;grid-template-columns:1fr 1fr}
+  .heading-title{justify-content:space-between}
+  .month svg:last-child{margin:0}
+  .btn{font-size:14px}
+  #footer{flex-wrap:wrap}
+}
+@media(max-width:560px){
+  :root{--pad:15px;--gap:12px}
+  .wrap{width:calc(100% - 28px)}
+  .heading{gap:16px}
+  h1{font-size:23px}
+  .demo{font-size:11px;gap:5px;padding:5px 8px}
+  .btn{padding:0 8px;font-size:13px;gap:6px;min-height:41px}
+  .toolbar .btn svg{width:16px}
+  nav a{font-size:13px;gap:5px}
+  .summary{gap:10px}
+  .stat{gap:9px;padding:13px 12px;min-height:120px}
+  .stat-label{font-size:13px;gap:6px}
+  .stat-label .tile{height:26px;width:26px;border-radius:8px}
+  .stat-label .tile svg{width:16px}
+  .goal .icon-btn{height:26px;width:24px}
+  .goal .icon-btn svg{width:14px}
+  .balance{font-size:clamp(16px,4.7vw,23px)}
+  .balance.long{font-size:15px}
+  .comparison{font-size:11px;flex-wrap:wrap;line-height:1.25;gap:4px}
+  .delta{font-size:11px;padding:1px 4px;gap:1px}
+  .delta svg{width:11px}
+  .achievement{gap:5px}
+  .achievement span{font-size:12px}
+  .panel{border-radius:14px}
+  .trend{min-height:305px}
+  .plot{margin:24px 10px 28px var(--label);min-height:160px;font-size:10px}
+  .legend{gap:12px;font-size:12px;margin-top:8px}
+  .xlabel{bottom:-26px}
+  .picker select{font-size:12px}
+  .hit{max-width:50px}
+  .hit i{width:7px;height:7px;border-width:2px}
+  .grid-line span{right:calc(100% + 7px)}
+  .distribution{padding:10px 0 0;gap:12px;grid-template-columns:1fr 1fr}
+  .breakdown button{font-size:12px;gap:5px;min-height:29px}
+  .dot{height:8px;width:8px}
+  .donut strong{font-size:16px}
+  .donut span{font-size:11px}
+  .allocation{min-height:236px}
+  h2{font-size:17px}
+  .link{font-size:13px}
+  .table-panel .panel-head{padding-block:10px}
+  td,th{padding:11px 12px;font-size:13px}
+  .cat{gap:7px}
+  .cat .tile{width:28px;height:28px;border-radius:8px}
+  .share .bar{display:none}
+  #popup{padding:19px}
+  #footer{font-size:12px}
+  .popup-head h2{font-size:19px}
+}
+@media(max-width:400px){
+  nav a{font-size:12px;gap:3px}
+  nav a svg{width:15px}
+  .comparison{font-size:10px}
+  .stat{padding-inline:10px}
+  .stat-label{font-size:12px}
+  h1{font-size:21px}
+  .btn{font-size:12px;padding:0 6px;gap:4px}
+  .minor{display:none}
+  .donut strong{font-size:14px}
+  .breakdown button{font-size:11px}
+}
+@media(max-width:355px){
+  nav a svg,.month svg:first-child,.demo i{display:none}
+  .stat-label .tile{display:none}
+  .distribution{grid-template-columns:1fr}
+  .donut{width:170px}
+  .breakdown button{font-size:13px}
+  h1{font-size:18px}
+  .heading-title{gap:4px}
+  .stat{min-height:106px}
+}
+@media(max-width:700px){
+  table,tbody{display:block}
+  thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;border-top:1px solid var(--line);padding:14px var(--pad)}
+  tbody td{display:flex;align-items:center;border:0;padding:0;white-space:normal;overflow-wrap:anywhere;min-width:0}
+  tbody td:nth-child(even){justify-content:flex-end;text-align:right}
+  tbody td:first-child{color:var(--ink);font-weight:600}
+  .cat{text-align:left}
+  .cat .tile{width:26px;height:26px}
+  .cat .tile svg{width:16px}
+  tbody td:nth-child(3)::before{content:attr(data-label);font-size:12px;color:var(--muted);margin-right:7px}
+  [data-page="overview"] tbody td:nth-child(5),[data-page="overview"] tbody td:last-child{display:none}
+  :is([data-page="assets"],[data-page="goals"]) tbody td:last-child{grid-area:1/2;justify-self:end}
+  [data-page="assets"] tbody td:nth-child(2){grid-area:2/1;justify-content:start}
+  [data-page="assets"] tbody td:nth-child(3){grid-area:2/2;justify-self:end}
+  [data-page="assets"] tbody td:nth-child(3)::before{display:none}
+  [data-page="assets"] tbody td:nth-child(4){grid-column:1/-1;justify-content:space-between}
+  [data-page="assets"] tbody td:nth-child(4)::before{content:attr(data-label);color:var(--muted)}
+  :is([data-page="history"],[data-page="goals"]) tbody td:first-child{grid-area:1/1}
+  :is([data-page="history"],[data-page="goals"]) tbody td:last-child{grid-area:1/2}
+  :is([data-page="history"],[data-page="goals"]) tbody td:not(:first-child,:last-child){grid-column:1/-1;justify-content:space-between}
+  :is([data-page="history"],[data-page="goals"]) tbody td:not(:first-child,:last-child)::before{content:attr(data-label);font-size:12px;color:var(--muted)}
+  .table-panel .panel-head{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:960px){
+  .monthly-content{gap:16px;grid-template-columns:minmax(0,1fr) 310px}
+  .month-facts{padding-left:16px}
+  .month-item{font-size:12px;gap:6px}
+  .stack-label{padding:3px 4px}
+}
+@media(max-width:800px){
+  .monthly-content{grid-template-columns:minmax(0,1fr);gap:20px}
+  .month-facts{padding:14px 0 0;border:0;border-top:1px solid var(--line)}
+  .month-item{font-size:14px}
+  .month-total{padding-bottom:6px;margin-bottom:5px;border:0}
+}
+@media(max-width:560px){
+  .monthly-tools{width:100%;justify-content:space-between;gap:6px}
+  .switch button{padding:5px 10px}
+  .stack-plot{margin-left:34px;min-height:165px;font-size:10px}
+  .stack-plot.currency{margin-left:55px}
+  .stack-label{padding:3px 1px}
+  .stack,.stack i:last-child{border-radius:4px 4px 0 0}
+  .month-item{font-size:12px;grid-template-columns:auto 1fr auto 42px;min-height:28px}
+  .month-total strong{font-size:15px}
+  .group-trend .plot{min-height:190px}
+  .group-trend .tip strong{font-size:12px}
+  .group-trend .tip{padding:8px}
+}
+
+</style>
+  <style>
+.ed-modal, .ed-confirm {
+  --ed-primary: #6545ed;
+  --ed-border: #e7e7ef;
+  --ed-muted: #646679;
+  --ed-pad: 24px;
+  width: min(850px, 95vw);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  margin: auto;
+  color: #191929;
+  background: white;
+  box-shadow: 0 20px 90px #17133936;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+.ed-modal::backdrop, .ed-confirm::backdrop {
+  background: #12122e66;
+  backdrop-filter: blur(3px);
+}
+body:has(.ed-modal[open]) { overflow: hidden }
+.ed-form {
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+  max-height: 92dvh;
+}
+.ed-header, .ed-footer, .ed-toolbar, .ed-period, .ed-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ed-header { padding: 18px var(--ed-pad) 12px }
+.ed-header h2, .ed-confirm h3 { margin: 0; font-size: 20px; letter-spacing: -.4px }
+.ed-badge {
+  color: #6041cb;
+  background: #f2efff;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+}
+.ed-modal button {
+  cursor: pointer;
+  padding: 0;
+  border: none;
+  color: var(--ed-muted);
+  background: transparent;
+  font-weight: 600;
+  transition: background-color .15s, color .15s;
+}
+.ed-modal button:disabled { cursor: default; opacity: .45 }
+.ed-modal button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.ed-modal button:focus-visible, .ed-date:focus-within {
+  outline: 2px solid var(--ed-primary);
+  outline-offset: 1px;
+}
+.ed-icon { width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0 }
+.ed-modal button:hover:enabled { color: var(--ed-primary); background: #f4f2ff }
+.ed-modal .ed-remove:hover { color: #bd2a47; background: #fff0f3 }
+.ed-close { margin-left: auto }
+.ed-toolbar {
+  padding: 0 var(--ed-pad) 18px;
+  gap: 15px;
+  border-bottom: 1px solid var(--ed-border);
+}
+.ed-period { border: 1px solid var(--ed-border); border-radius: 10px; gap: 2px }
+.ed-date { position: relative; text-align: center; border-radius: 6px }
+.ed-month { border: 0; background: white; color: inherit; width: 150px }
+.ed-month-label { display: none; font-weight: 600 }
+.ed-custom-date .ed-month-label { display: block; min-width: 118px; padding: 5px }
+.ed-custom-date .ed-month { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.ed-hint { font-size: 13px; color: var(--ed-muted) }
+.ed-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 48px 10px;
+  padding-inline: var(--ed-pad);
+}
+.ed-labels, .ed-row {
+  display: grid;
+  grid-template-columns: 1.15fr minmax(175px, .9fr) 1fr 34px;
+  gap: 10px;
+  align-items: center;
+}
+.ed-labels {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 15px 0 10px;
+  background: white;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ed-muted);
+}
+.ed-labels span:last-child { text-align: right }
+.ed-rows { display: grid; gap: 10px }
+.ed-category { position: relative; min-width: 0 }
+.ed-symbol, .ed-arrow { display: flex; position: absolute; top: 50%; left: 11px; transform: translateY(-50%); pointer-events: none }
+.ed-arrow { left: auto; right: 9px; color: var(--ed-muted); transform: translateY(-50%) rotate(90deg) }
+.ed-row input, .ed-category select {
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  padding: 0 11px;
+  color: inherit;
+  font-size: 14px;
+  border: 1px solid #dfe0ea;
+  border-radius: 9px;
+  outline: none;
+  background: white;
+}
+.ed-category select {
+  appearance: none;
+  padding: 0 25px 0 35px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.ed-row .ed-value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums }
+.ed-row input:focus, .ed-category select:focus {
+  border-color: var(--ed-primary);
+  box-shadow: 0 0 0 3px #6545ed14;
+}
+.ed-row input[aria-invalid] { border-color: #d72c4c }
+.ed-actions { padding: 12px 0; justify-content: space-between }
+.ed-actions button { height: 36px; font-size: 13px; border-radius: 8px; padding: 0 9px }
+.ed-actions .ed-add { color: var(--ed-primary); background: #f7f6ff }
+.ed-error:not(:empty) { color: #a71c36; background: #fff0f3; padding: 10px var(--ed-pad); font-size: 13px }
+.ed-totals {
+  padding: 16px var(--ed-pad);
+  border-block: 1px solid var(--ed-border);
+  background: #f8f8fe;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  color: var(--ed-muted);
+  font-size: 12px;
+  gap: 10px;
+}
+.ed-totals strong { display: block; margin-top: 3px; font-size: 16px; color: #191929; overflow-wrap: anywhere }
+.ed-totals .ed-net { color: var(--ed-primary) }
+.ed-footer { justify-content: flex-end; padding: 16px var(--ed-pad) }
+.ed-footer .ed-start { color: var(--ed-primary); margin-right: auto; font-size: 13px; text-align: left }
+.ed-modal .ed-button { border-radius: 10px; border: 1px solid var(--ed-border); padding: 0 18px; height: 41px }
+.ed-modal .ed-primary { background: var(--ed-primary); border-color: var(--ed-primary); color: white }
+.ed-modal .ed-primary:hover:enabled { background: #5134d0; color: white }
+.ed-confirm { width: min(400px, 90vw); padding: var(--ed-pad) }
+.ed-confirm h3 { font-size: 18px }
+.ed-confirm p { margin: 7px 0 20px; color: var(--ed-muted) }
+.ed-confirm .ed-footer { padding: 0 }
+
+@media (max-width: 700px) {
+  .ed-modal, .ed-confirm { --ed-pad: 16px }
+  .ed-header { gap: 6px; padding-block: 12px 8px }
+  .ed-header h2 { font-size: 17px }
+  .ed-badge { font-size: 10px; padding-inline: 7px }
+  .ed-toolbar { flex-wrap: wrap; gap: 6px; padding-bottom: 10px }
+  .ed-hint { font-size: 12px }
+  .ed-form { max-height: 96vh; max-height: 96dvh }
+  .ed-scroll { scroll-padding-top: 12px }
+  .ed-labels { display: none }
+  .ed-rows { gap: 0 }
+  .ed-row { grid-template-columns: 1fr 1fr 34px; padding-block: 12px; gap: 8px }
+  .ed-row + .ed-row { border-top: 1px solid var(--ed-border) }
+  .ed-name { grid-column: 1 / span 2 }
+  .ed-remove { grid-row: 1; grid-column: 3 }
+  .ed-value { grid-column: 2 / span 2 }
+  .ed-category select { padding-inline: 28px 18px; font-size: 13px }
+  .ed-symbol { left: 7px }
+  .ed-arrow { right: 4px }
+  .ed-actions { padding: 0 0 10px }
+  .ed-totals { grid-template-columns: 1fr; gap: 3px; padding-block: 10px }
+  .ed-totals div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px }
+  .ed-totals strong { font-size: 13px; margin: 0 }
+  .ed-totals .ed-net { font-size: 15px }
+  .ed-footer { padding-block: 12px }
+  .ed-modal .ed-button { padding-inline: 14px }
+  .ed-footer .ed-start { font-size: 12px; max-width: 93px }
+  .ed-modal .ed-button { padding-inline: 9px; white-space: nowrap }
+}
+@media (max-height: 490px) {
+  .ed-form { display: block; overflow-y: auto }
+  .ed-scroll { overflow: visible }
+}
+
+</style>
+  <style>
+:root{--ink:#192f2a;--muted:#63726d;--purple:#116049;--line:#dfe5df;--pad:24px;--gap:18px;background:#f6f7f3;font-variant-numeric:tabular-nums}
+.wrap{width:min(92%,1260px)}
+:focus-visible{outline-color:#60a78d}
+#top{background:#fff}
+.topbar{height:70px;justify-content:flex-start;gap:clamp(36px,5vw,88px)}
+.logo{font:700 30px/1 Georgia,serif;letter-spacing:-1.6px;color:#123f33;gap:7px}
+nav{gap:clamp(19px,2.5vw,38px)}
+nav a{color:#576661;font-size:15px;font-weight:500}
+nav a[aria-current]{font-weight:650}
+nav a[aria-current]::after{height:2px}
+.controls{margin-left:auto;gap:12px}
+.controls .icon-btn,.data-menu{color:#354e44}
+.demo,.demo:hover{border-radius:0;background:none;gap:11px;font-size:13px;color:#64746d;font-weight:400;padding:4px 16px 4px 0;border-right:1px solid var(--line)}
+.demo strong{display:flex;align-items:center;gap:4px;color:var(--purple)}
+.demo:hover strong,.link:hover{color:#034f3c;text-decoration:underline}
+.btn,.picker,.stepper{border-color:#d6ded8;border-radius:8px;box-shadow:none}
+.btn:hover,.picker:hover,.icon-btn:hover,.stepper button:hover,.option:hover,tbody tr:hover{background:#eff5f0;border-color:#bdd0c4}
+.btn.primary,.ed-modal .ed-primary{background:#145f49;color:white;border-color:#145f49}
+.btn.primary:hover,.ed-modal .ed-primary:hover:enabled{background:#0d4a39;color:white;border-color:#0d4a39}
+.btn.danger:hover{background:#b12744;color:white}
+.heading{margin:26px 0 4px}
+h1{font-size:clamp(26px,2.1vw,32px);font-weight:650}
+h2{font-weight:650;letter-spacing:-.025em}
+.stepper{display:flex;align-items:stretch;background:white;border:1px solid #d6ded8;overflow:hidden}
+.stepper button{display:flex;align-items:center;justify-content:center;min-height:40px;min-width:35px;gap:7px;color:#415b51;font-size:14px;font-weight:600}
+.stepper button:focus-visible{outline-offset:-3px}
+.stepper button:nth-child(2){padding:0 7px}
+.stepper button:disabled{opacity:.35;cursor:default}
+.panel{border-radius:14px;box-shadow:0 1px 2px #234d311e;border-color:#e0e6df}
+.statement{display:grid;grid-template-columns:1.94fr 1fr;gap:var(--gap)}
+.ledger{display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(16px,2.2vw,34px);align-items:center;padding:24px clamp(20px,2.3vw,34px)}
+.ledger-title{font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.sum{display:block;color:#113e32;letter-spacing:-.052em;font-size:clamp(30px,3.15vw,45px);line-height:1.3;font-weight:650;margin:7px 0 10px;overflow-wrap:anywhere}
+.sum.wide{font-size:clamp(20px,2.1vw,32px)}
+.change-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;color:var(--muted);font-size:13px}
+.change-line strong{font-size:14px;font-weight:650}
+.gain{color:#107851}
+.loss{color:#b44029}
+.ledger-side{border-left:1px solid var(--line);padding-left:clamp(16px,2vw,30px)}
+.ledger-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.ledger-row>span{color:#50635c;font-size:14px}
+.ledger-row>div{text-align:right;margin-left:auto;overflow-wrap:anywhere}
+.ledger-row strong{display:block;font-weight:650;font-size:17px;letter-spacing:-.02em}
+.ledger-row strong+strong,.ledger-row div>span{font-size:12px;font-weight:500;letter-spacing:0}
+.ledger-row+.ledger-row{padding-top:11px;margin-top:11px;border-top:1px solid #e8eeeb}
+.milestone{background:#e8f2e8;position:relative;isolation:isolate;border-color:#d3e5d8;min-height:166px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;color:#143f33}
+.landscape{position:absolute;right:0;bottom:0;width:62%;max-height:100%;z-index:-1;pointer-events:none}
+.milestone .ledger-title svg{color:#416e5c}
+.milestone .ledger-title:hover,.milestone a:hover{text-decoration:underline}
+.milestone a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;max-width:76%}
+.milestone a strong{font-size:27px;letter-spacing:-.04em;line-height:1.15;overflow-wrap:anywhere}
+.milestone a span,.remaining{font-size:14px;color:#365e50}
+.milestone .bar{width:58%;height:7px;background:#c8dcce}
+.milestone .bar i{background:#167251}
+.milestone .link{margin-top:8px}
+.remaining{max-width:65%}
+.panels{grid-template-columns:1.33fr 1fr}
+.allocation,.trend,.target{min-height:325px}
+.allocation h2{display:flex;align-items:center}
+.allocation .icon-btn{width:26px;margin:0}
+.allocation .link{font-size:13px}
+.distribution{gap:clamp(14px,1.75vw,30px);padding-top:10px}
+.donut{max-width:206px}
+.donut strong{color:#173c31;font-size:clamp(17px,1.6vw,23px)}
+.breakdown button{min-height:33px;color:#374b44}
+.breakdown button:hover>span{text-decoration:underline}
+.breakdown strong{font-weight:650}
+.legend{color:#51615c;font-size:13px}
+.period{display:flex;gap:3px;background:#f2f4f1;border-radius:8px;padding:3px;font-size:13px;font-weight:600}
+.period button{min-width:39px;min-height:28px;border-radius:6px;color:#55655d}
+.period button:hover{color:#145f49}
+.period [aria-pressed=true],.switch [aria-pressed=true]{color:#135840;background:white;box-shadow:0 1px 4px #07362122}
+.stack-column[aria-pressed=true] .stack-label,.one-month,.months .selected,.tile,.ed-badge,.ed-actions .ed-add,.ed-modal button:hover:enabled{background:#e6f2e9;color:var(--purple)}
+.legend b,.goal-line{background:repeating-linear-gradient(90deg,#c18a36 0 6px,transparent 6px 11px)}
+.tip,#toast{background:#153d32;color:white}
+.grid-line{background:repeating-linear-gradient(90deg,#dae4de 0 4px,transparent 4px 7px)}
+.hit i{border-width:2px;width:8px;height:8px}
+.plot{min-height:165px}
+.hit.last i,.hit:is(:hover,:focus) i{width:12px;height:12px}
+#footer span{color:#5b7067}
+.ed-modal,.ed-confirm{--ed-primary:#15624b;--ed-border:var(--line);--ed-muted:#50635b;color:var(--ink)}
+.ed-totals,.switch,th,.ed-row input:focus,.ed-category select:focus{background:#f5f8f5}
+.ed-totals strong{color:var(--ink)}
+.ed-row input:focus,.ed-category select:focus{box-shadow:0 0 0 3px #17634616}
+.ed-footer .ed-start{color:#145f49}
+th,td{color:#4d615a;border-color:#e7ede8}
+th{font-weight:550}
+.bar{background:#eaf0eb}
+.monthly .month-item,.month-total span,.progress-text,.target p,.empty p,#popup p{color:#54665e}
+.table-panel .panel-head{padding:16px var(--pad)}
+.table-panel .panel-head .link{font-size:13px}
+.delta{background:none;padding:0;font-size:14px;font-weight:600}
+.driver{display:flex;align-items:center;gap:5px 9px;font-size:14px;color:#55665f;flex-wrap:wrap;text-align:left;margin:-4px var(--pad) 18px}
+.driver strong,.driver svg{color:var(--purple)}
+.driver:hover strong{text-decoration:underline}
+.change-value{font-size:13px;margin-right:8px}
+.ed-row,.ed-labels{grid-template-columns:minmax(0,1.25fr) minmax(170px,1fr) minmax(155px,1fr) 70px}
+.ed-modal .ed-tools,.ed-read-group{display:flex;align-items:center}
+.ed-read-name{overflow-wrap:anywhere;font-weight:600}
+.ed-read-group{color:#53645d;gap:7px;font-size:13px}
+.ed-row:not(.expanded) :is(.ed-name,.ed-category),.ed-row.expanded :is(.ed-read-name,.ed-read-group),.ed-modal .ed-row:not(.expanded) .ed-remove{display:none}
+.ed-row .ed-changed{background:#eff9f3;border-color:#73b29b;color:#07573d}
+.ed-modal .ed-row.expanded .ed-modify{color:#0c6649;background:#eaf6ee}
+@media(max-width:700px){
+  .ed-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;gap:5px 6px}
+  .ed-row:not(.expanded) .ed-read-group{grid-column:1;grid-row:2;font-size:12px}
+  .ed-row:not(.expanded) .ed-value{grid-row:1/3;grid-column:2}
+  .ed-row:not(.expanded) .ed-tools{grid-row:1/3;grid-column:3}
+  .ed-row.expanded .ed-tools{grid-column:3;grid-row:1}
+  .ed-row.expanded .ed-category{grid-column:1;grid-row:2}
+  .ed-row.expanded .ed-value{grid-column:2/4;grid-row:2}
+  .ed-row.expanded{grid-template-columns:minmax(0,1fr) minmax(0,.55fr) 68px}
+  .ed-row input{padding-inline:6px}
+  .ed-read-name{font-size:13px}
+  .driver{font-size:12px;margin-bottom:12px}
+  .change-value{display:none}
+}
+.negative{color:#b74936}.positive{color:#107451}
+.cat .tile{background:transparent!important;width:24px}
+@media(min-width:701px){
+  #main[data-page=overview] :is(th,td):is(:nth-child(2),:nth-child(3),:nth-child(4)){text-align:right}
+  #main[data-page=overview] .share{justify-content:flex-end}
+  #main[data-page=overview] .share .bar{width:62px}
+  #main[data-page=overview] :is(th,td):nth-child(5){text-align:center}
+  .spark{margin:auto}
+}
+@media(max-width:1100px){
+  :root{--pad:18px;--gap:14px}
+  .wrap{width:94%}
+  .topbar{gap:34px}
+  .ledger{gap:15px;padding:18px;grid-template-columns:1fr 1fr}
+  .ledger-side{padding-left:15px}
+  .ledger-row strong{font-size:16px}
+  .ledger-row>span{font-size:13px}
+  .statement{grid-template-columns:1.78fr 1fr}
+  .milestone .ledger-title,.ledger-title{font-size:15px}
+  .milestone a span,.remaining{font-size:13px}
+  .change-line strong{font-size:13px}
+  .panels{grid-template-columns:1.22fr 1fr}
+  .distribution{gap:12px}
+  .demo{padding-right:10px;gap:6px}
+  nav{gap:18px}
+}
+@media(max-width:960px){
+  .demo span{display:none}
+  .demo strong:before{content:'Bản mẫu · ';font-weight:400;color:var(--muted)}
+  .statement{grid-template-columns:1.7fr 1fr}
+  .ledger{grid-template-columns:1fr 1fr}
+  .ledger-row>div{text-align:left;margin:0}
+  .ledger-row{display:block}
+  .ledger-row+.ledger-row{padding-top:5px;margin-top:5px}
+  .milestone .bar{width:55%}
+  .landscape{width:56%}
+  .breakdown button{font-size:13px}
+  .allocation h2{font-size:17px}
+  .allocation .link{font-size:12px}
+}
+@media(max-width:900px){
+  .panels{grid-template-columns:minmax(0,1fr)}
+  .distribution{padding:12px 3% 0;gap:8%}
+  .allocation{min-height:auto}
+  .breakdown button{font-size:14px}
+  .controls{gap:6px}
+  .data-menu span,.data-menu svg:last-child{display:none}
+  .data-menu{width:34px;justify-content:center}
+  nav a{font-size:14px}
+  .topbar{gap:24px}
+  .milestone a{max-width:86%}
+  .milestone a strong{font-size:23px}
+  .sum{font-size:27px}
+}
+@media(max-width:760px){
+  :root{--pad:17px;--gap:13px}
+  .wrap{width:calc(100% - 32px)}
+  .topbar{height:auto;gap:0;justify-content:space-between}
+  .logo{font-size:27px;height:54px}
+  .logo svg{width:27px;height:30px}
+  .controls{gap:5px}
+  .demo{font-size:12px;padding-right:7px}
+  .demo strong svg{display:none}
+  nav{height:42px;gap:8px}
+  nav a{font-size:14px}
+  .heading{margin:18px 0 0;gap:12px}
+  .heading h1{font-size:23px}
+  .toolbar{display:flex;justify-content:space-between}
+  .statement{grid-template-columns:minmax(0,1fr)}
+  .ledger{padding:20px;gap:18px}
+  .milestone{min-height:128px;gap:7px}
+  .milestone .bar{width:min(55%,260px)}
+  .milestone a strong{font-size:23px}
+  .milestone .ledger-title{font-size:14px}
+  .landscape{width:55%;max-width:205px}
+  .sum{font-size:clamp(26px,5vw,34px)}
+}
+@media(max-width:600px){
+  .heading:has(h1){gap:13px}
+  [data-page=overview] h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .ledger{display:block;padding:17px}
+  .sum{font-size:clamp(29px,8vw,36px);margin:4px 0 5px}
+  .change-line{font-size:12px;gap:5px}
+  .change-line strong{font-size:13px}
+  .ledger-side{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;border-top:1px solid var(--line);margin-top:14px;padding:12px 0 0}
+  .ledger-row+.ledger-row{border:0;border-left:1px solid var(--line);margin:0;padding:0 0 0 14px}
+  .ledger-row strong{font-size:16px}
+  .ledger-row strong+strong{font-size:11px;margin-top:2px}
+  .stepper button{min-height:39px;min-width:32px;font-size:13px}
+  .stepper button:nth-child(2){padding:0 2px;gap:3px}
+  .toolbar .btn{font-size:13px;padding:0 11px}
+  .demo strong:before{content:'Mẫu · '}
+  .demo strong{gap:3px}
+  .distribution{gap:12px;padding:12px 0 0}
+  .breakdown button{font-size:12px;min-height:29px}
+  .donut strong{font-size:16px}
+  .period button{min-width:33px}
+  .legend{font-size:12px}
+  .trend{min-height:294px}
+  .panel{border-radius:12px}
+  .table-panel .panel-head{padding-block:10px}
+  .cat .tile{width:18px}
+  .table-panel .cat{gap:7px}
+  .allocation h2{font-size:17px}
+  .delta{font-size:12px}
+  .link{font-size:13px}
+}
+@media(max-width:380px){
+  .wrap{width:calc(100% - 24px)}
+  .toolbar .btn{font-size:12px;padding:0 7px}
+  .stepper button{font-size:12px;min-width:26px}
+  .stepper button:nth-child(2) svg,.demo strong:before{display:none}
+  .demo strong:before{display:inline;content:'Mẫu · '}
+  .ledger-row strong{font-size:14px}
+  .ledger-row strong+strong{font-size:10px}
+  .donut strong{font-size:14px}
+  .trend h2,.allocation h2,.table-panel h2{font-size:16px}
+  .period button{min-width:28px}
+  nav a{font-size:13px}
+  .milestone .bar{width:52%}
+  .milestone a span{font-size:12px}
+  .allocation .link{gap:1px}
+  .distribution{gap:7px}
+}
+@media(min-width:701px){
+  #main[data-page=history] :is(th,td):nth-child(n+2),#main[data-page=assets] :is(th,td):nth-child(n+3){text-align:right}
+}
+@media(max-width:360px){
+  .demo{padding-right:2px;font-size:11px}
+  .controls{gap:0}
+  .logo{font-size:23px}
+  .toolbar{flex-wrap:wrap}
+}
+
+#top .logo{font-family:system-ui,sans-serif;font-weight:750;letter-spacing:-1.35px;gap:9px}
+#account-strip,.identity,.cloud-actions,.manual-sync,.avatar{display:flex;align-items:center;gap:10px}
+#account-strip{justify-content:space-between;padding-block:13px;border-bottom:1px solid var(--line)}
+#account-strip button{font-size:13px;font-weight:600;color:#175749}
+#account-strip .identity{text-align:left;min-width:0}
+.identity span:last-child{min-width:0}
+.identity strong,.identity small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identity small{font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+.avatar{background:#dcefe6;border-radius:50%;width:34px;height:34px;flex:none;justify-content:center}
+.cloud-actions{flex:none;gap:18px}
+#account-strip .manual-sync{border:1px solid #bad7cb;border-radius:10px;background:white;padding:9px 13px;gap:7px}
+#account-strip button:hover{color:#088762}
+#account-strip .manual-sync:hover{background:#e5f6ee}
+@media(max-width:540px){.account-login{display:none}#account-strip .manual-sync{padding:9px;font-size:12px}.identity{gap:6px}.avatar{width:28px;height:28px}#account-strip{padding-block:10px}}
+
+</style>
+  <style>
+/* Keep the value column aligned with the other assets in both editors. */
+.ed-row .holding{
+  grid-column:1/-1;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:color-mix(in srgb,var(--ed-primary) 4%,white);
+  border:1px solid color-mix(in srgb,var(--ed-primary) 12%,white);
+  border-radius:10px;padding:11px 12px;margin:0 0 6px;
+}
+.ed-row .holding{display:grid;grid-template-columns:auto minmax(0,1fr)}
+.holding-mode{justify-self:start;align-self:center}
+.ed-row .ed-value[readonly]{
+  background:transparent;border:1px solid transparent;
+  font-weight:700;color:var(--ed-primary);box-shadow:none;cursor:default;
+}
+.holding-mode{display:inline-flex;flex-shrink:0;align-items:center;padding:3px;background:white;
+  border-radius:8px;border:1px solid var(--ed-border)}
+.ed-modal .holding-mode button{
+  font-size:12px;white-space:nowrap;color:var(--ed-muted);
+  font-weight:550;padding:7px 9px;border-radius:6px;min-height:32px;
+}
+.ed-modal .holding-mode button[aria-pressed=true]{
+  color:var(--ed-primary);background:color-mix(in srgb,var(--ed-primary) 10%,white)
+}
+.holding-fields:not([hidden]){display:flex;align-items:end;gap:9px;flex:1;max-width:420px}
+.holding-fields label{display:grid;gap:5px;flex:1 1 95px;min-width:0;color:var(--ed-muted);font-size:12px;font-weight:550}
+.holding-fields label:last-child{flex:1.4 1 145px}
+.holding-fields label:has(select){flex:0 0 86px}
+.ed-row .holding-fields input,.holding-unit{
+  width:100%;min-width:0;border:1px solid var(--ed-border);height:37px;
+  border-radius:7px;padding:0 9px;background:white;color:var(--ink);font-size:14px;
+}
+.holding-unit{cursor:pointer}
+.ed-row .holding-fields input{text-align:right;font-weight:600}
+.ed-row .holding-fields input:focus{border-color:var(--ed-primary)}
+.ed-row .holding-fields input[aria-invalid]{border-color:#bd3642}
+.holding-times{font-size:18px;color:var(--ed-muted);line-height:37px}
+.pricing-note{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:3px}
+@media(max-width:780px){
+  .ed-row .holding{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}
+  .holding-mode{justify-self:stretch}
+  .holding-fields:not([hidden]){max-width:none}
+  .ed-modal .holding-mode button{flex:1}
+}
+@media(max-width:700px){
+  .ed-row .holding{grid-row:3;margin:4px 0 0}
+  [data-page=assets] td.name:has(.pricing-note){display:block}
+  .holding-fields:not([hidden]){gap:6px}
+  .holding-fields label:has(select){flex-basis:72px}
+  .ed-row .holding-fields input,.holding-unit{padding-inline:6px;font-size:13px}
+  .ed-row .ed-value[readonly]{padding:0;font-size:13px}
+  .ed-modal .holding-mode button{font-size:12px;padding:6px}
+}
+@media(max-width:430px){
+  .holding-fields:has(select){display:grid;grid-template-columns:minmax(0,1fr) 83px}
+  .holding-fields:has(select) label:last-child{grid-column:1/-1}
+  .holding-fields:has(select) .holding-times{display:none}
+}
+@media(max-width:360px){
+  .ed-modal .holding-mode button{font-size:11px;padding:4px}
+  .ed-row .holding{padding:6px}
+}
+
+</style>
+</head>
+<body>
+  <header id="top"></header>
+  <section id="account-strip" class="wrap" aria-label="Tài khoản và đồng bộ"></section>
+  <main id="main" class="wrap"></main>
+  <footer class="wrap" id="footer"></footer>
+  <dialog id="popup"></dialog>
+  <div id="toast" role="status"></div>
+  <noscript>Vui lòng bật JavaScript để dùng Finora.</noscript>
+  <script>
+(() => {
+  'use strict';
+
+  // Storage validates the snapshot values. Debt is stored as a positive balance.
+  function group(snapshot) {
+    const sums = { cash: 0, bank: 0, gold: 0, stock: 0, fund: 0, loan: 0, property: 0, other: 0, debt: 0 };
+    for (const item of snapshot?.items ?? []) sums[item.category] += item.value;
+    return sums;
+  }
+
+  function totals(snapshot) {
+    const { debt, ...balances } = group(snapshot);
+    const assets = Object.values(balances).reduce((total, value) => total + value, 0);
+    return { assets, debt, net: assets - debt };
+  }
+
+  // Calendar arithmetic avoids local timezone and end-of-month effects.
+  function shiftMonth(month, offset) {
+    const [year, number] = month.split('-').map(Number);
+    const index = year * 12 + number - 1 + offset;
+    return String(Math.floor(index / 12)).padStart(4, '0') + '-' + String(index % 12 + 1).padStart(2, '0');
+  }
+
+  function previous(data, month) {
+    let closest = null;
+    for (const snapshot of data.snapshots) {
+      if (snapshot.month < month && (!closest || snapshot.month > closest.month)) closest = snapshot;
+    }
+    return closest;
+  }
+
+  // Keep gaps distinct from recorded months with zero balances.
+  function timeline(data, month, count, project) {
+    const byMonth = new Map(data.snapshots.map(snapshot => [snapshot.month, snapshot]));
+    return Array.from({ length: count }, (_, i) => {
+      const key = shiftMonth(month, i + 1 - count);
+      const snapshot = byMonth.get(key);
+      return { month: key, ...project(snapshot) };
+    });
+  }
+
+  function series(data, month, count) {
+    return timeline(data, month, count, s => s ? totals(s) : { assets: null, debt: null, net: null });
+  }
+
+  // A missing group in a saved snapshot has zero balance. An unsaved month has no data.
+  function groupSeries(data, month, count) {
+    return timeline(data, month, count, snapshot => {
+      if (!snapshot) return { groups: null, assets: null };
+      const groups = group(snapshot);
+      const { debt, ...assets } = groups;
+      return { groups, assets: Object.values(assets).reduce((sum, value) => sum + value, 0) };
+    });
+  }
+
+  function change(current, prior) {
+    if (!Number.isFinite(current) || !Number.isFinite(prior)) return { amount: null, percent: null };
+    const amount = current - prior;
+    return { amount, percent: prior === 0 ? null : amount / Math.abs(prior) * 100 };
+  }
+
+  function progress(net, goal) {
+    if (!Number.isFinite(net) || !Number.isFinite(goal) || goal <= 0) return null;
+    return net / goal * 100;
+  }
+
+  globalThis.Model = { totals, group, shiftMonth, previous, series, groupSeries, change, progress };
+})();
+
+</script>
+  <script>
+(() => {
+  'use strict';
+
+  const moneyFields = '.ed-value,.holding-price,#amount';
+  const numberFields = moneyFields + ',.holding-qty';
+  const composing = new WeakSet();
+  const bound = new WeakSet();
+
+  function compactSpaces(text) {
+    // Allow the space key and spaced groups copied from another application.
+    return typeof text === 'string' ? text.trim().replace(/[\p{Zs}\t]/gu, '') : '';
+  }
+
+  function integerDigits(text, allowCommaGroups) {
+    if (/^\d+$/.test(text)) return text;
+    if (/^\d{1,3}(?:\.\d{3})+$/.test(text)) return text.replaceAll('.', '');
+    if (allowCommaGroups && /^\d{1,3}(?:,\d{3})+$/.test(text)) return text.replaceAll(',', '');
+    return '';
+  }
+
+  function amount(text) {
+    const plain = compactSpaces(text).replace(/(?:₫|đ|VND)$/iu, '');
+    const digits = integerDigits(plain, true);
+    const value = Number(digits);
+    return digits && Number.isSafeInteger(value) ? value : NaN;
+  }
+
+  function quantity(text, decimal = false) {
+    const plain = compactSpaces(text);
+    const [whole, fraction] = decimal ? plain.split(/[.,]/) : [integerDigits(plain, false)];
+    if (!/^\d+$/.test(whole) || !Number.isSafeInteger(Number(whole))) return '';
+    if (decimal && !/^\d+(?:[.,]\d{1,6})?$/.test(plain)) return '';
+    const normalizedWhole = String(Number(whole));
+    const normalizedFraction = fraction?.replace(/0+$/, '');
+    return normalizedFraction ? normalizedWhole + '.' + normalizedFraction : normalizedWhole;
+  }
+
+  function isComposing(input) {
+    return composing.has(input);
+  }
+
+  function bind(container) {
+    if (bound.has(container)) return;
+    bound.add(container);
+    container.addEventListener('compositionstart', ({ target }) => {
+      if (target.matches?.(numberFields)) composing.add(target);
+    });
+    container.addEventListener('compositionend', ({ target }) => composing.delete(target));
+
+  }
+
+  const api = Object.freeze({ amount, quantity, bind, isComposing });
+  globalThis.NumericInput = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})();
+
+</script>
+  <script>
+(() => {
+  'use strict';
+  const units = Object.freeze({share:'cổ phiếu', chi:'chỉ', luong:'lượng', gram:'gram'});
+  const eligible = category => category==='stock'||category==='gold';
+  const stockQty = /^\d{1,16}$/;
+  const goldQty = /^\d{1,16}(?:\.\d{1,6})?$/;
+  const digits = new Intl.NumberFormat('vi-VN');
+
+  // Store the decimal quantity as text. Round only once, to the nearest đồng.
+  function calculate(category, quantity, unit, unitPrice) {
+    if (!eligible(category) || typeof quantity!=='string' || !Number.isSafeInteger(unitPrice) || unitPrice<0) return NaN;
+    if (category==='stock' ? unit!=='share'||!stockQty.test(quantity)
+      : !['chi','luong','gram'].includes(unit)||!goldQty.test(quantity)) return NaN;
+    const [whole, fraction='']=quantity.split('.');
+    if (BigInt(whole)>BigInt(Number.MAX_SAFE_INTEGER)) return NaN;
+    const scale=10n**BigInt(fraction.length);
+    const total=(BigInt(whole+fraction)*BigInt(unitPrice)+scale/2n)/scale;
+    return total>BigInt(Number.MAX_SAFE_INTEGER)?NaN:Number(total);
+  }
+  function description(p) {
+    const quantity=p.unit==='share'?digits.format(Number(p.quantity)):p.quantity.replace('.',',');
+    return quantity+' '+units[p.unit]+' × '+digits.format(p.unitPrice)+' ₫';
+  }
+  function parseInputs(row) {
+    const stock=row.querySelector('.ed-category select').value==='stock';
+    const quantity=NumericInput.quantity(row.querySelector('.holding-qty').value,!stock);
+    const unitPrice=NumericInput.amount(row.querySelector('.holding-price').value);
+    return {quantity,unit:stock?'share':row.querySelector('.holding-unit').value,unitPrice};
+  }
+  function issue(row,p) {
+    const stock=p.unit==='share';
+    if (!(stock?stockQty:goldQty).test(p.quantity) || Number(p.quantity)>Number.MAX_SAFE_INTEGER)
+      return [stock?'Số cổ phiếu phải là số nguyên không âm.':'Nhập số lượng vàng không âm, tối đa 6 chữ số thập phân, ví dụ 1,5.',row.querySelector('.holding-qty')];
+    if (!Number.isSafeInteger(p.unitPrice))
+      return ['Nhập đơn giá bằng đồng, không âm và không có phần lẻ.',row.querySelector('.holding-price')];
+    return ['Thành tiền vượt quá giới hạn cho phép. Hãy kiểm tra số lượng và đơn giá.',row.querySelector('.holding-price')];
+  }
+  function drawTotal(row) {
+    const input=row.querySelector('.ed-value');
+    const category=row.querySelector('.ed-category select').value;
+    const {quantity,unit,unitPrice}=parseInputs(row);
+    row.querySelector('.holding-price-label').textContent=category==='stock'?'Giá mỗi cổ phiếu (₫)':'Giá mỗi '+units[unit]+' (₫)';
+    const value=calculate(category,quantity,unit,unitPrice);
+    input.value=Number.isNaN(value)?'':digits.format(value);
+    input.classList.toggle('ed-changed',String(value)!==row.dataset.initial);
+  }
+  function setMode(row, byQuantity) {
+    const total=row.querySelector('.ed-value');
+    const block=row.querySelector('.holding');
+    const fields=block.querySelector('.holding-fields');
+    if(byQuantity && !total.readOnly) block.dataset.manual=total.value;
+    if(!byQuantity && total.readOnly) {
+      const value=NumericInput.amount(total.value);
+      total.value=Number.isSafeInteger(value)?String(value):block.dataset.manual||'';
+    }
+    fields.hidden=!byQuantity;
+    total.readOnly=byQuantity;
+    total.tabIndex=byQuantity?-1:0;
+    total.placeholder=byQuantity?'—':'0';
+    block.querySelectorAll('[data-mode]').forEach(button=>{
+      button.setAttribute('aria-pressed', String((button.dataset.mode==='quantity')===byQuantity));
+    });
+    if(byQuantity)drawTotal(row);
+  }
+  function configure(row, pricing, existing=false) {
+    const category=row.querySelector('.ed-category select').value;
+    const previous=row.querySelector('.holding');
+    if(previous?.dataset.category===category)return;
+    if(previous){
+      setMode(row,false);
+      previous.remove();
+    }
+    if(!eligible(category))return;
+    const stock=category==='stock';
+    const block=document.createElement('div');
+    block.className='holding';
+    block.dataset.category=category;
+    block.innerHTML=`<div class="holding-mode" role="group" aria-label="Cách nhập giá trị">
+        <button type="button" data-mode="quantity">Số lượng × đơn giá</button>
+        <button type="button" data-mode="manual">Nhập tổng tiền</button>
+      </div>
+      <div class="holding-fields">
+        <label>${stock?'Số cổ phiếu':'Số lượng'}
+          <input class="holding-qty" autocomplete="off" inputmode="${stock?'numeric':'decimal'}" maxlength="23" placeholder="${stock?'100':'1,5'}">
+        </label>
+        ${stock?'':`<label>Đơn vị<select class="holding-unit"><option value="chi">Chỉ</option><option value="luong">Lượng</option><option value="gram">Gram</option></select></label>`}
+        <span class="holding-times" aria-hidden="true">×</span>
+        <label><span class="holding-price-label">Đơn giá (₫)</span>
+          <input class="holding-price" autocomplete="off" inputmode="numeric" maxlength="21" placeholder="${stock?'50.000':'10.000.000'}">
+        </label>
+      </div>`;
+    row.append(block);
+    if(pricing){
+      block.querySelector('.holding-qty').value=pricing.quantity.replace('.',',');
+      block.querySelector('.holding-price').value=String(pricing.unitPrice);
+      if(!stock)block.querySelector('.holding-unit').value=pricing.unit;
+    }
+    setMode(row,!!pricing || (!existing && !row.querySelector('.ed-value').value));
+  }
+  function entry(row, preferPrice=false) {
+    if(!row)return null;
+    if(row.querySelector('.ed-value').readOnly)
+      return row.querySelector(preferPrice?'.holding-price':'.holding-qty');
+    return row.querySelector('.ed-value');
+  }
+  const api=Object.freeze({units,calculate,description,configure,drawTotal,setMode,parseInputs,issue,entry});
+  globalThis.Holdings=api;
+  if(typeof module!=='undefined')module.exports=api;
+})();
+
+</script>
+  <script>
+// Persistence boundary. All file imports are parsed in memory before a caller can commit them.
+(() => {
+  'use strict';
+  const key = 'pfm.data.v1';
+  const jsonLimit = 5 * 1024 * 1024;
+  const pricing = globalThis.Holdings ?? require('./holdings.js');
+  const categories = {
+    cash: 'Tiền mặt', bank: 'Ngân hàng', gold: 'Vàng', stock: 'Cổ phiếu',
+    fund: 'Chứng chỉ quỹ', loan: 'Cho vay', property: 'Bất động sản',
+    other: 'Khác', debt: 'Nợ phải trả'
+  };
+  const yearPattern = /^(?:19\d{2}|[2-9]\d{3})$/;
+  const monthPattern = /^(?:19\d{2}|[2-9]\d{3})-(?:0[1-9]|1[0-2])$/;
+
+  function check(ok, message) {
+    if (!ok) throw new Error(message);
+  }
+
+  function record(value, keys) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value)
+      && (!keys || (Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k))));
+  }
+
+  const invalidText = /[\x00-\x1f\x7f\uD800-\uDFFF\uFFFD]/u;
+
+  function validate(data) {
+    check(record(data, ['version', 'demo', 'goals', 'snapshots']) && data.version === 1 &&
+      typeof data.demo === 'boolean' && record(data.goals) && Array.isArray(data.snapshots),
+      'Dữ liệu không đúng định dạng Finora phiên bản 1.');
+    const goals = {};
+    for (const [year, amount] of Object.entries(data.goals)) {
+      check(yearPattern.test(year) && Number.isSafeInteger(amount) && amount > 0,
+        'Mục tiêu phải có năm hợp lệ và số tiền nguyên dương trong giới hạn cho phép.');
+      goals[year] = amount;
+    }
+    check(data.snapshots.length <= 1200, 'Chỉ hỗ trợ tối đa 1.200 tháng.');
+    const months = new Set();
+    const snapshots = Array.from(data.snapshots, snapshot => {
+      check(record(snapshot, ['month', 'items']) && typeof snapshot.month === 'string' &&
+        monthPattern.test(snapshot.month) && Array.isArray(snapshot.items), 'Bản ghi tháng không hợp lệ.');
+      const { month } = snapshot;
+      check(!months.has(month), 'Trùng dữ liệu tháng ' + month + '.');
+      months.add(month);
+      check(snapshot.items.length <= 500, 'Mỗi tháng chỉ hỗ trợ tối đa 500 khoản.');
+      const ids = new Set();
+      const sums = { assets: 0, debts: 0 };
+      const items = Array.from(snapshot.items, (item, index) => {
+        const label = 'Khoản thứ ' + (index + 1) + ' của tháng ' + month;
+        const fields = ['id', 'name', 'category', 'value'];
+        check(record(item), label + ' sai cấu trúc.');
+        const priced = Object.hasOwn(item, 'pricing');
+        const hasVariant = Object.hasOwn(item, 'variant');
+        if (priced) fields.push('pricing');
+        if (hasVariant) fields.push('variant');
+        check(record(item, fields), label + ' sai cấu trúc.');
+        const { id, name, category, value } = item;
+        check(typeof id === 'string' && /^[\w.:-]{1,100}$/.test(id) && !ids.has(id),
+          label + ' bị trùng mã hoặc sai mã.');
+        ids.add(id);
+        check(typeof name === 'string' && name.trim() && name.length <= 100 && !invalidText.test(name),
+          label + ' cần tên hợp lệ, tối đa 100 ký tự.');
+        check(typeof category === 'string' && Object.hasOwn(categories, category), label + ' sai nhóm.');
+        check(Number.isSafeInteger(value) && value >= 0, label + ' cần số tiền nguyên không âm trong giới hạn cho phép.');
+        const group = category === 'debt' ? 'debts' : 'assets';
+        sums[group] += value;
+        check(Number.isSafeInteger(sums[group]), 'Tổng tài sản hoặc nợ tháng ' + month + ' quá lớn.');
+        const clean = { id, name, category, value };
+        // Accept the retired field in old backups, but never retain it.
+        if (!priced) return clean;
+        check(record(item.pricing,['quantity','unit','unitPrice']), label + ' sai thông tin định giá.');
+        const {quantity, unit, unitPrice} = item.pricing;
+        check(pricing.calculate(category, quantity, unit, unitPrice) === value,
+          label + ' có số lượng, đơn vị hoặc đơn giá không khớp với giá trị.');
+        clean.pricing = { quantity, unit, unitPrice };
+        return clean;
+      });
+      return { month, items };
+    });
+    snapshots.sort((a, b) => a.month.localeCompare(b.month));
+    const clean = { version: 1, demo: data.demo, goals, snapshots };
+    check(JSON.stringify(clean).length <= jsonLimit, 'Dữ liệu vượt giới hạn 5 triệu ký tự.');
+    return clean;
+  }
+
+  function fromJSON(text) {
+    check(typeof text === 'string' && text.length <= jsonLimit + 1, 'Tệp JSON quá lớn hoặc không hợp lệ.');
+    let data;
+    try {
+      // Check the original numeric token when available, before fractional VND can round to an integer.
+      data = JSON.parse(text.replace(/^\uFEFF/, ''), (_, value, context) => {
+        if (typeof value === 'number' && context?.source && !/^\d+$/.test(context.source)) return null;
+        return value;
+      });
+    } catch {
+      throw new Error('Không đọc được JSON. Hãy kiểm tra tệp đã chọn.');
+    }
+    return validate(data);
+  }
+
+  const toJSON = data => JSON.stringify(validate(data));
+
+  function load() {
+    let raw;
+    try {
+      raw = localStorage.getItem(key);
+    } catch {
+      throw new Error('Trình duyệt đang chặn quyền đọc dữ liệu cục bộ.');
+    }
+    if (raw === null) return null;
+    const data = fromJSON(raw);
+    const original = JSON.parse(raw.replace(/^\uFEFF/, ''));
+    if (original.snapshots.some(snapshot => snapshot.items.some(item => Object.hasOwn(item, 'variant')))) {
+      save(data);
+    }
+    return data;
+  }
+
+  function save(data) {
+    const raw = toJSON(data);
+    try {
+      localStorage.setItem(key, raw);
+    } catch {
+      throw new Error('Chưa lưu được dữ liệu. Kiểm tra dung lượng và quyền lưu trữ của trình duyệt.');
+    }
+  }
+
+  // The metadata row preserves demo mode even for an empty backup. Guard spreadsheet
+  // formulas and long numeric strings, including a literal leading apostrophe.
+  const header = ['Bản ghi', 'Kỳ', 'Mã', 'Nhóm', 'Tên', 'Giá trị (VND)'];
+  const extended = [...header, 'Số lượng', 'Đơn vị', 'Đơn giá (VND)'];
+  const withVariants = [...extended, 'Mã cổ phiếu / Loại vàng'];
+  const schemas = new Map([
+    [header.length, { columns: header, version: 'Finora v1' }],
+    [extended.length, { columns: extended, version: 'Finora v2' }],
+    [withVariants.length, { columns: withVariants, version: 'Finora v3' }]
+  ]);
+  const quote = value => '"' + String(value).replaceAll('"', '""') + '"';
+  const protect = value => /^\s*['=+@\-＝＋＠－]/u.test(value) || /^\d{16,}$/.test(value) ? "'" + value : value;
+  const restore = value => value.startsWith("'") ? value.slice(1) : value;
+
+  function toCSV(data) {
+    const { goals, snapshots, demo } = validate(data);
+    const lines = [];
+    const hasPrices = snapshots.some(s => s.items.some(item => item.pricing));
+    const {columns, version} = schemas.get(hasPrices ? extended.length : header.length);
+    const row = (...fields) => lines.push(columns.map((_,i)=>quote(fields[i]??'')).join(','));
+    row(...columns);
+    row(version, '', '', '', demo ? 'Mẫu' : 'Cá nhân', '');
+    for (const [year, amount] of Object.entries(goals)) {
+      row('Mục tiêu', year, '', '', '', protect(String(amount)));
+    }
+    for (const { month, items } of snapshots) {
+      if (!items.length) row('Tháng trống', month, '', '', '', '');
+      for (const { id, category, name, value, pricing:p } of items) {
+        row('Khoản', month, "'" + id, categories[category], protect(name), protect(String(value)),
+          p?protect(p.quantity):'', p?pricing.units[p.unit]:'', p?protect(String(p.unitPrice)):'');
+      }
+    }
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
+  // No field in the schema can contain a newline. Accept comma and semicolon locales.
+  function parseLine(line, separator, error, width) {
+    const fields = [];
+    let pos = 0;
+    while (pos <= line.length) {
+      check(fields.length < withVariants.length, error);
+      let field = '';
+      if (line[pos] === '"') {
+        pos++;
+        while (true) {
+          const end = line.indexOf('"', pos);
+          check(end !== -1, error);
+          field += line.slice(pos, end);
+          pos = end + 1;
+          if (line[pos] !== '"') break;
+          field += '"';
+          pos++;
+        }
+      } else {
+        const start = pos;
+        while (pos < line.length && line[pos] !== separator) pos++;
+        field = line.slice(start, pos);
+        check(!field.includes('"'), error);
+      }
+      check(pos === line.length || line[pos] === separator, error);
+      fields.push(field);
+      pos++;
+    }
+    check(!width || fields.length === width, error);
+    return fields;
+  }
+
+  function fromCSV(text) {
+    check(typeof text === 'string' && text.length <= jsonLimit * 2, 'Tệp CSV quá lớn hoặc không hợp lệ.');
+    const lines = text.replace(/^\uFEFF/, '').trimEnd().split(/\r\n?|\n/, 150001);
+    check(lines.length <= 150000, 'Tệp CSV có quá nhiều dòng.');
+    const separator = lines[0].includes(';') ? ';' : ',';
+    const invalid = 'Cần tệp CSV xuất từ Finora, có tiêu đề và dòng thông tin dữ liệu.';
+    const columns = parseLine(lines[0],separator,invalid);
+    const width = columns.length;
+    const schema = schemas.get(width);
+    check(lines.length >= 2 && schema && columns.every((v,i)=>v===schema.columns[i]),invalid);
+    const meta = parseLine(lines[1], separator, invalid,width);
+    check(meta[0] === schema.version && !meta[1] && !meta[2] && !meta[3] &&
+      ['Mẫu', 'Cá nhân'].includes(meta[4]) && !meta.slice(5).some(Boolean), invalid);
+    const goals = {};
+    const months = new Map();
+    const categoryByName = new Map(Object.entries(categories).map(([k, v]) => [v, k]));
+    for (let i = 2; i < lines.length; i++) {
+      const error = 'Dòng CSV thứ ' + (i + 1) + ' không hợp lệ hoặc bị trùng.';
+      const [type, period, id, group, name, raw, qty, label, price, variant] = parseLine(lines[i], separator, error,width);
+      const priced = !!(qty || label || price);
+      check(!(priced || variant) || type==='Khoản', error);
+      const amount = restore(raw);
+      if (type === 'Mục tiêu') {
+        check(yearPattern.test(period) && !Object.hasOwn(goals, period) && !id && !group && !name && /^\d+$/.test(amount), error);
+        goals[period] = Number(amount);
+      } else if (type === 'Tháng trống') {
+        check(monthPattern.test(period) && !months.has(period) && !id && !group && !name && !raw, error);
+        months.set(period, []);
+      } else {
+        check(type === 'Khoản' && monthPattern.test(period) && categoryByName.has(group) && /^\d+$/.test(amount), error);
+        const items = months.get(period);
+        check(!items || items.length > 0, error);
+        const item = { id: restore(id), category: categoryByName.get(group), name: restore(name), value: Number(amount) };
+        if(priced){
+          const unit=Object.keys(pricing.units).find(key=>pricing.units[key]===label);
+          check(unit && /^\d+$/.test(restore(price)),error);
+          item.pricing={quantity:restore(qty).replace(',','.'),unit,unitPrice:Number(restore(price))};
+        }
+        if (items) items.push(item);
+        else months.set(period, [item]);
+      }
+    }
+    const snapshots = Array.from(months, ([month, items]) => ({ month, items }));
+    return validate({ version: 1, demo: meta[4] === 'Mẫu', goals, snapshots });
+  }
+
+  globalThis.StoragePFM = Object.freeze({ key, load, save, fromJSON, toJSON, fromCSV, toCSV, validate });
+})();
+
+</script>
+  <script>
+(() => {
+  const paths = {
+    grid:'<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
+    wallet:'<path d="M20 9V7a1 1 0 0 0-1-1H5a2 2 0 0 1 0-4h12v4M3 4v15a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-4"/><rect x="14" y="10" width="8" height="6" rx="2"/><path d="M17 13h.1"/>',
+    history:'<path d="M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l3 2"/>',
+    target:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="1.6"/>',
+    database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+    eye:'<path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    hidden:'<path d="M3 3l18 18M9 5c5-2 10 1 13 7l-2 3M6 6l-4 6q7 11 16 5M10 10a3 3 0 0 0 4 4"/>',
+    'chevron-left':'<path d="M15 6l-6 6 6 6"/>','chevron-right':'<path d="M9 6l6 6-6 6"/>',
+    down:'<path d="M6 9l6 6 6-6"/>',plus:'<path d="M5 12h14M12 5v14"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+    layers:'<path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+    card:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h4"/>',
+    pen:'<path d="M15 5l4 4M4 15L16 3q2-2 5 1 1 2 0 3L9 19l-6 2z"/>',
+    rise:'<path d="M4 18L18 4M6 4h12v12"/>',fall:'<path d="M4 6l14 14M6 20h12V8"/>',
+    arrow:'<path d="M3 12h17m-6-6 6 6-6 6"/>',
+    bank:'<path d="M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/>',
+    cash:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.1m11.8 0h.1"/>',
+    stock:'<path d="M3 19v-4m6 4v-7m6 7v-3m6 3V9M3 10l6-5 5 5 7-7m-6 0h6v6"/>',
+    gold:'<path d="M10 4h4l2 6H8zM5 13h4l2 6H3zm10 0h4l2 6h-8z"/>',
+    fund:'<path d="M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8z"/>',
+    loan:'<circle cx="14" cy="6" r="3.5"/><path d="M2 13h5l5 2h3a2 2 0 0 1 0 4h-5m7-3 3-2q3-1 2 2l-6 5H9l-5-2H2"/>',
+    home:'<path d="M2 11l10-9 10 9m-18-2v12h6v-7h4v7h6V9"/>',
+    x:'<path d="M6 6l12 12M18 6 6 18"/>',trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
+    check:'<path d="M4 12l5 5L20 6"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/>',
+    upload:'<path d="M12 15V3m-5 5 5-5 5 5M4 15v6h16v-6"/>',
+    lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.1"/>',
+  }
+  function icon(name,size=20){
+    return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${paths[name] || ''}</svg>`
+  }
+  const categories = {
+    bank:{label:'Ngân hàng',icon:'bank',color:'#6848ef'},
+    stock:{label:'Cổ phiếu',icon:'stock',color:'#3897f8'},
+    gold:{label:'Vàng',icon:'gold',color:'#ffb339'},
+    fund:{label:'Chứng chỉ quỹ',icon:'fund',color:'#1bc2a1'},
+    cash:{label:'Tiền mặt',icon:'cash',color:'#f579a8'},
+    loan:{label:'Cho vay',icon:'loan',color:'#99a5bb'},
+    property:{label:'Bất động sản',icon:'home',color:'#af78ff'},
+    other:{label:'Khác',icon:'layers',color:'#238298'},
+    debt:{label:'Nợ phải trả',icon:'card',color:'#f05a71'}
+  }
+  const escape = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+  const number = n => n.toLocaleString('vi-VN',{maximumFractionDigits:2})
+  const money = n => number(n)+' ₫'
+  function compact(n,precision=2){
+    const [div,unit] = [[1e12,' nghìn tỷ'],[1e9,' tỷ'],[1e6,' tr'],[1e3,' N'],[1,'']].find(([d])=>Math.abs(n)>=d) || [1,'']
+    return (n/div).toLocaleString('vi-VN',{maximumFractionDigits:precision})+unit
+  }
+  const pct = n => n==null?'—':n.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%'
+  const monthText = m => `Tháng ${Number(m.slice(5))}/${m.slice(0,4)}`
+  const today = new Date()
+  const now = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`
+  function sample(){
+    // Monthly net balances and debts in millions of VND.
+    const balances = [825,895,870,962,1040,1010,1135,1210,1170,1290,1350,1480]
+    const debts = [295,280,270,265,250,242,234,222,230,220,210,200]
+    const stocks = [195,225,189,250,285,224,301,336,265,354,359,420]
+    const snapshots = balances.map((net,i)=>{
+      const debt = debts[i], month = Model.shiftMonth(now,i-11)
+      const values = {
+        bank:300+i*24+([10,15,21,5,12,18,10,24,35,20,30,24][i]),
+        stock:stocks[i], gold:125+10*i+[0,10,-5,8,-2,12,18,10,5,0,3,17][i],
+        fund:95+10*i+([5,8,0,10,12,3,5,10,0,7,9,5][i]),loan:i<5?120:84
+      }
+      values.cash=net+debt-Object.values(values).reduce((s,n)=>s+n,0)
+      const items=[]
+      const add=(id,name,category,v)=>items.push({id,name,category,value:v*1e6})
+      add('save','Tiết kiệm Vietcombank','bank',values.bank-100)
+      add('acc','Tài khoản Techcombank','bank',100)
+      add('stocks','Danh mục cổ phiếu','stock',values.stock)
+      items.at(-1).pricing={quantity:'5000',unit:'share',unitPrice:values.stock*200}
+      add('gold','Vàng tích lũy','gold',values.gold)
+      items.at(-1).pricing={quantity:'20',unit:'chi',unitPrice:values.gold*50000}
+      add('fund','Quỹ đầu tư','fund',values.fund)
+      add('cash','Tiền mặt','cash',values.cash)
+      add('loan','Khoản cho vay cá nhân','loan',values.loan)
+      add('debt','Vay ngân hàng','debt',debt)
+      return {month,items}
+    })
+    const goals = {[now.slice(0,4)]:1800000000}
+    if(snapshots[0].month.slice(0,4)!==now.slice(0,4)) goals[snapshots[0].month.slice(0,4)] = 1400000000
+    return {version:1,demo:true,snapshots,goals}
+  }
+  globalThis.PFM={icon,categories,escape,number,money,compact,pct,monthText,now,sample}
+})()
+
+</script>
+  <script>
+(() => {
+  const {icon,money,compact,monthText,pct,escape,categories} = PFM
+  // Cubic segments flatten at local extrema, preserving the range of each pair.
+  function path(points){
+    return points.map(([x,y],i)=>{
+      if(!i) return `M${x} ${y}`
+      const [px,py]=points[i-1], step=(x-px)/3
+      const slope=j=>{
+        const a=points[j][1]-points[j-1]?.[1], b=points[j+1]?.[1]-points[j][1]
+        if(!j) return b
+        if(j===points.length-1) return a
+        return a*b>0?2*a*b/(a+b):0
+      }
+      return `C${px+step} ${py+slope(i-1)/3} ${x-step} ${y-slope(i)/3} ${x} ${y}`
+    }).join(' ')
+  }
+  function segments(values,x,y){
+    const lines=[]
+    values.forEach((v,i)=>{
+      if(v==null) return
+      if(values[i-1]==null) lines.push([])
+      lines.at(-1).push([x(i),y(v)])
+    })
+    return lines
+  }
+  function spark(values,color){
+    const valid=values.filter(n=>n!=null)
+    if(valid.length<2) return '—'
+    const low=Math.min(...valid), high=Math.max(...valid)
+    const lines=segments(values,i=>i*100/(values.length-1),v=>low===high?16:28-(v-low)*24/(high-low))
+    return `<svg class="spark" aria-hidden="true" viewBox="0 0 100 32" preserveAspectRatio="none">${lines.map(line=>`<path d="${path(line)}" fill="none" stroke="${color}" stroke-linecap="round" stroke-width="2.2" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`
+  }
+  function scale(values){
+    let low=Math.min(...values), high=Math.max(...values)
+    if(high===low){
+      const pad=Math.max(2,Math.abs(high)*.2)
+      low-=pad
+      high+=pad
+    }
+    const base=10**Math.floor(Math.log10((high-low)/4))
+    const step=[1,1.25,1.5,2,2.5,3,4,5,6,8,10].map(n=>n*base).find(n=>n*4>=high-low) || 10*base
+    const min=Math.floor(low/step)*step
+    const count=Math.max(4, Math.ceil((high-min)/step))
+    const max=min+step*count
+    return {ticks:Array.from({length:count+1},(_,i)=>max-i*step), y:v=>(max-v)/(max-min)*100}
+  }
+  function rangePicker(id,count,label){
+    return `<label class="picker"><select id="${id}" aria-label="${label}">${[3,6,12].map(n=>`<option value="${n}" ${n===count?'selected':''}>${n} tháng</option>`).join('')}</select>${icon('down',15)}</label>`
+  }
+  function linePlot({series,values,goal,title,hidden,color='#12765b',gradient='fade'}){
+    const count=series.length
+    const valid=values.filter(n=>n!=null)
+    if(!valid.length || hidden) return `<div class="placeholder">${hidden?'Đã ẩn số liệu':'Chưa có dữ liệu trong khoảng này'}</div>`
+    const {ticks,y}=scale([...valid, ...(goal?[goal]:[]),...(!valid.length?[0]:[])])
+    const x=i=>i*100/(count-1)
+    const lines=segments(values,i=>x(i)*6,y)
+    let tickLabels=ticks.map(v=>compact(v,3))
+    if(new Set(tickLabels).size!==ticks.length) tickLabels=ticks.map(v=>PFM.number(v))
+    const labels=series.map((s,i)=>`<span class="xlabel ${count>6&&i%2===1&&i!==count-1?'minor':''}" style="left:${x(i)}%">T${+s.month.slice(-2)}</span>`).join('')
+    return `<div class="plot" style="--curve:${color};--label:${Math.max(43,Math.max(...tickLabels.map(s=>s.length))*7+8)}px">
+      ${ticks.map((v,i)=>`<div class="grid-line" style="top:${y(v)}%"><span>${tickLabels[i]}</span></div>`).join('')}
+      ${goal?`<div class="goal-line" style="top:${y(goal)}%" title="Mục tiêu ${money(goal)}"></div>`:''}
+      <svg class="area" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="${gradient}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".27"/><stop offset="100%" stop-color="${color}" stop-opacity=".015"/></linearGradient></defs>
+        ${lines.map(line=>`<path d="${path(line)} L${line.at(-1)[0]} 100 H${line[0][0]}Z" fill="url(#${gradient})"/><path d="${path(line)}" stroke="${color}" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>`).join('')}
+      </svg>
+      ${labels}
+      ${valid.length===1?'<span class="one-month">Cập nhật thêm một tháng để xem xu hướng.</span>':''}
+      ${series.map((s,i)=>{
+        const v=values[i], value=v==null?'Chưa cập nhật':money(v)
+        return `<button class="hit ${i===count-1?'last':''}" style="left:${x(i)}%;--pos:${v==null?50:y(v)}%;width:${90/count}%" aria-label="${monthText(s.month)}, ${title}, ${value}">
+          ${v!=null?'<i></i>':''}
+          <span class="tip ${i<count*.3?'start':i>=count*.7?'end':''}">${monthText(s.month)}<strong>${value}</strong></span>
+        </button>`
+      }).join('')}
+    </div>`
+  }
+  function trend({data,month,count,hidden,metric='net',page}){
+    const metrics={net:'Tài sản ròng',assets:'Tổng tài sản',debt:'Nợ phải trả'}
+    const series=Model.series(data,month,count), values=series.map(s=>s[metric])
+    const goal=metric==='net' && data.goals[month.slice(0,4)]
+    return `<section class="panel trend"><div class="panel-head"><h2>Biến động tài sản</h2>
+      <div class="period" role="group" aria-label="Khoảng thời gian">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${n} tháng">${n}T</button>`).join('')}</div></div>
+      <div class="legend">
+      ${page==='goals'?'<span class="metric"><i></i>Tài sản ròng</span>':
+        `<label class="metric"><i></i><select id="metric" aria-label="Chỉ số biểu đồ">${Object.entries(metrics).map(([k,n])=>`<option value="${k}" ${metric===k?'selected':''}>${n}</option>`).join('')}</select>${icon('down',14)}</label>`}
+      ${goal?`<span><b></b>Mục tiêu${hidden?'':' '+compact(goal)+' ₫'}</span>`:''}</div>
+      ${linePlot({series,values,goal,title:metrics[metric],hidden})}</section>`
+  }
+  const dot = color=>`<i class="dot" style="background:${color}"></i>`
+  function allocation({snapshot,hidden}){
+    const assets=Model.totals(snapshot).assets
+    const entries=Object.entries(Model.group(snapshot)).filter(([k,v])=>k!=='debt'&&v>0).sort((a,b)=>b[1]-a[1])
+    let offset=0
+    const rings=entries.map(([k,v])=>{
+      const n=v/assets*100,gap=entries.length===1?0:Math.min(n*.3,.56)
+      const ring=`<circle cx="100" cy="100" r="83" fill="none" stroke="${categories[k].color}" stroke-width="28" pathLength="100" stroke-dasharray="${n-gap} ${100-n+gap}" stroke-dashoffset="${-offset-gap/2}" transform="rotate(-90 100 100)"><title>${escape(categories[k].label)} · ${money(v)}</title></circle>`
+      offset+=n
+      return ring
+    }).join('')
+    return `<section class="panel allocation">
+      <div class="panel-head"><h2>Phân bổ tài sản<button class="icon-btn" data-action="explain" aria-label="Cách tính phân bổ">${icon('info',16)}</button></h2><button class="link" data-action="monthly">Theo tháng ${icon('down',15)}</button></div>
+      ${hidden||!assets?`<div class="placeholder">${hidden?'Đã ẩn số liệu':'Chưa có tài sản để phân bổ'}</div>`:
+        `<div class="distribution">
+          <div class="donut"><svg viewBox="0 0 200 200">${rings}</svg><div><span>Tổng tài sản</span><strong title="${money(assets)}">${compact(assets)} ₫</strong></div></div>
+          <div class="breakdown">${entries.map(([k,v])=>`<button data-action="groupChart" data-key="${k}" title="${money(v)} · Xem biến động">${dot(categories[k].color)}<span>${categories[k].label}</span><strong>${pct(v/assets*100)}</strong></button>`).join('')}</div>
+        </div>`}
+    </section>`
+  }
+  function monthly({data,month,hidden,allocationCount=12,byValue=false,selectedMonth=month}){
+    const header=`<div class="panel-head"><h2>Phân bổ tài sản theo tháng</h2>
+      <div class="monthly-tools"><div class="switch" role="group" aria-label="Đơn vị phân bổ">
+        <button data-action="units" data-key="share" aria-pressed="${!byValue}">Tỷ trọng</button>
+        <button data-action="units" data-key="value" aria-pressed="${byValue}">Giá trị</button>
+      </div>${rangePicker('allocation-range',allocationCount,'Thời gian phân bổ')}</div></div>`
+    if(hidden) return `<section class="panel monthly">${header}<div class="placeholder">Đã ẩn số liệu</div></section>`
+    const series=Model.groupSeries(data,month,allocationCount)
+    const keys=Object.keys(categories).filter(k=>k!=='debt'&&series.some(s=>s.groups?.[k]>0))
+    const active=series.some(s=>s.month===selectedMonth)?selectedMonth:month
+    const peak=Math.max(0,...series.map(s=>s.assets||0))
+    const unit=10**Math.floor(Math.log10(peak||1))
+    const limit=byValue?Math.max(4,Math.ceil(peak/unit*2)*unit/2):100
+    const ticks=[0,25,50,75,100].map(n=>`<div class="grid-line" style="top:${100-n}%"><span>${byValue?compact(n*limit/100,3):n+'%'}</span></div>`).join('')
+    const bars=series.map(s=>{
+      const label=s.assets==null?'Chưa cập nhật':money(s.assets)
+      const stack=s.assets?keys.map(k=>{
+        const value=s.groups[k], height=value/(byValue?limit:s.assets)*100
+        return value?`<i style="height:${height}%;background:${categories[k].color}"></i>`:''
+      }).join(''):`<span class="bar-zero">${s.assets===null?'–':'0'}</span>`
+      return `<button class="stack-column" data-month="${s.month}" aria-pressed="${s.month===active}" aria-label="${monthText(s.month)}, ${label}">
+        <span class="stack">${stack}</span><span class="stack-label">T${+s.month.slice(-2)}</span></button>`
+    }).join('')
+    const panels=series.map(s=>`<div data-breakdown="${s.month}" ${s.month===active?'':'hidden'}>
+      <div class="month-total"><span>${monthText(s.month)}</span><strong>${s.assets==null?'Chưa cập nhật':money(s.assets)}</strong></div>
+      ${keys.map(k=>`<div class="month-item">${dot(categories[k].color)}<span>${categories[k].label}</span>
+        <span>${s.groups?money(s.groups[k]):'—'}</span><strong>${s.assets?pct(s.groups[k]/s.assets*100):'—'}</strong></div>`).join('')}
+      ${!keys.length?'<div class="placeholder">Chưa có tài sản để phân bổ</div>':''}
+    </div>`).join('')
+    return `<section class="panel monthly">${header}
+      <div class="monthly-content">
+        <div class="stack-plot ${byValue?'currency':''}">${ticks}<div class="columns">${bars}</div></div>
+        <div class="month-facts" aria-live="polite">${panels}</div>
+      </div></section>`
+  }
+  function categoryTrend({data,month,hidden},key,count){
+    const {label,color}=categories[key]
+    const series=Model.groupSeries(data,month,count)
+    const values=series.map(s=>s.groups?.[key]??null)
+    const current=values.at(-1), prior=Model.previous(data,month)
+    let diff='Chưa có kỳ trước'
+    if(prior && current!==null){
+      const change=current-Model.group(prior)[key]
+      const period=prior.month.split('-').reverse().join('/')
+      diff=`${change===0?'Không đổi':(change>0?'Tăng ':'Giảm ')+money(Math.abs(change))} so với tháng ${period}`
+    }
+    return `<div class="group-trend">
+      <div class="group-summary"><div><span>${monthText(month)}</span>
+        <strong class="balance">${hidden?'••••••':current==null?'Chưa cập nhật':money(current)}</strong></div>
+        ${rangePicker('group-range',count,'Thời gian biến động nhóm')}</div>
+      ${hidden?'':`<div class="group-diff">${diff}</div>`}
+      ${linePlot({series,values,title:label,hidden,color,gradient:'group-fade'})}
+      <div class="group-footer"><button class="link" data-action="category" data-key="${key}">Xem các khoản trong nhóm ${icon('arrow',17)}</button></div>
+    </div>`
+  }
+  globalThis.Charts={trend,allocation,spark,monthly,categoryTrend}
+})()
+
+</script>
+  <script>
+(() => {
+  const {icon,money,compact,pct,categories,monthText}=PFM
+  const {previous,totals,progress,change,shiftMonth}=Model
+  const palette={bank:'#196957',stock:'#81bbae',gold:'#e8ad52',fund:'#758ac3',cash:'#d97b60',loan:'#b1b4a4',property:'#9a7aa9',other:'#417392',debt:'#bd503b'}
+  for(const [k,color] of Object.entries(palette)) categories[k].color=color
+  const symbol=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#104b40"/><path fill="#f5fff9" d="M10 31V15a6 6 0 0 1 6-6h13l-5 5h-7a2 2 0 0 0-2 2v10z"/><path fill="#70dbad" d="M17 19h10l-5 5h-5z"/><path fill="#f6c76a" d="M26 16l6-6v6z"/></svg>`
+  const pageTitles={overview:'Tổng quan tài sản',assets:'Danh sách tài sản',goals:'Mục tiêu tài chính',history:'Lịch sử cập nhật'}
+  function header({page,hidden,data}){
+    const links={overview:'Tổng quan',assets:'Tài sản',history:'Lịch sử',goals:'Mục tiêu'}
+    return `<div class="wrap topbar"><a class="logo" href="#overview">${symbol}Finora</a>
+      <nav aria-label="Điều hướng chính">${Object.entries(links).map(([k,label])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+      <div class="controls">
+        ${data.demo?`<button class="demo" data-action="start" title="Bắt đầu với dữ liệu cá nhân"><span>Dữ liệu mẫu</span><strong>Bắt đầu ${icon('arrow',14)}</strong></button>`:''}
+        <button class="icon-btn" data-action="hide" aria-label="${hidden?'Hiện số liệu':'Ẩn số liệu'}" title="${hidden?'Hiện số liệu':'Ẩn số liệu'}">${icon(hidden?'hidden':'eye')}</button>
+        <button class="data-menu" aria-label="Dữ liệu" data-action="data">${icon('database',17)}<span>Dữ liệu</span>${icon('down',15)}</button>
+      </div></div>`
+  }
+  function heading({page,month,snapshot}){
+    const goal=page==='goals', old=month<PFM.now
+    const label=goal?'Đặt mục tiêu':snapshot&&old?'Sửa số dư':'Cập nhật tài sản'
+    return `<div class="heading"><h1>${pageTitles[page]}</h1>
+      <div class="toolbar">
+      ${page==='history'?'':`<div class="stepper">
+        <button data-action="jump" data-key="-1" aria-label="Tháng trước" ${month==='1900-01'?'disabled':''}>${icon('chevron-left',17)}</button>
+        <button data-action="month">${monthText(month)}${icon('down',15)}</button>
+        <button data-action="jump" data-key="1" aria-label="Tháng sau" ${month==='9999-12'?'disabled':''}>${icon('chevron-right',17)}</button>
+      </div>`}
+      ${page==='overview'&&!snapshot?'':`<button class="btn primary" data-action="${goal?'goal':'edit'}">${icon(goal?'target':snapshot?'pen':'plus',16)}${label}</button>`}
+      </div></div>`
+  }
+  // Small landscape drawn along the edge of the annual goal.
+  function hills(){
+    const pine=(x,y,h)=>`<path transform="translate(${x} ${y}) scale(${h/40})" d="M-1 0v-6h-9l5-8h-3l5-9h-3l6-17 6 17H3l5 9H5l5 8H1v6Z"/>`
+    const trees=(start,end,base,slope,seed)=>Array.from({length:end-start},(_,j)=>{
+      const x=(j+start)*4, y=base-(x-start*4)*slope+Math.sin(x*.15)*2
+      return pine(x,y,9+Math.abs(Math.cos(j*47+seed))*16)
+    }).join('')
+    return `<svg class="landscape" viewBox="0 0 245 184" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <circle cx="181" cy="67" r="29" fill="#f7c576"/>
+      <g stroke="#608377" fill="none" stroke-linecap="round" stroke-width="1.2"><path d="M116 51q4 0 6 4 2-4 6-4M134 41q3 0 5 3 1-3 4-3M137 63q3 0 4 3 2-3 4-3"/></g>
+      <path fill="#cadfce" d="M12 184L94 120 115 116 155 80 169 87 194 70 207 82 226 69 246 61V185Z"/>
+      <path fill="#99c5ae" d="M12 184L98 138 127 125 163 96 177 100 209 71 226 80 245 66V185Z"/>
+      <path d="M209 72V44" stroke="#174b40" stroke-width="1.8"/><path d="M210 44Q221 48 230 44L226 51 230 57Q220 61 210 57Z" fill="#df7043"/>
+      <path fill="#6aa78e" d="M5 184Q63 145 104 149T162 128L188 114 208 101 226 95 246 90V185Z"/>
+      <path fill="#428775" d="M67 184Q104 176 134 154T186 134Q224 125 246 105V185Z"/>
+      <g fill="#2d7160">${trees(39,63,155,.37,3)}<path d="M85 185Q116 155 163 149T245 113V185Z"/></g>
+      <g fill="#175443">${trees(47,63,174,.48,6)}${pine(221,161,48)}${pine(242,161,67)}
+        <path d="M106 185Q162 178 191 166T245 141V185Z"/></g>
+      <g fill="#103f35">${pine(207,190,41)}${pine(225,191,31)}${pine(238,189,51)}<path d="M159 185L245 164V185Z"/></g>
+    </svg>`
+  }
+  const sumText=(v,hidden)=>hidden?'••••••':money(v)
+  function movement(value,before,debt=false){
+    const {amount,percent}=change(value,before)
+    if(amount===0)return '<span>Không đổi</span>'
+    return `<strong class="${(amount>0)!==debt?'gain':'loss'}">${amount>0?'+':'−'}${money(Math.abs(amount))}${percent==null?'':` <span>(${pct(Math.abs(percent))})</span>`}</strong>`
+  }
+  function summary({data,snapshot,month,hidden}){
+    const prev=previous(data,month), curr=totals(snapshot),last=totals(prev)
+    const year=month.slice(0,4), goal=data.goals[year], ratio=progress(curr.net,goal)
+    const period=prev?.month.split('-').reverse().join('/')
+    const goalLabel=goal&&snapshot?curr.net===goal?'Đã đạt mục tiêu':(curr.net>goal?'Vượt ':'Còn thiếu ')+compact(Math.abs(goal-curr.net)).replace(/ tr$/,' triệu').replace(/ N$/,' nghìn')+' ₫':''
+    const detail=(key,label)=>`<div class="ledger-row">
+      <span>${label}</span><div><strong>${sumText(curr[key],hidden)}</strong>
+      ${!hidden&&prev&&snapshot?movement(curr[key],last[key],key==='debt'):''}</div>
+    </div>`
+    return `<div class="statement">
+      <div class="panel ledger">
+        <div class="networth">
+          <div class="ledger-title">Tài sản ròng</div>
+          <strong class="sum ${money(curr.net).length>16?'wide':''}">${sumText(curr.net,hidden)}</strong>
+          <div class="change-line">${hidden?'Đã ẩn số liệu':!snapshot?'Chưa cập nhật':!prev?'Tháng đầu tiên được ghi nhận':`${movement(curr.net,last.net)}<span>so với ${period}</span>`}</div>
+        </div>
+        <div class="ledger-side">${detail('assets','Tổng tài sản')}${detail('debt','Nợ phải trả')}</div>
+      </div>
+      <section class="panel milestone">
+        ${hills()}
+        <button class="ledger-title" data-action="goal">Mục tiêu ${year} ${icon('pen',14)}</button>
+        ${!goal?'<button class="link" data-action="goal">Đặt mục tiêu năm '+icon('arrow',16)+'</button>':hidden?'<strong>••••••</strong>':`
+          <a href="#goals" title="Xem tiến độ mục tiêu"><strong>${pct(ratio)}</strong> <span>của ${compact(goal)} ₫</span></a>
+          <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
+          <span class="remaining" title="${money(Math.abs(goal-curr.net))}">${goalLabel}</span>`}
+      </section>
+    </div>`
+  }
+  function empty({data,month}){
+    const prev=previous(data,month)
+    return `<section class="panel empty"><h2>${monthText(month)} chưa có số dư</h2>
+    <p>${prev?`Bạn có thể dùng lại các khoản từ tháng ${prev.month.split('-').reverse().join('/')} và chỉ sửa những số dư đã thay đổi.`:'Thêm tiền mặt, tài khoản ngân hàng, khoản đầu tư hoặc khoản nợ đầu tiên.'}</p>
+    <button class="btn primary" data-action="edit">${icon('plus',17)}${prev?'Dùng lại danh sách cũ':'Thêm khoản đầu tiên'}</button>
+    ${data.snapshots.length?`<button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">Về tháng đã lưu gần nhất</button>`:'<button class="btn" data-action="data">Nhập tệp sao lưu</button>'}</section>`
+  }
+  globalThis.Overview={header,heading,summary,empty}
+})()
+
+</script>
+  <script>
+(() => {
+  'use strict';
+
+  const firstMonth = '1900-01';
+  const lastMonth = '9999-12';
+  const formatMonth = month => month.slice(5) + '/' + month.slice(0, 4);
+  const validMonth = month => /^\d{4}-(0[1-9]|1[0-2])$/.test(month) &&
+    month >= firstMonth && month <= lastMonth;
+
+  function newItem() {
+    const id = crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+    return { id, name: '', category: 'cash', value: '' };
+  }
+
+  globalThis.openEditor = function openEditor({ data, month, onSave, onStart, focusItem }) {
+    const { escape, categories, icon, money } = globalThis.PFM;
+    const { previous, totals, shiftMonth } = globalThis.Model;
+    const modal = document.createElement('dialog');
+    modal.className = 'ed-modal';
+    modal.setAttribute('aria-labelledby', 'ed-title');
+    modal.lang = 'vi';
+    modal.innerHTML = `
+      <form class="ed-form" novalidate autocomplete="off">
+        <header class="ed-header">
+          <h2 id="ed-title">Cập nhật tài sản</h2>
+          ${data.demo ? '<span class="ed-badge">Dữ liệu mẫu</span>' : ''}
+          <button type="button" class="ed-icon ed-close" aria-label="Đóng">${icon('x')}</button>
+        </header>
+        <div class="ed-toolbar">
+          <div class="ed-period">
+            <button type="button" class="ed-icon ed-prev" aria-label="Tháng trước">${icon('chevron-left', 17)}</button>
+            <label class="ed-date" title="Chọn tháng cập nhật">
+              <span class="ed-month-label" aria-hidden="true"></span>
+              <input type="month" class="ed-month" aria-label="Tháng cập nhật" placeholder="YYYY-MM" min="${firstMonth}" max="${lastMonth}" required>
+            </label>
+            <button type="button" class="ed-icon ed-next" aria-label="Tháng sau">${icon('chevron-right', 17)}</button>
+          </div>
+          <span class="ed-hint" aria-live="polite"></span>
+        </div>
+        <div class="ed-scroll">
+          <div class="ed-labels" aria-hidden="true">
+            <span>Tên khoản</span><span>Nhóm</span><span>Số dư (₫)</span>
+          </div>
+          <div class="ed-rows"></div>
+          <div class="ed-actions">
+            <button type="button" class="ed-add">${icon('plus', 17)} Thêm khoản</button>
+            <button type="button" class="ed-undo" hidden>Hoàn tác xóa</button>
+          </div>
+        </div>
+        <div class="ed-error" role="alert"></div>
+        <div class="ed-totals">
+          <div>Tổng tài sản<strong class="ed-assets"></strong></div>
+          <div>Nợ phải trả<strong class="ed-debts"></strong></div>
+          <div>Tài sản ròng<strong class="ed-net"></strong></div>
+        </div>
+        <footer class="ed-footer">
+          ${data.demo && onStart ? '<button type="button" class="ed-start">Dùng dữ liệu cá nhân</button>' : ''}
+          <button type="button" class="ed-button ed-cancel">Hủy</button>
+          <button type="submit" class="ed-button ed-primary ed-save">${icon('check', 18)} Lưu cập nhật</button>
+        </footer>
+      </form>
+      <dialog class="ed-confirm" aria-labelledby="ed-question">
+        <h3 id="ed-question">Bỏ các thay đổi chưa lưu?</h3>
+        <p>Các chỉnh sửa của tháng này sẽ bị mất.</p>
+        <div class="ed-footer">
+          <button type="button" class="ed-button ed-stay" autofocus>Quay lại</button>
+          <button type="button" class="ed-button ed-primary ed-proceed">Bỏ thay đổi</button>
+        </div>
+      </dialog>`;
+
+    const find = selector => modal.querySelector(selector);
+    const rows = find('.ed-rows');
+    const period = find('.ed-month');
+    const confirm = find('.ed-confirm');
+    const error = find('.ed-error');
+    let baseline;
+    const removed = [];
+
+    function makeRow(item) {
+      const row = document.createElement('div');
+      row.className = item.name ? 'ed-row' : 'ed-row expanded';
+      row.dataset.id = item.id;
+      row.dataset.initial = item.value;
+      row.innerHTML = `
+        <span class="ed-read-name"></span>
+        <span class="ed-read-group"></span>
+        <input class="ed-name" type="text" aria-label="Tên khoản" maxlength="100" placeholder="Ví dụ: Sổ tiết kiệm">
+        <label class="ed-category">
+          <span class="ed-symbol" aria-hidden="true"></span>
+          <select aria-label="Nhóm tài sản">
+            ${Object.entries(categories).map(([key, category]) =>
+              `<option value="${key}">${escape(category.label)}</option>`).join('')}
+          </select>
+          <span class="ed-arrow" aria-hidden="true">${icon('chevron-right', 15)}</span>
+        </label>
+        <input class="ed-value" type="text" inputmode="numeric" aria-label="Giá trị (đồng)" placeholder="0">
+        <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="Sửa tên và nhóm" title="Sửa tên và nhóm">${icon('pen', 16)}</button>
+        <button type="button" class="ed-icon ed-remove" title="Xóa khoản" aria-label="Xóa khoản">${icon('trash', 17)}</button></div>`;
+      row.querySelector('.ed-name').value = item.name;
+      row.querySelector('select').value = item.category;
+      row.querySelector('.ed-value').value = String(item.value);
+      Holdings.configure(row,item.pricing,true);
+      updateSymbol(row);
+      refreshRow(row);
+      return row;
+    }
+    function refreshRow(row){
+      const name=row.querySelector('.ed-name').value.trim();
+      const category=categories[row.querySelector('select').value];
+      const expanded=row.classList.contains('expanded');
+      row.querySelector('.ed-value').setAttribute('aria-label',name?'Số dư '+name:'Giá trị (đồng)');
+      row.querySelector('.ed-read-name').textContent=name;
+      row.querySelector('.ed-read-group').innerHTML=icon(category.icon,16)+escape(category.label);
+      const edit=row.querySelector('.ed-modify');
+      edit.innerHTML=icon(expanded?'check':'pen',16);
+      edit.title=expanded?'Xong':'Sửa tên và nhóm';
+      edit.setAttribute('aria-label',edit.title+' '+name);
+      edit.setAttribute('aria-expanded',String(expanded));
+    }
+
+    function updateSymbol(row) {
+      const group = categories[row.querySelector('select').value];
+      const symbol = row.querySelector('.ed-symbol');
+      symbol.style.color = group.color;
+      symbol.innerHTML = icon(group.icon, 17);
+    }
+
+    function readRows() {
+      return Array.from(rows.children, row => {
+        const category = row.querySelector('.ed-category select').value;
+        const total = row.querySelector('.ed-value');
+        const pricing = total.readOnly ? Holdings.parseInputs(row) : null;
+        const value = pricing
+          ? Holdings.calculate(category, pricing.quantity, pricing.unit, pricing.unitPrice)
+          : NumericInput.amount(total.value);
+        return {
+          id: row.dataset.id,
+          name: row.querySelector('.ed-name').value.trim(),
+          category, value,
+          ...(pricing ? {pricing} : {})
+        };
+      });
+    }
+
+    function updateTotals() {
+      const items = readRows();
+      const { assets, debt: debts, net } = totals({ items });
+      const safe = Number.isSafeInteger;
+      find('.ed-assets').textContent = safe(assets) ? money(assets) : '—';
+      find('.ed-debts').textContent = safe(debts) ? money(debts) : '—';
+      find('.ed-net').textContent = safe(assets) && safe(debts) ? money(net) : '—';
+      find('.ed-add').disabled = items.length >= 500;
+      find('.ed-undo').hidden = !removed.length || items.length >= 500;
+      error.textContent = '';
+      return { items, assets, debts };
+    }
+
+    function loadMonth(next) {
+      month = next;
+      period.value = month;
+      find('.ed-month-label').textContent = 'Tháng ' + formatMonth(month);
+      find('.ed-prev').disabled = month === firstMonth;
+      find('.ed-next').disabled = month === lastMonth;
+      const source = data.snapshots.find(snapshot => snapshot.month === month) || previous(data, month);
+      find('.ed-hint').textContent = source?.month === month ? 'Đang sửa số liệu đã lưu.' :
+        source?.items.length ? `Đã sao chép từ tháng ${formatMonth(source.month)}.` : 'Nhập các khoản tài sản và nợ của bạn.';
+      removed.length = 0;
+      rows.replaceChildren(...(source?.items ?? [newItem()]).map(makeRow));
+      baseline = JSON.stringify(readRows());
+      updateTotals();
+      find('.ed-scroll').scrollTop = 0;
+    }
+
+    function askBeforeDiscard(proceed) {
+      if (JSON.stringify(readRows()) === baseline) return proceed();
+      find('.ed-proceed').onclick = () => {
+        confirm.close();
+        proceed();
+      };
+      confirm.showModal();
+    }
+
+    function changeMonth(next) {
+      period.value = month;
+      if (!validMonth(next)) return report('Hãy chọn tháng hợp lệ, từ 01/1900 đến 12/9999.');
+      if (next !== month) askBeforeDiscard(() => loadMonth(next));
+    }
+
+    function requestClose() {
+      askBeforeDiscard(() => modal.close());
+    }
+
+    function report(message, field) {
+      error.textContent = message;
+      if (field) {
+        field.setAttribute('aria-invalid', 'true');
+        field.focus();
+      }
+    }
+
+    find('.ed-prev').onclick = () => changeMonth(shiftMonth(month, -1));
+    find('.ed-next').onclick = () => changeMonth(shiftMonth(month, 1));
+    if (period.showPicker && period.type === 'month') {
+      find('.ed-date').classList.add('ed-custom-date');
+      period.onclick = () => {
+        try { period.showPicker(); }
+        catch { find('.ed-date').classList.remove('ed-custom-date'); }
+      };
+      period.onkeydown = event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          period.click();
+        }
+      };
+    }
+    period.onchange = () => changeMonth(period.value);
+    find('.ed-cancel').onclick = find('.ed-close').onclick = requestClose;
+    if (find('.ed-start')) find('.ed-start').onclick = () => askBeforeDiscard(() => {
+      modal.close();
+      onStart();
+    });
+    find('.ed-stay').onclick = () => confirm.close();
+    modal.oncancel = event => {
+      if (event.target === modal) {
+        event.preventDefault();
+        requestClose();
+      }
+    };
+    modal.onclose = event => {
+      if (event.target === modal) modal.remove();
+    };
+    modal.onclick = event => {
+      if (event.target === modal) requestClose();
+    };
+
+    find('.ed-add').onclick = () => {
+      const row = makeRow(newItem());
+      rows.append(row);
+      updateTotals();
+      row.querySelector('.ed-name').focus();
+      row.scrollIntoView({ block: 'nearest' });
+    };
+    rows.onclick = event => {
+      const mode=event.target.closest('[data-mode]');
+      if(mode){
+        const row=mode.closest('.ed-row');
+        Holdings.setMode(row,mode.dataset.mode==='quantity');
+        updateTotals();
+        Holdings.entry(row).focus();
+        return;
+      }
+      const edit=event.target.closest('.ed-modify');
+      if(edit){
+        const row=edit.closest('.ed-row');
+        const name=row.querySelector('.ed-name');
+        if(row.classList.contains('expanded') && !name.value.trim()){
+          return report('Hãy nhập tên khoản.',name);
+        }
+        row.classList.toggle('expanded');
+        refreshRow(row);
+        (row.classList.contains('expanded')?name:Holdings.entry(row,true)).focus();
+        return;
+      }
+      const button = event.target.closest('.ed-remove');
+      if (!button) return;
+      const row = button.closest('.ed-row');
+      removed.push({ row, index: Array.from(rows.children).indexOf(row) });
+      row.remove();
+      updateTotals();
+    };
+    find('.ed-undo').onclick = () => {
+      const { row, index } = removed.pop();
+      rows.insertBefore(row, rows.children[index] || null);
+      updateTotals();
+      row.scrollIntoView({ block: 'nearest' });
+    };
+    NumericInput.bind(rows);
+    function updateRow({target,isComposing}) {
+      if(isComposing || NumericInput.isComposing(target))return;
+      target.removeAttribute('aria-invalid');
+      const row=target.closest('.ed-row');
+      if(target.matches('.ed-category select')){
+        Holdings.configure(row);
+        updateSymbol(row);
+      }
+      if(target.matches('.holding-price,.holding-qty,.holding-unit'))Holdings.drawTotal(row);
+      if(target.matches('.ed-value'))
+        target.classList.toggle('ed-changed',String(NumericInput.amount(target.value))!==row.dataset.initial);
+      updateTotals();
+    }
+    rows.oninput = updateRow;
+    rows.addEventListener('compositionend',updateRow);
+    rows.onkeydown = event => {
+      const input = event.target;
+      if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || NumericInput.isComposing(input) || !input.matches('input')) return;
+      event.preventDefault();
+      const row = input.closest('.ed-row');
+      const next = input.matches('.holding-qty') ? row.querySelector('.holding-price')
+        : input.matches('.ed-name') ? Holdings.entry(row) : Holdings.entry(row.nextElementSibling,true);
+      (next || find('.ed-save')).focus();
+    };
+    find('.ed-form').onsubmit = async event => {
+      event.preventDefault();
+      if (NumericInput.isComposing(document.activeElement)) return;
+      if (period.value !== month) {
+        changeMonth(period.value);
+        return;
+      }
+      const { items, assets, debts } = updateTotals();
+      for (const [index, item] of items.entries()) {
+        const row = rows.children[index];
+        if (!item.name || /[\x00-\x1f\x7f]/.test(item.name)) {
+          row.classList.add('expanded');
+          refreshRow(row);
+          return report('Hãy nhập tên khoản hợp lệ.', row.querySelector('.ed-name'));
+        }
+        if (!Number.isSafeInteger(item.value)) {
+          if(item.pricing)return report(...Holdings.issue(row,item.pricing));
+          return report('Giá trị phải là số nguyên từ 0 đến 9.007.199.254.740.991 ₫. Nhập nợ bằng số dương.', row.querySelector('.ed-value'));
+        }
+      }
+      if (!Number.isSafeInteger(assets) || !Number.isSafeInteger(debts)) {
+        return report('Tổng tài sản hoặc nợ vượt giới hạn 9.007.199.254.740.991 ₫.');
+      }
+      if (data.snapshots.length >= 1200 && !data.snapshots.some(snapshot => snapshot.month === month)) {
+        return report('Bạn đã đạt giới hạn lưu trữ 1.200 tháng.');
+      }
+      if (await onSave({ month, items })) modal.close();
+      else if (!error.textContent) report('Chưa lưu được dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và thử lại.');
+    };
+
+    loadMonth(month);
+    document.body.append(modal);
+    modal.showModal();
+    if(focusItem){
+      const target=Array.from(rows.children).find(row=>row.dataset.id===focusItem);
+      target?.scrollIntoView({block:'center'});
+      Holdings.entry(target,true)?.focus({preventScroll:true});
+    }
+  };
+})();
+
+</script>
+  <script>
+(() => {
+  const {categories,escape,icon,money,pct,monthText,compact} = PFM
+  const {previous,totals,group,progress,change,shiftMonth} = Model
+  const pages = {
+    overview:['grid','Tổng quan','Tổng quan tài sản'],assets:['wallet','Tài sản','Danh sách tài sản'],
+    history:['history','Lịch sử','Lịch sử cập nhật'],goals:['target','Mục tiêu','Mục tiêu tài chính']
+  }
+  const masked='••••••'
+  const amount=(value,hide)=>hide?masked:money(value)
+  const action=(name,label,symbol,extra='')=>`<button class="icon-btn" title="${label}" aria-label="${label}" data-action="${name}" ${extra}>${icon(symbol,18)}</button>`
+  const {header,heading,summary}=Overview
+  function delta(n,prior,debt=false){
+    const {amount,percent}=change(n,prior)
+    if(amount===null) return '—'
+    const type=amount===0?'flat':(amount>0)!==debt?'positive':'negative'
+    const value=percent==null?(amount?'Mới':'0%'):pct(Math.abs(percent))
+    const desc=amount===0?'Không đổi':(amount>0?'Tăng ':'Giảm ')+money(Math.abs(amount))
+    return `<span class="delta ${type}" title="${desc}"><span class="sr-only">${desc} </span>${amount?icon(amount>0?'rise':'fall',14):''}${value}</span>`
+  }
+  const categoryName=k=>`<span class="cat"><span class="tile" style="color:${categories[k].color};background:${categories[k].color}18">${icon(categories[k].icon,18)}</span>${categories[k].label}</span>`
+  function empty({data}){
+    return `<section class="panel empty"><div class="tile">${icon('wallet',25)}</div><h2>${data.snapshots.length?'Tháng này chưa có dữ liệu':'Thêm tài sản đầu tiên'}</h2>
+      <p>${data.snapshots.length?'Chọn tháng đã lưu hoặc tạo bản cập nhật cho tháng này.':'Ghi lại số dư tài sản và nợ để bắt đầu theo dõi biến động.'}</p>
+      <button class="btn primary" data-action="edit">${icon('plus',18)} Cập nhật tài sản</button>
+      <button class="btn" data-action="data">${icon('upload',17)} Nhập dữ liệu</button></section>`
+  }
+  function categoryTable({data,month,snapshot,hidden}){
+    const prev=previous(data,month), groups=group(snapshot), last=group(prev), total=totals(snapshot).assets
+    const keys=Object.keys(categories).filter(k=>last[k] || snapshot.items.some(item=>item.category===k))
+      .sort((a,b)=>a==='debt'?1:b==='debt'?-1:groups[b]-groups[a])
+    if(!keys.length) return '<div class="panel empty">Tháng này chưa có khoản nào.</div>'
+    const largest=keys.reduce((best,k)=>Math.abs(groups[k]-last[k])>Math.abs(groups[best]-last[best])?k:best,keys[0])
+    const diff=groups[largest]-last[largest]
+    const insight=!hidden && prev && diff?`<button class="driver" data-action="groupChart" data-key="${largest}"><span>Thay đổi lớn nhất so với ${prev.month.split('-').reverse().join('/')}</span><strong>${categories[largest].label} ${diff>0?'tăng':'giảm'} ${money(Math.abs(diff))}</strong>${icon('chevron-right',15)}</button>`:''
+    const history=Model.groupSeries(data,month,6).map(s=>s.groups)
+    return `<section class="panel table-panel">
+      <div class="panel-head"><h2>Chi tiết tài sản</h2><a class="link" href="#assets">Xem từng khoản ${icon('arrow',17)}</a></div>
+      ${insight}
+      <div class="table-scroll"><table><thead><tr><th>Nhóm tài sản</th><th>Giá trị</th><th>Tỷ trọng</th><th>Biến động</th><th>Xu hướng 6 tháng</th><th></th></tr></thead>
+      <tbody>${keys.map(k=>{
+        const isDebt=k==='debt', value=groups[k], share=total?value/total*100:0
+        return `<tr data-action="groupChart" data-key="${k}">
+          <td><button aria-haspopup="dialog" title="Xem biến động theo tháng">${categoryName(k)}</button></td>
+          <td><strong>${amount(value,hidden)}</strong></td>
+          <td>${isDebt||!total||hidden?'—':`<span class="share"><span class="bar"><i style="width:${share}%;background:${categories[k].color}"></i></span>${pct(share)}</span>`}</td>
+          <td>${prev&&!hidden?`<span class="change-value">${value>last[k]?'+':''}${money(value-last[k])}</span>${delta(value,last[k],isDebt)}`:'—'}</td>
+          <td>${hidden?'—':Charts.spark(history.map(g=>g?.[k]),categories[k].color)}</td><td>${icon('chevron-right',16)}</td></tr>`
+      }).join('')}</tbody></table></div></section>`
+  }
+  function assets(ctx){
+    const {snapshot,hidden,filter,month,data}=ctx
+    if(!snapshot) return empty(ctx)
+    const prev=previous(data,month)
+    const old=new Map((prev?.items||[]).map(item=>[item.id,item.value]))
+    const items=snapshot.items.filter(item=>!filter||item.category===filter)
+    return summary(ctx)+`<section class="panel table-panel"><div class="panel-head"><h2>Các khoản đã lưu (${items.length})</h2>
+      <label class="picker"><select id="filter" aria-label="Nhóm tài sản"><option value="">Tất cả nhóm</option>
+      ${Object.entries(categories).map(([k,c])=>`<option value="${k}" ${k===filter?'selected':''}>${c.label}</option>`).join('')}</select>${icon('down',15)}</label></div>
+      <div class="table-scroll"><table><thead><tr><th>Tên khoản</th><th>Nhóm</th><th>Giá trị</th><th>Biến động</th><th></th></tr></thead><tbody>
+      ${items.map(item=>`<tr><td class="name">${escape(item.name)}${item.pricing&&!hidden?`<small class="pricing-note">${escape(Holdings.description(item.pricing))}</small>`:''}</td><td>${categoryName(item.category)}</td><td><strong>${amount(item.value,hidden)}</strong></td>
+        <td>${hidden||!prev?'—':delta(item.value,old.get(item.id)??0,item.category==='debt')}</td>
+        <td>${action('editItem','Sửa '+escape(item.name),'pen',`data-key="${escape(item.id)}"`)}</td></tr>`).join('')}</tbody></table></div>
+      ${!items.length?'<p class="empty">Chưa có khoản nào trong nhóm này.</p>':''}</section>`
+  }
+  function history(ctx){
+    const {data,hidden}=ctx
+    if(!data.snapshots.length) return empty(ctx)
+    return `<section class="panel table-panel"><div class="panel-head"><h2>${data.snapshots.length} tháng đã lưu</h2>
+      <button class="link" data-action="month">${icon('calendar',17)} Chọn tháng</button></div>
+      <div class="table-scroll"><table><thead><tr><th>Tháng</th><th>Tổng tài sản</th><th>Nợ phải trả</th><th>Tài sản ròng</th><th>Biến động</th><th>Thao tác</th></tr></thead><tbody>
+      ${[...data.snapshots].reverse().map((s,i,all)=>{
+        const {assets,debt,net}=totals(s)
+        return `<tr><td><button class="link" data-action="open" data-key="${s.month}">${monthText(s.month)}</button></td>
+          <td>${amount(assets,hidden)}</td><td>${amount(debt,hidden)}</td><td><strong>${amount(net,hidden)}</strong></td>
+          <td>${hidden||!all[i+1]?'—':delta(net,totals(all[i+1]).net)}</td><td>
+          ${action('edit','Sửa','pen',`data-key="${s.month}"`)}${action('delete','Xóa tháng','trash',`data-key="${s.month}"`)}</td></tr>`
+      }).join('')}</tbody></table></div></section>`
+  }
+  function goals(ctx){
+    const {data,month,snapshot,hidden}=ctx
+    const year=month.slice(0,4), goal=data.goals[year], net=totals(snapshot).net
+    const ratio=progress(net,goal)
+    const target=`<section class="panel target"><div class="panel-head"><h2>Mục tiêu năm ${year}</h2>${action('goal','Sửa mục tiêu','pen')}</div>
+      ${goal?`<strong class="balance">${amount(goal,hidden)}</strong>
+      ${!snapshot?'<p>Cập nhật tài sản trong tháng để xem tiến độ.</p>':hidden?'':`<div class="progress-text"><span>Đã đạt</span><strong>${pct(ratio)}</strong></div>
+      <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
+      <div class="progress-text"><span>Tài sản ròng</span><strong>${money(net)}</strong></div>
+      <div class="progress-text"><span>${net>=goal?'Vượt mục tiêu':'Còn thiếu'}</span><strong>${money(Math.abs(goal-net))}</strong></div>`}`:
+      '<p>Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.</p><button data-action="goal" class="btn primary">Đặt mục tiêu</button>'}
+      </section>`
+    const rows=Object.keys(data.goals).reverse().map(y=>{
+      const last=data.snapshots.findLast(s=>s.month.startsWith(y))
+      return `<tr><td>${y}</td><td>${amount(data.goals[y],hidden)}</td><td>${last?monthText(last.month):'—'}</td>
+      <td>${hidden||!last?'—':pct(progress(totals(last).net,data.goals[y]))}</td>
+      <td>${action('goal','Chỉnh sửa','pen',`data-key="${y}"`)}${action('deleteGoal','Xóa mục tiêu','trash',`data-key="${y}"`)}</td></tr>`
+    })
+    return `<div class="panels">${Charts.trend({...ctx,metric:'net'})}${target}</div>${rows.length?`<section class="panel table-panel"><div class="panel-head"><h2>Mục tiêu theo năm</h2></div><div class="table-scroll"><table><thead><tr><th>Năm</th><th>Mục tiêu</th><th>Cập nhật gần nhất</th><th>Tiến độ</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`:''}`
+  }
+  function overview(ctx){
+    return !ctx.snapshot?Overview.empty(ctx):summary(ctx)+`<div class="panels">${Charts.trend(ctx)}${Charts.allocation(ctx)}</div>`+categoryTable(ctx)+Charts.monthly(ctx)
+  }
+  globalThis.Views={pages,header,heading,overview,assets,history,goals,action}
+})()
+
+</script>
+  <script>
+// A revision protects the entire local profile, including its sync checkpoint.
+(() => {
+  'use strict'
+  const codec = globalThis.StoragePFM
+  const canSync = globalThis.location?.protocol !== 'file:'
+  const changed = 'Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang trước khi lưu.'
+  let key = 'current', viewer = null
+  function account(id) { return 'account:' + id }
+  async function open(userId = null) {
+    if (!canSync) return read()
+    viewer = userId
+    // Move previously linked profiles out of the guest slot before decoding them.
+    const linked = await access('readwrite', (record, put, store) => {
+      const owner = record?.meta?.userId
+      if (owner) {
+        store.add(record, account(owner))
+        put({raw:null, revision:record.revision + 1, meta:{}})
+      }
+      if (viewer) return store.getKey(account(viewer))
+    }, 'current')
+    key = linked?.result ? account(viewer) : 'current'
+    return read()
+  }
+  let connection, fileRevision = 0, fileData
+
+  function connect() {
+    if (!connection) connection = new Promise((resolve, reject) => {
+      const request = indexedDB.open('finora', 1)
+      request.onupgradeneeded = () => request.result.createObjectStore('profile')
+      request.onerror = () => reject(request.error)
+      request.onsuccess = () => {
+        const database = request.result
+        database.onversionchange = () => {
+          database.close()
+          connection = null
+        }
+        resolve(database)
+      }
+    }).catch(error => {
+      connection = null
+      throw error
+    })
+    return connection
+  }
+
+  // Read and compare inside the same transaction as the write, even across tabs.
+  async function access(mode, action, slot = key) {
+    const database = await connect()
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction('profile', mode)
+      const store = transaction.objectStore('profile')
+      const request = store.get(slot)
+      let result, failure
+      transaction.oncomplete = () => resolve(result)
+      transaction.onabort = () => reject(failure || transaction.error || new Error('Không thể lưu dữ liệu.'))
+      request.onsuccess = () => {
+        try {
+          const row = request.result
+          if (row?.meta?.userId && slot !== account(row.meta.userId) && slot !== 'current')
+            throw new Error(changed)
+          result = action(row, record => store.put(record, slot), store)
+        } catch (error) {
+          failure = error
+          transaction.abort()
+        }
+      }
+    })
+  }
+
+  function decode(record) {
+    return { data: record.raw === null ? null : codec.fromJSON(record.raw), revision: record.revision }
+  }
+
+  async function read() {
+    if (!canSync) {
+      const data = codec.load()
+      const raw = data && codec.toJSON(data)
+      if (fileData !== raw) {
+        fileData = raw
+        fileRevision++
+      }
+      return { data, revision: fileRevision }
+    }
+    return access('readwrite', (record, put) => {
+      if (!record) {
+        // Keep the old key intact. A failed validation aborts the migration.
+        const data = codec.load()
+        record = { raw: data && codec.toJSON(data), revision: 0, meta: {} }
+        put(record)
+      }
+      return decode(record)
+    })
+  }
+
+  async function write(data, expected, meta) {
+    const raw = codec.toJSON(data)
+    if (!canSync) {
+      if (meta !== undefined) throw new Error('Đồng bộ cần phiên bản web của Finora.')
+      if (expected !== null && (await read()).revision !== expected) throw new Error(changed)
+      codec.save(data)
+      fileData = raw
+      return ++fileRevision
+    }
+    const binding = meta?.userId && key === 'current'
+    if (meta?.userId && meta.userId !== viewer) throw new Error(changed)
+    const result = await access('readwrite', (record, put, store) => {
+      if (expected === null) {
+        // Explicit recovery must not overwrite a valid profile restored by another tab.
+        if (record) {
+          let valid = true
+          try { decode(record) } catch { valid = false }
+          if (valid) throw new Error(changed)
+        }
+      } else if (!record || record.revision !== expected) throw new Error(changed)
+      const revision = (record?.revision ?? 0) + 1
+      const next = { raw, revision, meta: meta ?? record?.meta ?? {} }
+      if (binding) {
+        store.add(next, account(viewer))
+        put({raw:null, revision, meta:{}})
+      } else put(next)
+      return revision
+    })
+    if (binding) key = account(viewer)
+    return result
+  }
+
+  async function recover() {
+    const legacy = () => localStorage.getItem(codec.key)
+    return canSync ? access('readonly', record => record ? record.raw : legacy()) : legacy()
+  }
+
+  globalThis.LocalPFM = Object.freeze({
+    canSync, open, read, recover,
+    save: (data, expected) => write(data, expected),
+    commit: write,
+    meta: async () => canSync ? access('readonly', record => record?.meta ?? {}) : {}
+  })
+})()
+
+</script>
+  <script>
+﻿(() => {
+  'use strict'
+
+  async function request(path, body, userId) {
+    const headers = { Accept: 'application/json' }
+    if (userId) headers['X-Finora-User'] = userId
+    if (body) headers['Content-Type'] = 'application/json'
+    let response
+    try {
+      response = await fetch(path, {
+        method: body ? 'POST' : 'GET', headers, credentials: 'same-origin',
+        cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(30000),
+        body: body && JSON.stringify(body)
+      })
+    } catch {
+      throw new Error('Không kết nối được máy chủ Finora. Hãy thử lại khi có mạng.')
+    }
+    if (response.status === 409) throw new Error('Dữ liệu đã thay đổi trên thiết bị khác. Hãy đồng bộ lại.')
+    if (response.status === 401 || response.status === 403)
+      throw new Error('Phiên đăng nhập đã thay đổi. Hãy kiểm tra tài khoản Google.')
+    if (path === '/api/config' && response.status === 404) return {configured:false}
+    if (!response.ok) throw new Error('Máy chủ từ chối yêu cầu (HTTP ' + response.status + ').')
+    if (response.status === 204) return null
+    if (!response.headers.get('content-type')?.includes('application/json'))
+      throw new Error('Trang này chưa hỗ trợ đồng bộ Finora.')
+    return response.json()
+  }
+
+  async function session() {
+    const result = await request('/api/session')
+    if (result === null) return null
+    if (!result?.userId || typeof result.userId !== 'string' || typeof result.email !== 'string')
+      throw new Error('Không thể xác minh phiên đăng nhập.')
+    return result
+  }
+
+  async function signIn() {
+    const callback = new URL(location.pathname, location.origin)
+    callback.searchParams.set('connect', 'google')
+    callback.hash = location.hash
+    const result = await request('/api/auth/sign-in/social', {
+      provider: 'google', callbackURL: callback.href, disableRedirect: true,
+      errorCallbackURL: location.origin + location.pathname + '?connect=failed'
+    })
+    const target = new URL(result.url)
+    if (target.origin !== 'https://accounts.google.com') throw new Error('Địa chỉ đăng nhập Google không hợp lệ.')
+    location.assign(target.href)
+  }
+
+  function forUser(userId) {
+    async function read() {
+      const row = await request('/api/profile', undefined, userId)
+      if (row?.revision === 0 && row.data === null) return row
+      if (!Number.isSafeInteger(row?.revision) || row.revision < 1 || row.data?.demo !== false)
+        throw new Error('Hồ sơ đồng bộ không hợp lệ.')
+      return {data:StoragePFM.validate(row.data), revision:row.revision}
+    }
+    async function write(data, expectedRevision) {
+      const payload = StoragePFM.validate(data)
+      if (payload.demo) throw new Error('Không thể đồng bộ dữ liệu mẫu.')
+      const result = await request('/api/profile', {data:payload,expectedRevision}, userId)
+      if (result?.revision !== expectedRevision + 1) throw new Error('Chưa xác nhận được phiên bản đã lưu.')
+      return result.revision
+    }
+    return {read,write}
+  }
+
+  globalThis.CloudPFM = Object.freeze({
+    configured:async () => (await request('/api/config'))?.configured === true,
+    signIn, session, forUser,
+    signOut:() => request('/api/auth/sign-out', {})
+  })
+})()
+
+</script>
+  <script>
+// Compare each month and goal with the last state acknowledged by both sides.
+(() => {
+  'use strict'
+  const empty = () => ({version:1,demo:false,goals:{},snapshots:[]})
+  const personal = data => data && !data.demo
+  const populated = data => data.snapshots.length || Object.keys(data.goals).length
+  const equal = (a,b) => JSON.stringify(a)===JSON.stringify(b)
+
+  function merge(base,local,cloud) {
+    const conflicts=[]
+    const merged=empty()
+    for(const kind of ['month','goal']){
+      const records=data=>kind==='month'
+        ? new Map(data.snapshots.map(snapshot=>[snapshot.month,snapshot]))
+        : new Map(Object.entries(data.goals))
+      const original=records(base), mine=records(local), theirs=records(cloud)
+      const keys=new Set([...original.keys(),...mine.keys(),...theirs.keys()])
+      for(const key of Array.from(keys).sort()){
+        const before=original.get(key), left=mine.get(key), right=theirs.get(key)
+        let value=left
+        if(equal(left,before)) value=right
+        else if(!equal(right,before) && !equal(left,right)) conflicts.push({kind,key})
+        // A missing month represents a deletion, an empty month is a real record.
+        if(value===undefined) continue
+        if(kind==='month') merged.snapshots.push(value)
+        else merged.goals[key]=value
+      }
+    }
+    return {merged,conflicts}
+  }
+
+  async function run({userId,remote,resolve}) {
+    if(!userId) throw new Error('Cần đăng nhập lại để đồng bộ.')
+    const db=globalThis.LocalPFM
+    const {validate}=globalThis.StoragePFM
+    const current=await db.read()
+    const meta=await db.meta()
+    if(meta.userId && meta.userId!==userId)
+      throw new Error('Dữ liệu trên máy đã liên kết với tài khoản khác.')
+
+    const server=await remote.read()
+    if(server.data?.demo) throw new Error('Không thể đồng bộ dữ liệu mẫu.')
+    if(meta.base && !server.data)
+      throw new Error('Không tìm thấy hồ sơ đã đồng bộ. Hãy kiểm tra tài khoản trước khi tiếp tục.')
+    const cloud=server.data?validate(server.data):empty()
+    const base=meta.base?validate(meta.base):empty()
+    // A missing or demo profile has no personal edits. An explicitly saved
+    // empty personal profile, however, can contain intentional deletions.
+    const local=personal(current.data)?validate(current.data):base
+    const {merged,conflicts}=merge(base,local,cloud)
+    const preview=conflicts.length || (!meta.base && populated(local) && populated(cloud) && !equal(local,cloud))
+    const choice=preview ? await resolve({local,cloud,merged,conflicts}) : merged
+    if(!choice) throw new Error('Đã hủy hợp nhất dữ liệu.')
+    const data=validate(choice)
+    if(data.demo) throw new Error('Không thể đồng bộ dữ liệu mẫu.')
+
+    // Persist the merge and its rollback point together before uploading.
+    // Compare retries with the cloud state the user has just reviewed.
+    let revision=current.revision
+    const next={...meta,userId}
+    if(preview) next.backup={local,cloud}
+    let cloudRevision=server.revision
+    if(!server.data || !equal(data,cloud)){
+      if(server.data) Object.assign(next,{base:cloud,cloudRevision})
+      revision=await db.commit(data,revision,next)
+      cloudRevision=await remote.write(data,server.revision)
+    }else if(equal(data,current.data) && equal(data,meta.base) && cloudRevision===meta.cloudRevision){
+      return {data,revision}
+    }
+    revision=await db.commit(data,revision,{...next,base:data,cloudRevision})
+    return {data,revision}
+  }
+
+  globalThis.SyncPFM=Object.freeze({run})
+})()
+
+</script>
+  <script>
+﻿(() => {
+  'use strict'
+  const {escape}=PFM
+  const cloud=CloudPFM
+  const local=LocalPFM
+  const button=(id,label)=>`<button class="btn" id="${id}">${label}</button>`
+  const summary=data=>`${data.snapshots.length} tháng, ${Object.keys(data.goals).length} mục tiêu`
+  function describe(data,{kind,key}){
+    if(kind==='goal') return data.goals[key]?.toLocaleString('vi-VN') ?? 'Không có'
+    const month=data.snapshots.find(m=>m.month===key)
+    return month?month.items.map(i=>escape(i.name)+' '+escape(i.variant||'')+' · '+i.value.toLocaleString('vi-VN')+' ₫').join('<br>')||'Tháng trống':'Không có'
+  }
+  globalThis.createSyncUI=({session:identity,unavailable,popup,dialog,download,failure,blocked,update})=>{
+    const find=id=>popup.querySelector('#'+id)
+    let message=identity?'Chưa đồng bộ':'Chỉ lưu trên máy',busy=false,pending=false,detail=''
+
+    function status(text){
+      message=text
+      document.querySelector('#cloud-state').textContent=text
+      const el=document.querySelector('#sync-status')
+      if(el)el.textContent=text
+    }
+    function preview({local,cloud,merged,conflicts}){
+      return new Promise(resolve=>{
+        dialog('Xem trước hợp nhất',`<p>Trên máy có ${summary(local)}. Tài khoản có ${summary(cloud)}. Dự kiến giữ ${summary(merged)} nếu ưu tiên bản trên máy khi trùng kỳ.</p>
+          ${conflicts.map((c,i)=>`<fieldset><legend>${c.kind==='month'?'Tháng':'Mục tiêu'} ${escape(c.key)}</legend>
+          <p>Trên máy<br>${describe(local,c)}</p><p>Đám mây<br>${describe(cloud,c)}</p>
+          <select aria-label="Giữ bản cho ${escape(c.key)}" id="choice${i}"><option value="">Chọn bản giữ lại</option><option value="local">Trên máy</option><option value="cloud">Đám mây</option></select></fieldset>`).join('')}
+          <div class="popup-foot">${button('apply','Xác nhận hợp nhất')}</div>`)
+        popup.addEventListener('close',()=>resolve(null),{once:true})
+        find('apply').onclick=()=>{
+          const result=structuredClone(merged)
+          for(const [i,c] of conflicts.entries()){
+            const choice=find('choice'+i).value
+            if(!choice)return failure('Hãy chọn bản giữ lại cho từng kỳ.')
+            const source=choice==='cloud'?cloud:local
+            if(c.kind==='month'){
+              result.snapshots=result.snapshots.filter(m=>m.month!==c.key).concat(source.snapshots.filter(m=>m.month===c.key))
+            }else if(Object.hasOwn(source.goals,c.key))result.goals[c.key]=source.goals[c.key]
+            else delete result.goals[c.key]
+          }
+          resolve(result)
+          popup.close()
+        }
+      })
+    }
+    const channel=local.canSync&&globalThis.BroadcastChannel?new BroadcastChannel('finora-session'):null
+    function reset(){
+      document.body.replaceChildren()
+      location.reload()
+    }
+    if(channel)channel.onmessage=reset
+    async function refresh(){
+      if(document.hidden)return
+      try{
+        const current=await cloud.session()
+        if(current?.userId!==identity?.userId)return reset()
+      }catch{if(identity)status('Không kết nối · Chờ đồng bộ');return}
+      run()
+    }
+    async function manual(){
+      if(!identity||!(await local.meta()).userId)return menu()
+      if(busy)return failure('Đang đồng bộ…')
+      await run(identity.userId)
+    }
+    async function run(account){
+      const manual=!!account
+      if(blocked()||!local.canSync)return
+      if(busy){pending=true;return}
+      busy=true
+      try{
+        const linked=(await local.meta()).userId
+        if(!manual&&!linked)return
+        if(!navigator.onLine)return status('Ngoại tuyến · Chờ đồng bộ')
+        const session=await cloud.session()
+        if(!session||session.userId!==identity?.userId)return reset()
+        if(session.userId!==(account||linked))throw new Error('Tài khoản đã thay đổi. Hãy xác nhận lại tài khoản đồng bộ.')
+        status('Đang đồng bộ…')
+        const result=await SyncPFM.run({userId:session.userId,remote:cloud.forUser(session.userId),
+          resolve:options=>{
+            if(!manual||document.querySelector('dialog[open]'))throw new Error('Chọn Đồng bộ ngay để xem và hợp nhất dữ liệu.')
+            return preview(options)
+          }})
+        if(result.data)update(result)
+        detail=''
+        status('Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN'))
+      }catch(e){
+        detail=e.message
+        status('Chưa đồng bộ · Xem chi tiết')
+        try{
+          const record=await local.read()
+          if(record.data)update(record)
+        }catch{}
+        if(manual)failure(detail)
+      }finally{
+        busy=false
+        if(pending){pending=false;run()}
+      }
+    }
+    function login(){
+      dialog('Bật đồng bộ',`<p>Đăng nhập Google để kết nối các thiết bị. Bạn sẽ xác nhận tài khoản trước lần đồng bộ đầu tiên. Finora bỏ qua dữ liệu mẫu.</p>
+        <div class="popup-foot"><button class="btn primary" id="connect">Tiếp tục với Google</button></div>`)
+      find('connect').onclick=async event=>{
+        const button=event.currentTarget
+        button.disabled=true
+        try{await cloud.signIn()}
+        catch(e){button.disabled=false;failure(e.message)}
+      }
+    }
+    async function menu(){
+      try{
+        if(!local.canSync)return dialog('Đồng bộ thiết bị',
+          '<p>Hãy mở Finora trên web để đồng bộ. Xuất JSON từ bản này rồi nhập vào bản web để chuyển dữ liệu.</p>')
+        if(blocked())return failure('Cần khôi phục dữ liệu trên máy trước.')
+        if(busy)return failure('Đang đồng bộ. Vui lòng đợi.')
+        if(!navigator.onLine)return failure('Cần kết nối mạng để quản lý đồng bộ.')
+        dialog('Đồng bộ thiết bị','<p id="checking">Đang kiểm tra tài khoản…</p>')
+        const marker=find('checking')
+        const configured=await cloud.configured()
+        if(!marker.isConnected||!popup.open)return
+        if(!configured)return dialog('Đồng bộ thiết bị','<p>Máy chủ chưa bật đăng nhập Google. Bạn có thể chuyển dữ liệu bằng bản sao JSON.</p>')
+        const session=await cloud.session()
+        const meta=await local.meta()
+        if(!marker.isConnected||!popup.open)return
+        if(session?.userId!==identity?.userId)return reset()
+        if(!session)return login()
+        const mismatch=meta.userId&&meta.userId!==session.userId
+        const backup=!mismatch&&meta.backup
+        const info=mismatch?'Hồ sơ trên máy đã liên kết với tài khoản khác. Hãy đăng xuất và chọn đúng tài khoản.':
+          meta.userId?detail||message:'Bấm Đồng bộ ngay để liên kết hồ sơ trên máy với tài khoản này và đồng bộ dữ liệu cá nhân qua máy chủ Finora.'
+        dialog('Đồng bộ thiết bị',`<p>Đã đăng nhập · <strong>${escape(session.email)}</strong></p><p>${escape(info)}</p>
+          <p>Đăng xuất sẽ ẩn hồ sơ đã liên kết. Hãy đồng bộ trước để lưu các thay đổi lên máy chủ.</p>
+          ${backup?button('previous','Tải bản trên máy trước khi hợp nhất')+button('previous-cloud','Tải bản đám mây trước khi hợp nhất'):''}
+          <div class="popup-foot">${button('disconnect','Đăng xuất')}${mismatch?'':button('retry','Đồng bộ ngay')}</div>`)
+        if(backup){
+          const exportCopy=data=>download(StoragePFM.toJSON(data),'Finora-backup.json','application/json')
+          find('previous').onclick=()=>exportCopy(backup.local)
+          find('previous-cloud').onclick=()=>exportCopy(backup.cloud)
+        }
+        if(!mismatch)find('retry').onclick=()=>{popup.close();run(session.userId)}
+        find('disconnect').onclick=async()=>{
+          popup.close()
+          try{await cloud.signOut();detail=''}catch(e){return failure(e.message)}
+          channel?.postMessage('logout')
+          reset()
+        }
+      }catch(e){failure(e.message)}
+    }
+    function start(){
+      const strip=document.querySelector('#account-strip')
+      strip.innerHTML=`<button class="identity" data-action="sync"><span class="avatar">${identity?escape(identity.email[0].toUpperCase()):PFM.icon('lock',16)}</span><span><strong>${identity?escape(identity.email):unavailable?'Chưa xác minh phiên':'Chưa đăng nhập'}</strong><small id="cloud-state" aria-live="polite">${escape(message)}</small></span></button>
+      <div class="cloud-actions">${!identity&&local.canSync?'<button class="account-login" data-action="sync">Đăng nhập</button>':''}
+      <button class="manual-sync" data-action="synchronize"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-6v6h6M3 14a9 9 0 0 0 15 5l3-3m0 6v-6h-6"/></svg>${identity?'Đồng bộ ngay':'Bật đồng bộ'}</button></div>`
+      if(!local.canSync)return status('Lưu trên thiết bị này')
+      window.addEventListener('online',refresh)
+      window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+      document.addEventListener('visibilitychange',refresh)
+      const callback=new URL(location.href)
+      const connect=callback.searchParams.get('connect')
+      if(connect==='google'||connect==='failed'){
+        callback.searchParams.delete('connect')
+        callback.searchParams.delete('error')
+        callback.searchParams.delete('error_description')
+        history.replaceState(history.state,'',callback.href)
+        if(connect==='failed')return failure('Không đăng nhập được Google. Vui lòng thử lại.')
+        channel?.postMessage('login')
+        return menu()
+      }
+      run()
+    }
+    return {manual,menu,start,status:()=>message,changed:()=>setTimeout(()=>run(),0)}
+  }
+})()
+
+
+</script>
+  <script>
+(async () => {
+  'use strict'
+  const {icon,escape,monthText,now} = PFM
+  const {action}=Views
+  const db=StoragePFM
+  const $=selector=>document.querySelector(selector)
+  const popup=$('#popup')
+  NumericInput.bind(popup)
+  const blank=()=>({version:1,demo:false,snapshots:[],goals:{}})
+  const latest=data=>data.snapshots.at(-1)?.month || now
+  const pageKey=()=>Object.hasOwn(Views.pages,location.hash.slice(1))?location.hash.slice(1):'overview'
+  let session=null, unavailable=false
+  if(LocalPFM.canSync){
+    try{session=await CloudPFM.session()}catch{unavailable=true}
+  }
+  let data,loadError,version=null
+  try {
+    const record=await LocalPFM.open(session?.userId)
+    data=record.data
+    version=record.revision
+  } catch(error){loadError=error.message}
+  data ??= blank()
+  const state={page:pageKey(),month:latest(data),count:12,metric:'net',filter:'',hidden:false,
+    allocationCount:12,byValue:false}
+  let timer
+  function toast(msg){
+    const box=$('#toast')
+    box.textContent=msg
+    box.classList.add('show')
+    clearTimeout(timer)
+    timer=setTimeout(()=>box.classList.remove('show'),3300)
+  }
+  function render(){
+    const snapshot=data.snapshots.find(s=>s.month===state.month)
+    const ctx={...state,snapshot,data}
+    $('#main').dataset.page=state.page
+    $('#top').innerHTML=Views.header(ctx)
+    $('#main').innerHTML=(loadError?`<p class="warning">${escape(loadError)} Dữ liệu chưa bị ghi đè. <button class="link" data-action="recover">Tải bản gốc</button></p>`:'')+
+      Views.heading(ctx)+Views[state.page](ctx)
+    // Label stacked cells on narrow screens using the same text as the desktop header.
+    const table=$('#main table')
+    if(table){
+      const labels=Array.from(table.tHead.rows[0].cells,cell=>cell.textContent)
+      for(const row of table.tBodies[0].rows){
+        for(const cell of row.cells) cell.dataset.label=labels[cell.cellIndex]
+      }
+    }
+    $('#footer').innerHTML=`<span>${icon('lock',15)} <button class="link" data-action="sync" id="sync-status">${escape(sync.status())}</button></span>
+      ${data.demo?'<button class="link" data-action="start">Bắt đầu với dữ liệu cá nhân</button>':'<button class="link" data-action="data">Sao lưu dữ liệu</button>'}`
+  }
+  function navigate(page,filter=''){
+    state.page=page
+    state.filter=filter
+    if(location.hash!=='#'+page) history.pushState(null,'','#'+page)
+    render()
+    window.scrollTo(0,0)
+  }
+  window.addEventListener('hashchange',()=>navigate(pageKey()))
+  function failure(message){
+    const el=$('.ed-modal[open] .ed-error') || $('#popup[open] .error')
+    if(el) el.textContent=message
+    else toast(message)
+  }
+  async function save(next,month,message,goHome=false,recover=false){
+    try{
+      if(loadError&&!recover) throw new Error(loadError)
+      if(session&&next.demo)throw new Error('Hãy đăng xuất để xem dữ liệu mẫu.')
+      const clean=db.validate(next)
+      version=await LocalPFM.save(clean,version)
+      data=clean
+      loadError=null
+    }catch(error){failure(error.message);return false}
+    state.month=month
+    state.filter=''
+    if(popup.open) popup.close()
+    if(goHome) navigate('overview')
+    else render()
+    toast(message)
+    sync.changed()
+    return true
+  }
+  function dialog(title,body){
+    popup.setAttribute('aria-labelledby','dialog-title')
+    popup.innerHTML=`<div class="popup-head"><h2 id="dialog-title">${title}</h2>${action('close','Đóng','x')}</div>
+      ${body}<div role="alert" class="error"></div>`
+    if(!popup.open) popup.showModal()
+  }
+  function confirmAction(title,body,label,onConfirm,danger=false){
+    dialog(title,`<p>${body}</p><div class="popup-foot"><button class="btn" data-action="close">Hủy</button>
+      <button class="btn ${danger?'danger':'primary'}" id="confirm">${label}</button></div>`)
+    $('#confirm').onclick=onConfirm
+  }
+  function edit(month,focusItem){
+    openEditor({data,month,focusItem,onStart:start,onSave:snapshot=>{
+      const snapshots=data.snapshots.filter(s=>s.month!==snapshot.month).concat(snapshot)
+      return save({...data,snapshots},snapshot.month,'Đã lưu '+monthText(snapshot.month).toLowerCase()+(data.demo?' vào dữ liệu mẫu':''))
+    }})
+  }
+  function selectMonth(year){
+    const buttons=Array.from({length:12},(_,i)=>{
+      const key=year+'-'+String(i+1).padStart(2,'0')
+      return `<button class="btn ${key===state.month?'selected':''}" data-action="select" data-key="${key}">Tháng ${i+1}
+        ${data.snapshots.some(s=>s.month===key)?'<i></i>':''}</button>`
+    })
+    dialog('Chọn tháng',`<div class="year">${action('priorYear','Năm trước','chevron-left',`data-key="${year}"`)}
+      <input id="year" type="number" min="1900" max="9999" value="${year}" aria-label="Năm">
+      ${action('nextYear','Năm sau','chevron-right',`data-key="${year}"`)}</div>
+      <div class="months">${buttons.join('')}</div><div class="month-foot"><span><i></i>Đã cập nhật</span>
+      <button class="link" data-action="select" data-key="${now}">Tháng hiện tại</button></div>`)
+    $('#year').onchange=e=>{
+      const value=e.target.value
+      if(/^\d{4}$/.test(value)&&+value>=1900) selectMonth(value)
+      else e.target.value=year
+    }
+  }
+  function goal(year){
+    dialog('Mục tiêu năm '+year,`<form id="goal-form">
+      <p>Nhập giá trị tài sản ròng bạn muốn đạt được vào cuối năm ${year}.${data.demo?' Bạn đang dùng dữ liệu mẫu.':''}</p>
+      <label for="amount">Giá trị mục tiêu (₫)</label>
+      <input id="amount" inputmode="numeric" autocomplete="off" placeholder="Ví dụ 2.000.000.000" required value="${data.goals[year]??''}">
+      <div class="popup-foot"><button type="button" class="btn" data-action="close">Hủy</button><button class="btn primary">${icon('check',18)} Lưu mục tiêu</button></div></form>`)
+    const input=$('#amount')
+    input.select()
+    $('#goal-form').onsubmit=e=>{
+      e.preventDefault()
+      if(NumericInput.isComposing(input))return
+      const value=NumericInput.amount(input.value)
+      if(!Number.isSafeInteger(value)||value<=0) return failure('Hãy nhập số tiền nguyên dương hợp lệ.')
+      save({...data,goals:{...data.goals,[year]:value}},state.month,'Đã lưu mục tiêu năm '+year)
+    }
+  }
+  function start(){
+    confirmAction('Bắt đầu với dữ liệu cá nhân',
+      'Toàn bộ tháng và mục tiêu mẫu, kể cả các thay đổi bạn đã lưu trong bản mẫu, sẽ được xóa. Bạn có thể xuất bản sao trước trong mục Dữ liệu.',
+      'Bắt đầu',async()=>{if(await save(blank(),now,'Đã tạo hồ sơ trống',true))edit(now)})
+  }
+  function download(text,name,mime){
+    const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}))
+    const link=document.createElement('a')
+    link.href=url
+    link.download=name
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }
+  function dataMenu(){
+    const option=(key,symbol,title,desc)=>`<button class="option" data-action="${key}"><span class="tile">${icon(symbol)}</span>
+      <span><strong>${title}</strong><small>${desc}</small></span>${icon('chevron-right',16)}</button>`
+    dialog('Quản lý dữ liệu',`<p>${data.demo?'Đang dùng dữ liệu mẫu. ':''}Dữ liệu được lưu trên thiết bị. Hãy sao lưu trước khi xóa dữ liệu duyệt web hoặc chuyển thiết bị.</p>
+      ${data.demo?option('start','plus','Bắt đầu với dữ liệu cá nhân','Xóa bản mẫu và nhập tài sản của bạn'):
+        !session&&!data.snapshots.length&&!Object.keys(data.goals).length&&!loadError?option('sample','layers','Xem dữ liệu mẫu','Khám phá 12 tháng minh họa'):''}
+      ${option('sync','lock','Đồng bộ thiết bị',sync.status())}
+      ${option('json','download','Xuất JSON','Sao lưu toàn bộ lịch sử và mục tiêu')}
+      ${option('csv','download','Xuất CSV','Mở bằng Excel hoặc ứng dụng bảng tính')}
+      ${option('import','upload','Nhập dữ liệu','Khôi phục từ tệp JSON hoặc CSV của Finora')}
+      <input hidden type="file" id="file" accept=".json,.csv,application/json,text/csv">
+      <small>Tệp xuất chứa số liệu đầy đủ, kể cả khi chế độ ẩn đang bật. Hãy giữ tệp ở nơi riêng tư.</small>`)
+    $('#file').onchange=async event=>{
+      const input=event.target,file=input.files[0]
+      if(!file) return
+      try{
+        if(file.size>32*1024*1024)throw new Error('Tệp vượt quá 32 MB.')
+        if(!/\.(json|csv)$/i.test(file.name))throw new Error('Chỉ hỗ trợ tệp JSON hoặc CSV.')
+        const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+        const next=/\.csv$/i.test(file.name)?db.fromCSV(content):db.fromJSON(content)
+        if(!input.isConnected||!popup.open)return
+        const convert=Boolean(session&&next.demo)
+        const summary=`Tệp <strong>${escape(file.name)}</strong> gồm ${next.snapshots.length} tháng và ${Object.keys(next.goals).length} mục tiêu.`
+        const notice=convert?' Tệp được đánh dấu là dữ liệu mẫu. Chỉ nhập nếu bạn muốn dùng các số liệu này làm dữ liệu cá nhân.':
+          next.demo?' Đây là dữ liệu mẫu.':''
+        const warning=session?' Thao tác này thay thế hồ sơ trên máy. Khi đồng bộ, các tháng và mục tiêu bị xóa cũng sẽ bị xóa trên tài khoản.':
+          ' Toàn bộ dữ liệu hiện tại trên máy sẽ được thay thế.'
+        confirmAction('Xác nhận nhập dữ liệu',summary+notice+warning+' Hãy xuất bản sao trước nếu cần giữ lại.',
+          convert?'Nhập làm dữ liệu cá nhân':'Thay thế dữ liệu',()=>{
+            const imported=convert?{...next,demo:false}:next
+            return save(imported,latest(imported),'Đã nhập dữ liệu',true,!!loadError)
+          },true)
+      }catch(error){
+        input.value=''
+        failure(error instanceof TypeError?'Không đọc được tệp. Hãy dùng mã hóa UTF-8.':error.message)
+      }
+    }
+  }
+  function showGroup(key,count=state.count){
+    const category=PFM.categories[key]
+    dialog(`<span class="cat"><span class="tile" style="color:${category.color};background:${category.color}18">${icon(category.icon)}</span>${category.label}</span>`,
+      Charts.categoryTrend({...state,data},key,count))
+    $('#group-range').onchange=event=>{
+      showGroup(key,+event.target.value)
+      $('#group-range').focus({preventScroll:true})
+    }
+  }
+  function updateAllocation(){
+    const selectedMonth=$('.stack-column[aria-pressed="true"]')?.dataset.month
+    $('.monthly').outerHTML=Charts.monthly({...state,data,selectedMonth})
+  }
+  function inspectColumn(event){
+    const column=event.target.closest('.stack-column')
+    if(!column || column.getAttribute('aria-pressed')==='true')return
+    const section=column.closest('.monthly')
+    section.querySelector('.stack-column[aria-pressed="true"]').setAttribute('aria-pressed','false')
+    column.setAttribute('aria-pressed','true')
+    for(const panel of section.querySelectorAll('[data-breakdown]'))panel.hidden=panel.dataset.breakdown!==column.dataset.month
+  }
+  for(const type of ['pointerover','focusin','click'])$('#main').addEventListener(type,inspectColumn)
+  const handlers={
+    synchronize:()=>sync.manual(),sync:()=>sync.menu(),close:()=>popup.close(),hide:()=>{state.hidden=!state.hidden;render()},
+    explain:()=>dialog('Phân bổ tài sản','<p>Tỷ trọng từng nhóm bằng giá trị của nhóm chia cho tổng tài sản. Khoản cho vay được tính vào tài sản. Nợ phải trả chỉ được trừ khi tính tài sản ròng.</p>'),
+    edit:key=>edit(key||state.month), start, data:dataMenu,
+    editItem:key=>edit(state.month,key),
+    jump:key=>{
+      state.month=Model.shiftMonth(state.month,Number(key))
+      state.filter=''
+      render()
+    },
+    monthly:()=>$('.monthly').scrollIntoView({block:'center'}),
+    details:()=>$('.table-panel')?.scrollIntoView({block:'start'}),
+    duration:key=>{
+      state.count=Number(key)
+      render()
+      document.querySelector('.period [aria-pressed="true"]')?.focus({preventScroll:true})
+    },
+    sample:()=>save(PFM.sample(),now,'Đã mở dữ liệu mẫu',true),
+    month:()=>selectMonth(+state.month.slice(0,4)),
+    priorYear:y=>selectMonth(Math.max(1900,y-1)),nextYear:y=>selectMonth(Math.min(9999,+y+1)),
+    select:key=>{popup.close();state.month=key;state.filter='';if(state.page==='history')navigate('overview');else render()},
+    open:key=>{state.month=key;navigate('overview')},
+    category:key=>{if(popup.open)popup.close();navigate('assets',key)},
+    groupChart:key=>showGroup(key),
+    units:key=>{
+      state.byValue=key==='value'
+      updateAllocation()
+      $('.switch [aria-pressed="true"]').focus({preventScroll:true})
+    },
+    goal:key=>goal(key||state.month.slice(0,4)),
+    delete:key=>confirmAction('Xóa bản cập nhật?',`Toàn bộ khoản đã lưu trong ${monthText(key).toLowerCase()} sẽ bị xóa. Các tháng khác được giữ nguyên.`,'Xóa tháng',()=>{
+      const next={...data,snapshots:data.snapshots.filter(s=>s.month!==key)}
+      save(next,state.month===key?latest(next):state.month,'Đã xóa bản cập nhật')
+    },true),
+    deleteGoal:y=>confirmAction('Xóa mục tiêu?',`Xóa mục tiêu năm ${y}? Các bản cập nhật tài sản được giữ nguyên.`,'Xóa mục tiêu',()=>{
+      const goals={...data.goals}
+      delete goals[y]
+      save({...data,goals},state.month,'Đã xóa mục tiêu')
+    },true),
+    json:()=>download(db.toJSON(data),'Finora-'+now+'.json','application/json'),
+    csv:()=>download(db.toCSV(data),'Finora-'+now+'.csv','text/csv'),
+    import:()=>$('#file').click(),
+    recover:async()=>{try{download(await LocalPFM.recover()??'','Finora-recovery.json','application/json')}catch(e){failure(e.message)}}
+  }
+  document.addEventListener('click',event=>{
+    if(event.target.closest('nav a[aria-current]') && state.filter){
+      state.filter=''
+      render()
+    }
+    const btn=event.target.closest('[data-action]')
+    if(btn){
+      try{handlers[btn.dataset.action](btn.dataset.key)}
+      catch(error){failure(error.message)}
+    }
+    if(event.target===popup && !popup.matches(':hover')) popup.close()
+  })
+  $('#main').addEventListener('change',({target})=>{
+    if(target.id==='allocation-range'){
+      state.allocationCount=+target.value
+      updateAllocation()
+      return $('#allocation-range').focus({preventScroll:true})
+    }
+    if(target.id==='range') state.count=+target.value
+    else if(target.id==='metric') state.metric=target.value
+    else if(target.id==='filter') state.filter=target.value
+    else return
+    render()
+  })
+  window.addEventListener('storage',e=>{
+    if(e.key===db.key||e.key===null)failure('Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang.')
+  })
+  const sync=createSyncUI({session,unavailable,popup,dialog,download,failure,
+    blocked:()=>!!loadError,
+    update:record=>{
+      if(record.revision===version)return
+      if(document.querySelector('dialog[open]')&&db.toJSON(data)!==db.toJSON(record.data)){
+        failure('Dữ liệu đã thay đổi. Hãy tải lại trước khi sửa tiếp.')
+        return
+      }
+      const followLatest=state.month===latest(data)
+      data=record.data
+      version=record.revision
+      if(followLatest)state.month=latest(data)
+      render()
+    }
+  })
+  render()
+  sync.start()
+})()
+
+</script>
+</body>
+</html>

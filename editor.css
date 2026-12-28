@@ -1,0 +1,191 @@
+.ed-modal, .ed-confirm {
+  --ed-primary: #6545ed;
+  --ed-border: #e7e7ef;
+  --ed-muted: #646679;
+  --ed-pad: 24px;
+  width: min(850px, 95vw);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  margin: auto;
+  color: #191929;
+  background: white;
+  box-shadow: 0 20px 90px #17133936;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+.ed-modal::backdrop, .ed-confirm::backdrop {
+  background: #12122e66;
+  backdrop-filter: blur(3px);
+}
+body:has(.ed-modal[open]) { overflow: hidden }
+.ed-form {
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+  max-height: 92dvh;
+}
+.ed-header, .ed-footer, .ed-toolbar, .ed-period, .ed-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ed-header { padding: 18px var(--ed-pad) 12px }
+.ed-header h2, .ed-confirm h3 { margin: 0; font-size: 20px; letter-spacing: -.4px }
+.ed-badge {
+  color: #6041cb;
+  background: #f2efff;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+}
+.ed-modal button {
+  cursor: pointer;
+  padding: 0;
+  border: none;
+  color: var(--ed-muted);
+  background: transparent;
+  font-weight: 600;
+  transition: background-color .15s, color .15s;
+}
+.ed-modal button:disabled { cursor: default; opacity: .45 }
+.ed-modal button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.ed-modal button:focus-visible, .ed-date:focus-within {
+  outline: 2px solid var(--ed-primary);
+  outline-offset: 1px;
+}
+.ed-icon { width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0 }
+.ed-modal button:hover:enabled { color: var(--ed-primary); background: #f4f2ff }
+.ed-modal .ed-remove:hover { color: #bd2a47; background: #fff0f3 }
+.ed-close { margin-left: auto }
+.ed-toolbar {
+  padding: 0 var(--ed-pad) 18px;
+  gap: 15px;
+  border-bottom: 1px solid var(--ed-border);
+}
+.ed-period { border: 1px solid var(--ed-border); border-radius: 10px; gap: 2px }
+.ed-date { position: relative; text-align: center; border-radius: 6px }
+.ed-month { border: 0; background: white; color: inherit; width: 150px }
+.ed-month-label { display: none; font-weight: 600 }
+.ed-custom-date .ed-month-label { display: block; min-width: 118px; padding: 5px }
+.ed-custom-date .ed-month { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.ed-hint { font-size: 13px; color: var(--ed-muted) }
+.ed-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 48px 10px;
+  padding-inline: var(--ed-pad);
+}
+.ed-labels, .ed-row {
+  display: grid;
+  grid-template-columns: 1.15fr minmax(175px, .9fr) 1fr 34px;
+  gap: 10px;
+  align-items: center;
+}
+.ed-labels {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 15px 0 10px;
+  background: white;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ed-muted);
+}
+.ed-labels span:last-child { text-align: right }
+.ed-rows { display: grid; gap: 10px }
+.ed-category { position: relative; min-width: 0 }
+.ed-symbol, .ed-arrow { display: flex; position: absolute; top: 50%; left: 11px; transform: translateY(-50%); pointer-events: none }
+.ed-arrow { left: auto; right: 9px; color: var(--ed-muted); transform: translateY(-50%) rotate(90deg) }
+.ed-row input, .ed-category select {
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  padding: 0 11px;
+  color: inherit;
+  font-size: 14px;
+  border: 1px solid #dfe0ea;
+  border-radius: 9px;
+  outline: none;
+  background: white;
+}
+.ed-category select {
+  appearance: none;
+  padding: 0 25px 0 35px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.ed-row .ed-value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums }
+.ed-row input:focus, .ed-category select:focus {
+  border-color: var(--ed-primary);
+  box-shadow: 0 0 0 3px #6545ed14;
+}
+.ed-row input[aria-invalid] { border-color: #d72c4c }
+.ed-actions { padding: 12px 0; justify-content: space-between }
+.ed-actions button { height: 36px; font-size: 13px; border-radius: 8px; padding: 0 9px }
+.ed-actions .ed-add { color: var(--ed-primary); background: #f7f6ff }
+.ed-error:not(:empty) { color: #a71c36; background: #fff0f3; padding: 10px var(--ed-pad); font-size: 13px }
+.ed-totals {
+  padding: 16px var(--ed-pad);
+  border-block: 1px solid var(--ed-border);
+  background: #f8f8fe;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  color: var(--ed-muted);
+  font-size: 12px;
+  gap: 10px;
+}
+.ed-totals strong { display: block; margin-top: 3px; font-size: 16px; color: #191929; overflow-wrap: anywhere }
+.ed-totals .ed-net { color: var(--ed-primary) }
+.ed-footer { justify-content: flex-end; padding: 16px var(--ed-pad) }
+.ed-footer .ed-start { color: var(--ed-primary); margin-right: auto; font-size: 13px; text-align: left }
+.ed-modal .ed-button { border-radius: 10px; border: 1px solid var(--ed-border); padding: 0 18px; height: 41px }
+.ed-modal .ed-primary { background: var(--ed-primary); border-color: var(--ed-primary); color: white }
+.ed-modal .ed-primary:hover:enabled { background: #5134d0; color: white }
+.ed-confirm { width: min(400px, 90vw); padding: var(--ed-pad) }
+.ed-confirm h3 { font-size: 18px }
+.ed-confirm p { margin: 7px 0 20px; color: var(--ed-muted) }
+.ed-confirm .ed-footer { padding: 0 }
+
+@media (max-width: 700px) {
+  .ed-modal, .ed-confirm { --ed-pad: 16px }
+  .ed-header { gap: 6px; padding-block: 12px 8px }
+  .ed-header h2 { font-size: 17px }
+  .ed-badge { font-size: 10px; padding-inline: 7px }
+  .ed-toolbar { flex-wrap: wrap; gap: 6px; padding-bottom: 10px }
+  .ed-hint { font-size: 12px }
+  .ed-form { max-height: 96vh; max-height: 96dvh }
+  .ed-scroll { scroll-padding-top: 12px }
+  .ed-labels { display: none }
+  .ed-rows { gap: 0 }
+  .ed-row { grid-template-columns: 1fr 1fr 34px; padding-block: 12px; gap: 8px }
+  .ed-row + .ed-row { border-top: 1px solid var(--ed-border) }
+  .ed-name { grid-column: 1 / span 2 }
+  .ed-remove { grid-row: 1; grid-column: 3 }
+  .ed-value { grid-column: 2 / span 2 }
+  .ed-category select { padding-inline: 28px 18px; font-size: 13px }
+  .ed-symbol { left: 7px }
+  .ed-arrow { right: 4px }
+  .ed-actions { padding: 0 0 10px }
+  .ed-totals { grid-template-columns: 1fr; gap: 3px; padding-block: 10px }
+  .ed-totals div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px }
+  .ed-totals strong { font-size: 13px; margin: 0 }
+  .ed-totals .ed-net { font-size: 15px }
+  .ed-footer { padding-block: 12px }
+  .ed-modal .ed-button { padding-inline: 14px }
+  .ed-footer .ed-start { font-size: 12px; max-width: 93px }
+  .ed-modal .ed-button { padding-inline: 9px; white-space: nowrap }
+}
+@media (max-height: 490px) {
+  .ed-form { display: block; overflow-y: auto }
+  .ed-scroll { overflow: visible }
+}
