@@ -230,6 +230,40 @@ tbody tr:hover{background:#fbfaff}
 .group-summary strong{display:block;margin-top:3px}
 .group-trend .plot{min-height:clamp(170px,30vh,255px);margin-block:38px 50px}
 .group-footer{border-top:1px solid var(--line);padding-top:17px;justify-content:flex-end}
+#account-strip,.identity,.manual-sync,.avatar{display:flex;align-items:center;gap:9px}
+#account-strip{justify-content:space-between;padding-block:10px;border-bottom:1px solid var(--line)}
+#account-strip button{font-size:13px;font-weight:600;color:#175749;min-height:40px}
+#account-strip .identity{text-align:left;min-width:0}
+.identity span:last-child{min-width:0}
+.identity strong,.identity small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identity small{font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+.avatar{background:#dcefe6;border-radius:50%;width:32px;height:32px;flex:none;justify-content:center}
+#account-strip .manual-sync{flex:none;border:1px solid #bad7cb;border-radius:10px;background:white;padding:8px 13px;gap:7px}
+#account-strip button:hover{color:#088762}
+#account-strip .manual-sync:hover{background:#e5f6ee}
+#account-strip .manual-sync:disabled{opacity:.65;cursor:progress}
+#asset-search{display:block;width:calc(100% - 2 * var(--pad));margin:0 var(--pad) 12px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:white}
+#main tr[hidden]{display:none}
+.next-steps{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;padding:8px 14px;margin:12px 0;background:#eaf4ed;color:#185248;border-radius:12px;font-size:13px}
+.next-steps .icon-btn{margin-left:auto}
+.next-steps .link{min-height:36px}
+@media(max-width:540px){
+  .next-steps{display:grid;grid-template-columns:1fr auto;gap:0 6px}
+  .next-steps .icon-btn{grid-area:1/2}
+  .next-steps strong{grid-area:1/1}
+  .next-steps .link{justify-self:start;grid-column:1/-1}
+}
+#popup fieldset{min-width:0;overflow-wrap:anywhere}
+#popup summary{cursor:pointer;color:#175749;font-weight:600}
+#popup #import-choices select{padding:8px;border:1px solid var(--line);border-radius:8px;background:white}
+@media(max-width:540px){
+  #account-strip{padding-block:6px;gap:5px}
+  #account-strip .manual-sync{padding:7px 9px;font-size:12px;gap:5px}
+  .identity{gap:6px}
+  .avatar{width:27px;height:27px}
+}
+@media(max-width:390px){#account-strip .avatar{display:none}}
+@media(max-width:350px){#account-strip .manual-sync svg{display:none}#account-strip button{font-size:12px}}
 
 </style>
   <style>
@@ -388,11 +422,13 @@ tbody tr:hover{background:#fbfaff}
   tbody td:nth-child(3)::before{content:attr(data-label);font-size:12px;color:var(--muted);margin-right:7px}
   [data-page="overview"] tbody td:nth-child(5),[data-page="overview"] tbody td:last-child{display:none}
   :is([data-page="assets"],[data-page="goals"]) tbody td:last-child{grid-area:1/2;justify-self:end}
-  [data-page="assets"] tbody td:nth-child(2){grid-area:2/1;justify-content:start}
-  [data-page="assets"] tbody td:nth-child(3){grid-area:2/2;justify-self:end}
+  [data-page="assets"] tbody tr{grid-template-columns:minmax(0,1fr) minmax(0,42%) 44px;gap:5px 6px;padding:10px 8px 10px var(--pad)}
+  [data-page="assets"] tbody td.name{display:block;font-size:14px}
+  [data-page="assets"] tbody td:last-child{grid-area:1/3/3/4}
+  [data-page="assets"] tbody td:nth-child(2){grid-area:2/1;justify-content:start;text-align:left;font-size:12px}
+  [data-page="assets"] tbody td:nth-child(3){grid-area:1/2;justify-content:end;text-align:right}
   [data-page="assets"] tbody td:nth-child(3)::before{display:none}
-  [data-page="assets"] tbody td:nth-child(4){grid-column:1/-1;justify-content:space-between}
-  [data-page="assets"] tbody td:nth-child(4)::before{content:attr(data-label);color:var(--muted)}
+  [data-page="assets"] tbody td:nth-child(4){grid-area:2/2}
   :is([data-page="history"],[data-page="goals"]) tbody td:first-child{grid-area:1/1}
   :is([data-page="history"],[data-page="goals"]) tbody td:last-child{grid-area:1/2}
   :is([data-page="history"],[data-page="goals"]) tbody td:not(:first-child,:last-child){grid-column:1/-1;justify-content:space-between}
@@ -400,6 +436,20 @@ tbody tr:hover{background:#fbfaff}
   .table-panel .panel-head{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:761px){
+  #top nav svg{display:none}
+}
+@media(max-width:760px){
+  :root{--nav-height:calc(62px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--nav-height)}
+  body{padding-bottom:var(--nav-height)}
+  #top nav{position:fixed;inset:auto 0 0;z-index:8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--nav-height);gap:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;box-shadow:0 -3px 14px #143e3210}
+  #top nav a{flex-direction:column;justify-content:center;gap:4px;font-size:12px;padding:0}
+  #top nav a:focus-visible{outline-offset:-3px}
+  #top nav a svg{display:block;width:21px;height:21px}
+  #top nav a[aria-current]{background:#edf7f1}
+  #top nav a[aria-current]::after{top:0;bottom:auto;height:3px;left:25%;right:25%}
+  #toast{bottom:calc(var(--nav-height) + 12px)}
+}
 @media(max-width:960px){
   .monthly-content{gap:16px;grid-template-columns:minmax(0,1fr) 310px}
   .month-facts{padding-left:16px}
@@ -585,6 +635,35 @@ body:has(.ed-modal[open]) { overflow: hidden }
 .ed-confirm h3 { font-size: 18px }
 .ed-confirm p { margin: 7px 0 20px; color: var(--ed-muted) }
 .ed-confirm .ed-footer { padding: 0 }
+.ed-modal .ed-footer { flex-wrap: wrap }
+.ed-modal .ed-confirm { width: min(455px, 94vw); max-height: 94dvh; overflow: auto }
+.ed-modal .ed-draft-status { margin-right: auto; font-size: 12px; color: var(--ed-muted) }
+.ed-comparison {
+  grid-column: 1/-1;
+  margin-top: -5px;
+  font-size: 12px;
+  color: var(--ed-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ed-comparison:empty, .ed-draft-status:empty { display: none }
+.ed-row.is-changed .ed-comparison { color: var(--ed-primary); font-weight: 600 }
+.ed-row.is-unusual .ed-comparison { color: #924609 }
+.ed-modal .ed-review {
+  color: #854000;
+  background: #fff3db;
+  padding: 7px 10px;
+  border-radius: 8px;
+  margin-left: auto;
+  font-size: 12px;
+}
+.ed-totals small {
+  display: block;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ed-totals small:empty { display: none }
 
 @media (max-width: 700px) {
   .ed-modal, .ed-confirm { --ed-pad: 16px }
@@ -614,6 +693,16 @@ body:has(.ed-modal[open]) { overflow: hidden }
   .ed-modal .ed-button { padding-inline: 14px }
   .ed-footer .ed-start { font-size: 12px; max-width: 93px }
   .ed-modal .ed-button { padding-inline: 9px; white-space: nowrap }
+  .ed-modal .ed-footer { gap: 6px }
+  .ed-draft-status { flex-basis: 100% }
+  .ed-modal .ed-comparison { margin-top: 2px }
+  .ed-totals div:has(small:not(:empty)) {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 1.45fr) minmax(0, 1.1fr);
+    gap: 4px;
+  }
+  .ed-totals small, .ed-totals strong { text-align: right }
+  .ed-totals small { font-size: 11px }
 }
 @media (max-height: 490px) {
   .ed-form { display: block; overflow-y: auto }
@@ -874,19 +963,27 @@ th{font-weight:550}
 }
 
 #top .logo{font-family:system-ui,sans-serif;font-weight:750;letter-spacing:-1.35px;gap:9px}
-#account-strip,.identity,.cloud-actions,.manual-sync,.avatar{display:flex;align-items:center;gap:10px}
-#account-strip{justify-content:space-between;padding-block:13px;border-bottom:1px solid var(--line)}
-#account-strip button{font-size:13px;font-weight:600;color:#175749}
-#account-strip .identity{text-align:left;min-width:0}
-.identity span:last-child{min-width:0}
-.identity strong,.identity small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.identity small{font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
-.avatar{background:#dcefe6;border-radius:50%;width:34px;height:34px;flex:none;justify-content:center}
-.cloud-actions{flex:none;gap:18px}
-#account-strip .manual-sync{border:1px solid #bad7cb;border-radius:10px;background:white;padding:9px 13px;gap:7px}
-#account-strip button:hover{color:#088762}
-#account-strip .manual-sync:hover{background:#e5f6ee}
-@media(max-width:540px){.account-login{display:none}#account-strip .manual-sync{padding:9px;font-size:12px}.identity{gap:6px}.avatar{width:28px;height:28px}#account-strip{padding-block:10px}}
+.welcome{background:linear-gradient(110deg,#fff 34%,#e2f2e6);position:relative;isolation:isolate;overflow:hidden;padding:clamp(28px,5vw,74px)}
+.welcome h2{font-size:clamp(24px,3vw,36px);color:#113e32;line-height:1.25}
+.welcome p{max-width:min(55ch,68%);color:#425d52;line-height:1.65;margin:12px 0 24px}
+.welcome .landscape{width:36%;max-height:100%}
+.welcome-actions{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;max-width:70%}
+.welcome-actions .link,.welcome-actions .btn{min-height:44px}
+.toolbar:empty{display:none}
+@media(max-width:760px){
+  .welcome{padding:24px 20px 116px}
+  .welcome .landscape{width:156px}
+  .welcome p,.welcome-actions{max-width:100%}
+  .welcome-actions{gap:8px}
+  .welcome-actions>*{width:100%;justify-content:center;font-size:14px}
+  .toolbar .stepper:only-child{flex:1;justify-content:space-between}
+  .toolbar .stepper:only-child button{min-width:44px}
+  .toolbar .stepper:only-child button:nth-child(2){flex:1}
+  .toolbar .stepper button,.toolbar .btn{min-height:44px}
+  [data-page=goals] .target{order:-1;min-height:0}
+  [data-page=assets] .picker select{min-height:40px}
+  [data-page=assets] .icon-btn{height:44px;width:44px}
+}
 
 #toast.show:has(button){pointer-events:auto}
 #toast button{color:#a5f3cc;font-weight:700;margin-left:14px;padding:5px}
@@ -1731,19 +1828,18 @@ th{font-weight:550}
   for(const [k,color] of Object.entries(palette)) categories[k].color=color
   const symbol=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#104b40"/><path fill="#f5fff9" d="M10 31V15a6 6 0 0 1 6-6h13l-5 5h-7a2 2 0 0 0-2 2v10z"/><path fill="#70dbad" d="M17 19h10l-5 5h-5z"/><path fill="#f6c76a" d="M26 16l6-6v6z"/></svg>`
   const pageTitles={overview:'Tổng quan tài sản',assets:'Danh sách tài sản',goals:'Mục tiêu tài chính',history:'Lịch sử cập nhật'}
-  function header({page,hidden,data}){
-    const links={overview:'Tổng quan',assets:'Tài sản',history:'Lịch sử',goals:'Mục tiêu'}
+  function header({page,hidden}){
+    const links={overview:['grid','Tổng quan'],assets:['wallet','Tài sản'],history:['history','Lịch sử'],goals:['target','Mục tiêu']}
     return `<div class="wrap topbar"><a class="logo" href="#overview">${symbol}Finora</a>
-      <nav aria-label="Điều hướng chính">${Object.entries(links).map(([k,label])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+      <nav aria-label="Điều hướng chính">${Object.entries(links).map(([k,[symbol,label]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(symbol,21)}${label}</a>`).join('')}</nav>
       <div class="controls">
-        ${data.demo?`<button class="demo" data-action="start" title="Thoát chế độ mẫu"><span>Dữ liệu mẫu</span><strong>Thoát ${icon('arrow',14)}</strong></button>`:''}
         <button class="icon-btn" data-action="hide" aria-label="${hidden?'Hiện số liệu':'Ẩn số liệu'}" title="${hidden?'Hiện số liệu':'Ẩn số liệu'}">${icon(hidden?'hidden':'eye')}</button>
         <button class="data-menu" aria-label="Dữ liệu" data-action="data">${icon('database',17)}<span>Dữ liệu</span>${icon('down',15)}</button>
       </div></div>`
   }
-  function heading({page,month,snapshot}){
-    const goal=page==='goals', old=month<PFM.now
-    const label=goal?'Đặt mục tiêu':snapshot&&old?'Sửa số dư':'Cập nhật tài sản'
+  function heading({page,month,snapshot,data}){
+    const label=snapshot&&month<PFM.now?'Sửa số dư':'Cập nhật tài sản'
+    const edit=page==='history'?data.snapshots.length>0:page!=='goals'&&snapshot
     return `<div class="heading"><h1>${pageTitles[page]}</h1>
       <div class="toolbar">
       ${page==='history'?'':`<div class="stepper">
@@ -1751,7 +1847,7 @@ th{font-weight:550}
         <button data-action="month">${monthText(month)}${icon('down',15)}</button>
         <button data-action="jump" data-key="1" aria-label="Tháng sau" ${month==='9999-12'?'disabled':''}>${icon('chevron-right',17)}</button>
       </div>`}
-      ${page==='overview'&&!snapshot?'':`<button class="btn primary" data-action="${goal?'goal':'edit'}">${icon(goal?'target':snapshot?'pen':'plus',16)}${label}</button>`}
+      ${edit?`<button class="btn primary" data-action="edit">${icon(snapshot?'pen':'plus',16)}${label}</button>`:''}
       </div></div>`
   }
   // Small landscape drawn along the edge of the annual goal.
@@ -1801,7 +1897,7 @@ th{font-weight:550}
       </div>
       <section class="panel milestone">
         ${hills()}
-        <button class="ledger-title" data-action="goal">Mục tiêu ${year} ${icon('pen',14)}</button>
+        ${goal?`<button class="ledger-title" data-action="goal">Mục tiêu ${year} ${icon('pen',14)}</button>`:`<h2 class="ledger-title">Mục tiêu ${year}</h2>`}
         ${!goal?'<button class="link" data-action="goal">Đặt mục tiêu năm '+icon('arrow',16)+'</button>':hidden?'<strong>••••••</strong>':`
           <a href="#goals" title="Xem tiến độ mục tiêu"><strong>${pct(ratio)}</strong> <span>của ${compact(goal)} ₫</span></a>
           <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
@@ -1809,12 +1905,22 @@ th{font-weight:550}
       </section>
     </div>`
   }
-  function empty({data,month}){
+  function empty({data,month,guest}){
+    if(!data.snapshots.length)return `<section class="panel welcome">
+      ${hills()}
+      <h2>Bắt đầu theo dõi tài sản</h2>
+      <p>Nhập số dư tiền mặt, tài khoản ngân hàng hoặc khoản nợ. Finora sẽ tính tài sản ròng và theo dõi thay đổi qua từng tháng.</p>
+      <div class="welcome-actions">
+        <button class="btn primary" data-action="edit">${icon('plus',18)} Thêm tài sản đầu tiên</button>
+        ${guest&&!data.demo?`<button class="btn" data-action="sample">${icon('layers',17)} Xem dữ liệu mẫu</button>`:''}
+        <button class="link" data-action="pickImport">${icon('upload',17)} Nhập tệp sao lưu</button>
+      </div>
+    </section>`
     const prev=previous(data,month)
     return `<section class="panel empty"><h2>${monthText(month)} chưa có số dư</h2>
     <p>${prev?`Bạn có thể dùng lại các khoản từ tháng ${prev.month.split('-').reverse().join('/')} và chỉ sửa những số dư đã thay đổi.`:'Thêm tiền mặt, tài khoản ngân hàng, khoản đầu tư hoặc khoản nợ đầu tiên.'}</p>
     <button class="btn primary" data-action="edit">${icon('plus',17)}${prev?'Dùng lại danh sách cũ':'Thêm khoản đầu tiên'}</button>
-    ${data.snapshots.length?`<button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">Về tháng đã lưu gần nhất</button>`:'<button class="btn" data-action="data">Nhập tệp sao lưu</button>'}</section>`
+    <button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">Về tháng đã lưu gần nhất</button></section>`
   }
   globalThis.Overview={header,heading,summary,empty}
 })()
@@ -1835,7 +1941,7 @@ th{font-weight:550}
     return { id, name: '', category: 'cash', value: '' };
   }
 
-  globalThis.openEditor = function openEditor({ data, month, onSave, onStart, focusItem }) {
+  globalThis.openEditor = function openEditor({ data, month, onSave, onStart, focusItem, draftScope, revision }) {
     const { escape, categories, icon, money } = globalThis.PFM;
     const { previous, totals, shiftMonth } = globalThis.Model;
     const modal = document.createElement('dialog');
@@ -1859,6 +1965,7 @@ th{font-weight:550}
             <button type="button" class="ed-icon ed-next" aria-label="Tháng sau">${icon('chevron-right', 17)}</button>
           </div>
           <span class="ed-hint" aria-live="polite"></span>
+          <button type="button" class="ed-review" hidden></button>
         </div>
         <div class="ed-scroll">
           <div class="ed-labels" aria-hidden="true">
@@ -1872,11 +1979,12 @@ th{font-weight:550}
         </div>
         <div class="ed-error" role="alert"></div>
         <div class="ed-totals">
-          <div>Tổng tài sản<strong class="ed-assets"></strong></div>
-          <div>Nợ phải trả<strong class="ed-debts"></strong></div>
-          <div>Tài sản ròng<strong class="ed-net"></strong></div>
+          <div>Tổng tài sản<strong class="ed-assets"></strong><small class="ed-assets-change"></small></div>
+          <div>Nợ phải trả<strong class="ed-debts"></strong><small class="ed-debts-change"></small></div>
+          <div>Tài sản ròng<strong class="ed-net"></strong><small class="ed-net-change"></small></div>
         </div>
         <footer class="ed-footer">
+          <span class="ed-draft-status" role="status"></span>
           ${data.demo && onStart ? '<button type="button" class="ed-start">Thoát chế độ mẫu</button>' : ''}
           <button type="button" class="ed-button ed-cancel">Hủy</button>
           <button type="submit" class="ed-button ed-primary ed-save">${icon('check', 18)} Lưu cập nhật</button>
@@ -1887,7 +1995,17 @@ th{font-weight:550}
         <p>Các chỉnh sửa của tháng này sẽ bị mất.</p>
         <div class="ed-footer">
           <button type="button" class="ed-button ed-stay" autofocus>Quay lại</button>
+          <button type="button" class="ed-button ed-keep">Giữ nháp</button>
           <button type="button" class="ed-button ed-primary ed-proceed">Bỏ thay đổi</button>
+        </div>
+      </dialog>
+      <dialog class="ed-confirm ed-draft" aria-labelledby="ed-draft-title">
+        <h3 id="ed-draft-title"></h3>
+        <p></p>
+        <div class="ed-footer">
+          <button type="button" class="ed-button ed-exit">Đóng</button>
+          <button type="button" class="ed-button ed-discard">Xóa nháp</button>
+          <button type="button" class="ed-button ed-primary ed-resume" autofocus>Tiếp tục nhập</button>
         </div>
       </dialog>`;
 
@@ -1896,7 +2014,10 @@ th{font-weight:550}
     const period = find('.ed-month');
     const confirm = find('.ed-confirm');
     const error = find('.ed-error');
-    let baseline;
+    const prompt = find('.ed-draft');
+    const status = find('.ed-draft-status');
+    const review = find('.ed-review');
+    let baseline, prior, balances, source, draftKey, lastDraft, draftSaved;
     const removed = [];
 
     function makeRow(item) {
@@ -1918,7 +2039,8 @@ th{font-weight:550}
         </label>
         <input class="ed-value" type="text" inputmode="numeric" aria-label="Giá trị (đồng)" placeholder="0">
         <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="Sửa tên và nhóm" title="Sửa tên và nhóm">${icon('pen', 16)}</button>
-        <button type="button" class="ed-icon ed-remove" title="Xóa khoản" aria-label="Xóa khoản">${icon('trash', 17)}</button></div>`;
+        <button type="button" class="ed-icon ed-remove" title="Xóa khoản" aria-label="Xóa khoản">${icon('trash', 17)}</button></div>
+        <div class="ed-comparison"></div>`;
       row.querySelector('.ed-name').value = item.name;
       row.querySelector('select').value = item.category;
       row.querySelector('.ed-value').value = String(item.value);
@@ -1965,13 +2087,125 @@ th{font-weight:550}
       });
     }
 
-    function updateTotals() {
+    // Persist unfinished text separately from the validated, synchronized profile.
+    function capture() {
+      return Array.from(rows.children, row => {
+        const value = selector => row.querySelector(selector).value;
+        const entry = {id:row.dataset.id, name:value('.ed-name'), category:value('select'), value:value('.ed-value')};
+        if (row.querySelector('.ed-value').readOnly) {
+          entry.pricing = {quantity:value('.holding-qty'), unitPrice:value('.holding-price'),
+            unit:row.querySelector('.holding-unit')?.value || 'share'};
+        }
+        return entry;
+      });
+    }
+
+    function writeDraft(clear=false) {
+      draftSaved = false;
+      if (!draftKey) return;
+      try {
+        if (localStorage.getItem(draftKey) !== lastDraft) {
+          status.textContent = 'Nháp đã đổi ở tab khác.';
+          return;
+        }
+        const entries = clear ? null : capture();
+        if (clear || JSON.stringify(entries) === baseline) {
+          if (lastDraft !== null) localStorage.removeItem(draftKey);
+          lastDraft = null;
+          status.textContent = '';
+          return;
+        }
+        const raw = JSON.stringify({source,revision,entries});
+        localStorage.setItem(draftKey,raw);
+        lastDraft = raw;
+        draftSaved = true;
+        status.textContent = 'Đã lưu nháp trên máy';
+      } catch {
+        status.textContent = 'Không lưu được nháp. Hãy lưu cập nhật.';
+      }
+    }
+
+    function offerDraft() {
+      draftSaved = false;
+      status.textContent = '';
+      draftKey = draftScope ? `finora.draft.v1:${encodeURIComponent(draftScope)}:${data.demo?'demo':'personal'}:${month}` : null;
+      if (!draftKey) return;
+      try {
+        lastDraft = localStorage.getItem(draftKey);
+      } catch {
+        status.textContent = 'Không đọc được nháp trên máy.';
+        return;
+      }
+      if (lastDraft === null) return;
+      let restored;
+      try {
+        const draft = JSON.parse(lastDraft);
+        // Sync may change the profile revision without changing the month we edited.
+        if (JSON.stringify(draft.source) === JSON.stringify(source) && Array.isArray(draft.entries) &&
+            draft.entries.length <= 500) {
+          const ids = new Set();
+          restored = draft.entries.map(item => {
+            if (!Object.hasOwn(categories,item.category) || typeof item.name !== 'string' ||
+                typeof item.id !== 'string' || ids.has(item.id)) throw new Error();
+            ids.add(item.id);
+            return makeRow(item);
+          });
+        }
+      } catch { /* Invalid drafts cannot be applied. */ }
+      find('#ed-draft-title').textContent = 'Bản nháp tháng ' + formatMonth(month);
+      prompt.querySelector('p').textContent = restored
+        ? 'Bản nháp chỉ có trên thiết bị này. Tiếp tục nhập hoặc xóa để mở số liệu gốc.'
+        : 'Số liệu gốc đã thay đổi hoặc bản nháp bị lỗi. Đóng để giữ nháp, hoặc xóa nháp để mở số liệu hiện tại.';
+      find('.ed-exit').onclick = () => { prompt.close(); modal.close(); };
+      find('.ed-resume').disabled = !restored;
+      find('.ed-resume').onclick = () => {
+        rows.replaceChildren(...restored);
+        updateTotals();
+        prompt.close();
+      };
+      find('.ed-discard').onclick = () => {
+        writeDraft(true);
+        prompt.close();
+      };
+      prompt.oncancel = () => modal.close();
+      prompt.showModal();
+    }
+
+    function changeLabel(value, before) {
+      if (!Number.isSafeInteger(value) || !Number.isSafeInteger(value-before)) return '—';
+      return value === before ? 'Không đổi' : (value > before ? '+' : '') + money(value-before);
+    }
+
+    function updateTotals(persist=true) {
       const items = readRows();
       const { assets, debt: debts, net } = totals({ items });
       const safe = Number.isSafeInteger;
       find('.ed-assets').textContent = safe(assets) ? money(assets) : '—';
       find('.ed-debts').textContent = safe(debts) ? money(debts) : '—';
       find('.ed-net').textContent = safe(assets) && safe(debts) ? money(net) : '—';
+      const old = totals(prior);
+      for (const [key,value,before] of [['assets',assets,old.assets],['debts',debts,old.debt],['net',net,old.net]]) {
+        const label = find('.ed-'+key+'-change');
+        label.textContent = prior ? changeLabel(value,before) : '';
+        label.title = prior ? formatMonth(prior.month)+' · '+money(before) : '';
+      }
+      let unusual = 0;
+      items.forEach((item,index) => {
+        const row = rows.children[index];
+        const before = balances.get(item.id);
+        const changed = safe(item.value) && item.value !== before;
+        const flag = changed && before > 0 && Math.abs(item.value-before) >= before*0.5;
+        if (flag) unusual++;
+        row.classList.toggle('is-changed',changed);
+        row.classList.toggle('is-unusual',flag);
+        const note = row.querySelector('.ed-comparison');
+        const label = before === undefined ? (prior ? 'Khoản mới' : '') :
+          formatMonth(prior.month)+' · '+money(before)+'  →  '+changeLabel(item.value,before)+(flag?' · Kiểm tra biến động ≥ 50%':'');
+        if (note.textContent !== label) note.textContent = label;
+      });
+      review.hidden = !unusual;
+      review.textContent = 'Kiểm tra '+unusual+' khoản';
+      if (persist) writeDraft();
       find('.ed-add').disabled = items.length >= 500;
       find('.ed-undo').hidden = !removed.length || items.length >= 500;
       error.textContent = '';
@@ -1984,19 +2218,32 @@ th{font-weight:550}
       find('.ed-month-label').textContent = 'Tháng ' + formatMonth(month);
       find('.ed-prev').disabled = month === firstMonth;
       find('.ed-next').disabled = month === lastMonth;
-      const source = data.snapshots.find(snapshot => snapshot.month === month) || previous(data, month);
-      find('.ed-hint').textContent = source?.month === month ? 'Đang sửa số liệu đã lưu.' :
+      prior = previous(data, month);
+      balances = new Map(prior?.items.map(item=>[item.id,item.value]));
+      source = data.snapshots.find(snapshot => snapshot.month === month) || prior || null;
+      find('.ed-hint').textContent = source?.month === month ?
+        (prior ? `Đang sửa · So với tháng ${formatMonth(prior.month)}` : 'Đang sửa số liệu đã lưu.') :
         source?.items.length ? `Đã sao chép từ tháng ${formatMonth(source.month)}.` : 'Nhập các khoản tài sản và nợ của bạn.';
       removed.length = 0;
       rows.replaceChildren(...(source?.items ?? [newItem()]).map(makeRow));
-      baseline = JSON.stringify(readRows());
-      updateTotals();
+      baseline = JSON.stringify(capture());
+      updateTotals(false);
       find('.ed-scroll').scrollTop = 0;
+      offerDraft();
     }
 
     function askBeforeDiscard(proceed) {
-      if (JSON.stringify(readRows()) === baseline) return proceed();
+      if (JSON.stringify(capture()) === baseline) return proceed();
+      find('.ed-keep').hidden = !draftSaved;
+      confirm.querySelector('p').textContent = draftSaved
+        ? 'Giữ bản nháp trên máy để nhập tiếp sau, hoặc bỏ các chỉnh sửa của tháng này.'
+        : 'Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.';
+      find('.ed-keep').onclick = () => {
+        confirm.close();
+        proceed();
+      };
       find('.ed-proceed').onclick = () => {
+        writeDraft(true);
         confirm.close();
         proceed();
       };
@@ -2010,6 +2257,7 @@ th{font-weight:550}
     }
 
     function requestClose() {
+      if (find('.ed-form').inert) return;
       askBeforeDiscard(() => modal.close());
     }
 
@@ -2021,6 +2269,13 @@ th{font-weight:550}
       }
     }
 
+    let reviewIndex = 0;
+    review.onclick = () => {
+      const flagged = rows.querySelectorAll('.is-unusual');
+      const row = flagged[reviewIndex++ % flagged.length];
+      row.scrollIntoView({block:'center'});
+      Holdings.entry(row,true).focus({preventScroll:true});
+    };
     find('.ed-prev').onclick = () => changeMonth(shiftMonth(month, -1));
     find('.ed-next').onclick = () => changeMonth(shiftMonth(month, 1));
     if (period.showPicker && period.type === 'month') {
@@ -2121,6 +2376,7 @@ th{font-weight:550}
       const next = input.matches('.holding-qty') ? row.querySelector('.holding-price')
         : input.matches('.ed-name') ? Holdings.entry(row) : Holdings.entry(row.nextElementSibling,true);
       (next || find('.ed-save')).focus();
+      next?.select();
     };
     find('.ed-form').onsubmit = async event => {
       event.preventDefault();
@@ -2148,14 +2404,22 @@ th{font-weight:550}
       if (data.snapshots.length >= 1200 && !data.snapshots.some(snapshot => snapshot.month === month)) {
         return report('Bạn đã đạt giới hạn lưu trữ 1.200 tháng.');
       }
-      if (await onSave({ month, items })) modal.close();
+      const form = find('.ed-form');
+      form.inert = true;
+      let saved;
+      try { saved = await onSave({ month, items }); }
+      finally { form.inert = false; }
+      if (saved) {
+        writeDraft(true);
+        modal.close();
+      }
       else if (!error.textContent) report('Chưa lưu được dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và thử lại.');
     };
 
-    loadMonth(month);
     document.body.append(modal);
     modal.showModal();
-    if(focusItem){
+    loadMonth(month);
+    if(focusItem && !prompt.open){
       const target=Array.from(rows.children).find(row=>row.dataset.id===focusItem);
       target?.scrollIntoView({block:'center'});
       Holdings.entry(target,true)?.focus({preventScroll:true});
@@ -2185,12 +2449,6 @@ th{font-weight:550}
     return `<span class="delta ${type}" title="${desc}"><span class="sr-only">${desc} </span>${amount?icon(amount>0?'rise':'fall',14):''}${value}</span>`
   }
   const categoryName=k=>`<span class="cat"><span class="tile" style="color:${categories[k].color};background:${categories[k].color}18">${icon(categories[k].icon,18)}</span>${categories[k].label}</span>`
-  function empty({data}){
-    return `<section class="panel empty"><div class="tile">${icon('wallet',25)}</div><h2>${data.snapshots.length?'Tháng này chưa có dữ liệu':'Thêm tài sản đầu tiên'}</h2>
-      <p>${data.snapshots.length?'Chọn tháng đã lưu hoặc tạo bản cập nhật cho tháng này.':'Ghi lại số dư tài sản và nợ để bắt đầu theo dõi biến động.'}</p>
-      <button class="btn primary" data-action="edit">${icon('plus',18)} Cập nhật tài sản</button>
-      <button class="btn" data-action="data">${icon('upload',17)} Nhập dữ liệu</button></section>`
-  }
   function categoryTable({data,month,snapshot,hidden}){
     const prev=previous(data,month), groups=group(snapshot), last=group(prev), total=totals(snapshot).assets
     const keys=Object.keys(categories).filter(k=>last[k] || snapshot.items.some(item=>item.category===k))
@@ -2216,22 +2474,22 @@ th{font-weight:550}
   }
   function assets(ctx){
     const {snapshot,hidden,filter,month,data}=ctx
-    if(!snapshot) return empty(ctx)
+    if(!snapshot) return Overview.empty(ctx)
     const prev=previous(data,month)
     const old=new Map((prev?.items||[]).map(item=>[item.id,item.value]))
     const items=snapshot.items.filter(item=>!filter||item.category===filter)
-    return summary(ctx)+`<section class="panel table-panel"><div class="panel-head"><h2>Các khoản đã lưu (${items.length})</h2>
+    return `<section class="panel table-panel"><div class="panel-head"><h2 id="asset-count" aria-live="polite">${items.length} khoản</h2>
       <label class="picker"><select id="filter" aria-label="Nhóm tài sản"><option value="">Tất cả nhóm</option>
       ${Object.entries(categories).map(([k,c])=>`<option value="${k}" ${k===filter?'selected':''}>${c.label}</option>`).join('')}</select>${icon('down',15)}</label></div>
       <div class="table-scroll"><table><thead><tr><th>Tên khoản</th><th>Nhóm</th><th>Giá trị</th><th>Biến động</th><th></th></tr></thead><tbody>
-      ${items.map(item=>`<tr><td class="name">${escape(item.name)}${item.pricing&&!hidden?`<small class="pricing-note">${escape(Holdings.description(item.pricing))}</small>`:''}</td><td>${categoryName(item.category)}</td><td><strong>${amount(item.value,hidden)}</strong></td>
+      ${items.map(item=>`<tr data-name="${escape(item.name)}"><td class="name">${escape(item.name)}${item.pricing&&!hidden?`<small class="pricing-note">${escape(Holdings.description(item.pricing))}</small>`:''}</td><td>${categoryName(item.category)}</td><td><strong>${amount(item.value,hidden)}</strong></td>
         <td>${hidden||!prev?'—':delta(item.value,old.get(item.id)??0,item.category==='debt')}</td>
         <td>${action('editItem','Sửa '+escape(item.name),'pen',`data-key="${escape(item.id)}"`)}</td></tr>`).join('')}</tbody></table></div>
       ${!items.length?'<p class="empty">Chưa có khoản nào trong nhóm này.</p>':''}</section>`
   }
   function history(ctx){
     const {data,hidden}=ctx
-    if(!data.snapshots.length) return empty(ctx)
+    if(!data.snapshots.length) return Overview.empty(ctx)
     return `<section class="panel table-panel"><div class="panel-head"><h2>${data.snapshots.length} tháng đã lưu</h2>
       <button class="link" data-action="month">${icon('calendar',17)} Chọn tháng</button></div>
       <div class="table-scroll"><table><thead><tr><th>Tháng</th><th>Tổng tài sản</th><th>Nợ phải trả</th><th>Tài sản ròng</th><th>Biến động</th><th>Thao tác</th></tr></thead><tbody>
@@ -2247,12 +2505,12 @@ th{font-weight:550}
     const {data,month,snapshot,hidden}=ctx
     const year=month.slice(0,4), goal=data.goals[year], net=totals(snapshot).net
     const ratio=progress(net,goal)
-    const target=`<section class="panel target"><div class="panel-head"><h2>Mục tiêu năm ${year}</h2>${action('goal','Sửa mục tiêu','pen')}</div>
+    const target=`<section class="panel target"><div class="panel-head"><h2>Mục tiêu năm ${year}</h2>${goal?action('goal','Sửa mục tiêu','pen'):''}</div>
       ${goal?`<strong class="balance">${amount(goal,hidden)}</strong>
       ${!snapshot?'<p>Cập nhật tài sản trong tháng để xem tiến độ.</p>':hidden?'':`<div class="progress-text"><span>Đã đạt</span><strong>${pct(ratio)}</strong></div>
       <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
       <div class="progress-text"><span>Tài sản ròng</span><strong>${money(net)}</strong></div>
-      <div class="progress-text"><span>${net>=goal?'Vượt mục tiêu':'Còn thiếu'}</span><strong>${money(Math.abs(goal-net))}</strong></div>`}`:
+      <div class="progress-text">${net===goal?'<strong>Đã đạt mục tiêu</strong>':`<span>${net>goal?'Vượt mục tiêu':'Còn thiếu'}</span><strong>${money(Math.abs(goal-net))}</strong>`}</div>`}`:
       '<p>Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.</p><button data-action="goal" class="btn primary">Đặt mục tiêu</button>'}
       </section>`
     const rows=Object.keys(data.goals).reverse().map(y=>{
@@ -2561,6 +2819,8 @@ th{font-weight:550}
     })
     const target = new URL(result.url)
     if (target.origin !== 'https://accounts.google.com') throw new Error('Địa chỉ đăng nhập Google không hợp lệ.')
+    // Only resume an explicit sync request in the tab that initiated sign-in.
+    try { sessionStorage.setItem('finora.connectAt', String(Date.now())) } catch {}
     location.assign(target.href)
   }
 
@@ -2689,8 +2949,6 @@ th{font-weight:550}
     function status(text){
       message=text
       document.querySelector('#cloud-state').textContent=text
-      const el=document.querySelector('#sync-status')
-      if(el)el.textContent=text
     }
     function preview({local,cloud,merged,conflicts,transfer=false}){
       return new Promise(resolve=>{
@@ -2761,7 +3019,16 @@ th{font-weight:550}
       await run(identity.userId)
     }
     async function manual(){
-      if(!identity||!(await local.meta()).userId)return menu()
+      if(!identity){
+        if(!local.canSync||blocked()||!navigator.onLine)return menu()
+        const button=document.querySelector('.manual-sync')
+        button.disabled=true
+        try{
+          if(!await cloud.configured())return menu()
+          await cloud.signIn()
+        }finally{button.disabled=false}
+        return
+      }
       if(busy)return failure('Đang đồng bộ…')
       await run(identity.userId)
     }
@@ -2800,7 +3067,7 @@ th{font-weight:550}
       }
     }
     function login(){
-      dialog('Bật đồng bộ',`<p>Đăng nhập Google để kết nối các thiết bị. Bạn sẽ xác nhận tài khoản trước lần đồng bộ đầu tiên. Finora bỏ qua dữ liệu mẫu.</p>
+      dialog('Bật đồng bộ',`<p>Đăng nhập Google để đồng bộ hồ sơ tài khoản. Nếu có dữ liệu khách, bạn có thể chuyển vào tài khoản hoặc giữ riêng trên máy.</p>
         <div class="popup-foot"><button class="btn primary" id="connect">Tiếp tục với Google</button></div>`)
       find('connect').onclick=async event=>{
         const button=event.currentTarget
@@ -2809,7 +3076,7 @@ th{font-weight:550}
         catch(e){button.disabled=false;failure(e.message)}
       }
     }
-    async function menu(){
+    async function menu(afterLogin=false){
       try{
         if(demoMode)return dialog('Chế độ mẫu','<p>Bản mẫu lưu riêng trên máy. Hãy thoát chế độ mẫu để quản lý tài khoản hoặc vào Dữ liệu để chuyển bản mẫu thành hồ sơ cá nhân.</p><button class="btn primary" data-action="start">Thoát chế độ mẫu</button>')
         if(!local.canSync)return dialog('Đồng bộ thiết bị',
@@ -2824,20 +3091,27 @@ th{font-weight:550}
         if(!configured)return dialog('Đồng bộ thiết bị','<p>Máy chủ chưa bật đăng nhập Google. Bạn có thể chuyển dữ liệu bằng bản sao JSON.</p>')
         const session=await cloud.session()
         const meta=await local.meta()
-        const guest=session?await local.guest():null
+        let guest=null
+        let guestError=false
+        if(session)try{guest=await local.guest()}catch{guestError=true}
         const hasGuest=guest&&(guest.data.snapshots.length||Object.keys(guest.data.goals).length)
         if(!marker.isConnected||!popup.open)return
         if(session?.userId!==identity?.userId)return reset()
         if(!session)return login()
         const mismatch=meta.userId&&meta.userId!==session.userId
+        if(afterLogin&&!hasGuest&&!guestError&&!mismatch){
+          popup.close()
+          return run(session.userId)
+        }
         const backup=!mismatch&&meta.backup
         const info=mismatch?'Hồ sơ trên máy đã liên kết với tài khoản khác. Hãy đăng xuất và chọn đúng tài khoản.':
           meta.userId?detail||message:'Bạn đang dùng hồ sơ riêng của tài khoản trên thiết bị này. Chọn Đồng bộ ngay để kết nối với máy chủ.'
         dialog('Đồng bộ thiết bị',`<p>Đã đăng nhập · <strong>${escape(session.email)}</strong></p><p>${escape(info)}</p>
           <p>Đăng xuất sẽ ẩn hồ sơ tài khoản. Hãy đồng bộ trước để lưu các thay đổi lên máy chủ.</p>
-          ${hasGuest?'<p>Hồ sơ khách có '+summary(guest.data)+'. Nếu giữ riêng, dữ liệu này vẫn hiện khi đăng xuất.</p>'+button('move-guest','Chuyển dữ liệu khách vào tài khoản'):''}
+          ${guestError?'<p>Không đọc được hồ sơ khách. Đăng xuất để tải bản gốc trong mục Dữ liệu.</p>':''}
+          ${hasGuest?'<p>Hồ sơ khách có '+summary(guest.data)+'. Nếu giữ riêng, dữ liệu này vẫn hiện khi đăng xuất. Bản nháp chưa lưu ở lại hồ sơ khách.</p>'+button('move-guest','Chuyển dữ liệu khách vào tài khoản'):''}
           ${backup?button('previous','Tải bản trên máy trước khi hợp nhất')+button('previous-cloud','Tải bản đám mây trước khi hợp nhất'):''}
-          <div class="popup-foot">${button('disconnect','Đăng xuất')}${mismatch?'':button('retry','Đồng bộ ngay')}</div>`)
+          <div class="popup-foot">${button('disconnect','Đăng xuất')}${mismatch?'':button('retry',hasGuest?'Giữ riêng và đồng bộ tài khoản':'Đồng bộ ngay')}</div>`)
         if(hasGuest)find('move-guest').onclick=()=>transfer(guest)
         if(backup){
           const exportCopy=data=>download(StoragePFM.toJSON(data),'Finora-backup.json','application/json')
@@ -2856,8 +3130,7 @@ th{font-weight:550}
     function start(){
       const strip=document.querySelector('#account-strip')
       strip.innerHTML=`<button class="identity" data-action="sync"><span class="avatar">${identity?escape(identity.email[0].toUpperCase()):PFM.icon('lock',16)}</span><span><strong>${identity?escape(identity.email):unavailable?'Chưa xác minh phiên':'Chưa đăng nhập'}</strong><small id="cloud-state" aria-live="polite">${escape(message)}</small></span></button>
-      <div class="cloud-actions">${!identity&&local.canSync?'<button class="account-login" data-action="sync">Đăng nhập</button>':''}
-      <button class="manual-sync" data-action="synchronize"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-6v6h6M3 14a9 9 0 0 0 15 5l3-3m0 6v-6h-6"/></svg>${identity?'Đồng bộ ngay':'Bật đồng bộ'}</button></div>`
+      <button class="manual-sync" data-action="synchronize"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-6v6h6M3 14a9 9 0 0 0 15 5l3-3m0 6v-6h-6"/></svg>${identity?'Đồng bộ ngay':local.canSync?'Đăng nhập để đồng bộ':'Cách đồng bộ'}</button>`
       if(!local.canSync)return status('Lưu trên thiết bị này')
       window.addEventListener('online',refresh)
       window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
@@ -2865,13 +3138,19 @@ th{font-weight:550}
       const callback=new URL(location.href)
       const connect=callback.searchParams.get('connect')
       if(connect==='google'||connect==='failed'){
+        let requested=false
+        try{
+          const age=Date.now()-Number(sessionStorage.getItem('finora.connectAt'))
+          sessionStorage.removeItem('finora.connectAt')
+          requested=age>=0&&age<15*60*1000
+        }catch{}
         callback.searchParams.delete('connect')
         callback.searchParams.delete('error')
         callback.searchParams.delete('error_description')
         history.replaceState(history.state,'',callback.href)
         if(connect==='failed')return failure('Không đăng nhập được Google. Vui lòng thử lại.')
         channel?.postMessage('login')
-        return menu()
+        return menu(requested)
       }
       run()
     }
@@ -2879,6 +3158,125 @@ th{font-weight:550}
   }
 })()
 
+
+</script>
+  <script>
+(() => {
+  'use strict'
+
+  // An import has no shared history. A missing key never means deletion.
+  function planImport(data,next,loadError){
+    if(data.demo||loadError)return null
+    const empty={snapshots:[],goals:{}}
+    const {merged,conflicts}=SyncPFM.merge(empty,data,next)
+    const months=merged.snapshots.length-data.snapshots.length
+    const goals=Object.keys(merged.goals).length-Object.keys(data.goals).length
+    return {merged,conflicts,months,goals}
+  }
+
+  function combine(plan,next,choices){
+    const months=new Map(plan.merged.snapshots.map(s=>[s.month,s]))
+    const incoming=new Map(next.snapshots.map(s=>[s.month,s]))
+    const goals={...plan.merged.goals}
+    plan.conflicts.forEach(({kind,key},i)=>{
+      if(choices[i]==='current')return
+      if(choices[i]!=='file')throw new Error('Hãy chọn bản giữ lại cho từng kỳ khác nhau.')
+      if(kind==='month')months.set(key,incoming.get(key))
+      else goals[key]=next.goals[key]
+    })
+    return {...plan.merged,goals,snapshots:[...months.values()]}
+  }
+
+  function itemLine(item){
+    const {escape,categories,money}=PFM
+    const variant=item.variant?' · '+escape(item.variant):''
+    const price=item.pricing?' · '+escape(Holdings.description(item.pricing)):''
+    return `<small>${escape(item.name)}${variant} · ${categories[item.category].label}${price} · ${money(item.value)}</small>`
+  }
+
+  function summary(profile){
+    const {snapshots,goals}=profile
+    const period=snapshots.length>1?` (${snapshots[0].month} – ${snapshots.at(-1).month})`:''
+    const count=snapshots.reduce((n,s)=>n+s.items.length,0)
+    return `${snapshots.length} tháng${period} · ${count} khoản · ${Object.keys(goals).length} mục tiêu`
+  }
+
+  function showImport({next,name,data,session,loadError,dialog,save,showDemo,failure,latest,confirmAction}){
+    const {escape,monthText,money,icon}=PFM
+    const find=id=>document.getElementById(id)
+    const plan=planImport(data,next,loadError)
+    const last=next.snapshots.at(-1)
+    const target=session?'tài khoản '+escape(session.email):'khách trên trình duyệt này'
+    const warning=session?' Các thay đổi sẽ áp dụng trên các thiết bị khác khi đồng bộ.':''
+    const safety=loadError?'Hãy tải bản gốc trước khi thay thế hồ sơ bị lỗi.':
+      'Finora lưu bản cũ trong lịch sử phục hồi trên máy 30 ngày khi dữ liệu thay đổi.'
+    const option=(id,symbol,title,detail)=>`<button class="option" id="${id}"><span class="tile">${icon(symbol,18)}</span>
+      <span><strong>${title}</strong><small>${detail}</small></span>${icon('chevron-right',16)}</button>`
+    const first=plan&&!data.snapshots.length&&!Object.keys(data.goals).length
+    const commit=profile=>save({...profile,demo:false},latest(profile),'Đã nhập dữ liệu',true,!!loadError,'Trước khi nhập tệp')
+    function accept(profile){
+      if(!next.demo)return commit(profile)
+      confirmAction('Nhập làm dữ liệu cá nhân?',`Các số liệu mẫu đã chọn sẽ được lưu vào hồ sơ ${target}.${warning}`,
+        'Nhập làm dữ liệu cá nhân',()=>commit(profile))
+    }
+
+    function preview(){
+      const lastItems=last?`<fieldset><legend>${monthText(last.month)} · ${last.items.length} khoản</legend>
+        ${last.items.slice(0,3).map(itemLine).join('')||'<small>Tháng trống</small>'}
+        ${last.items.length>3?`<details><summary>Xem thêm ${last.items.length-3} khoản</summary>${last.items.slice(3).map(itemLine).join('')}</details>`:''}</fieldset>`:''
+      const years=Object.keys(next.goals)
+      dialog('Xem trước dữ liệu',`<p><strong>${escape(name)}</strong><br>${summary(next)}</p>
+        ${lastItems}
+        ${years.length?`<details><summary>Mục tiêu năm (${years.length})</summary>${years.map(y=>`<small>${y} · ${money(next.goals[y])}</small>`).join('')}</details>`:''}
+        ${next.demo?'<p>Đây là dữ liệu mẫu. Chỉ nhập vào hồ sơ cá nhân nếu số liệu này thuộc về bạn.</p>':''}
+        ${next.demo&&!loadError&&next!==data?option('preview-demo','layers','Xem riêng trong chế độ mẫu','Giữ nguyên hồ sơ cá nhân'):''}
+        <p>Nhập vào hồ sơ ${target}.${warning}</p>
+        ${plan&&!first?`<p>${plan.months} tháng mới · ${plan.goals} mục tiêu mới · ${plan.conflicts.length} kỳ khác số liệu</p>`:''}
+        ${plan?.conflicts.length?option('import-merge','layers','Hợp nhất dữ liệu','Thêm kỳ mới và chọn bản giữ lại khi khác số liệu'):''}
+        ${!first&&plan&&(plan.months||plan.goals)?option('import-missing','plus','Chỉ thêm phần còn thiếu','Giữ nguyên mọi tháng và mục tiêu hiện có'):''}
+        ${first?'':option('import-replace','upload','Thay thế toàn bộ','Xóa cả các kỳ không có trong tệp')}
+        ${first?'':'<small>'+safety+'</small>'}<div class="popup-foot"><button class="btn" data-action="close">Hủy</button>
+        ${first?'<button class="btn primary" id="import-first">'+(next.demo?'Nhập làm dữ liệu cá nhân':'Nhập dữ liệu')+'</button>':''}</div>`)
+      if(find('preview-demo'))find('preview-demo').onclick=()=>confirmAction('Xem riêng trong chế độ mẫu',
+        'Tệp sẽ thay thế bản mẫu trên thiết bị. Hồ sơ cá nhân được giữ nguyên.',
+        'Mở bản mẫu',()=>showDemo(next).catch(e=>failure(e.message)))
+      if(find('import-merge'))find('import-merge').onclick=merge
+      if(find('import-missing'))find('import-missing').onclick=()=>accept(plan.merged)
+      if(first){find('import-first').onclick=()=>commit(next);return}
+      find('import-replace').onclick=()=>confirmAction('Thay thế toàn bộ hồ sơ?',
+        `Thay toàn bộ hồ sơ ${target} bằng <strong>${escape(name)}</strong> (${summary(next)}). Các kỳ không có trong tệp sẽ bị xóa.${warning} ${safety}`,
+        next.demo?'Nhập làm dữ liệu cá nhân':'Thay thế dữ liệu',()=>commit(next),true)
+    }
+
+    function merge(){
+      const describe=(profile,{kind,key})=>{
+        if(kind==='goal')return money(profile.goals[key])
+        const {items}=profile.snapshots.find(s=>s.month===key)
+        return items.map(itemLine).join('')||'Tháng trống'
+      }
+      dialog('Hợp nhất dữ liệu',`<p>Chọn bản giữ lại cho từng kỳ. Mỗi lựa chọn áp dụng cho toàn bộ tháng hoặc mục tiêu năm.</p>
+        <form id="import-choices">${plan.conflicts.map((c,i)=>`<fieldset>
+          <legend>${c.kind==='month'?monthText(c.key):'Mục tiêu '+c.key}</legend>
+          <p>Hiện tại<br>${describe(data,c)}</p><p>Trong tệp<br>${describe(next,c)}</p>
+          <label>Giữ bản <select required id="import-choice-${i}"><option value="">Chọn bản</option>
+          <option value="current">Hiện tại</option><option value="file">Trong tệp</option></select></label>
+        </fieldset>`).join('')}
+        <p>Sau hợp nhất · ${plan.merged.snapshots.length} tháng · ${Object.keys(plan.merged.goals).length} mục tiêu.${warning}</p>
+        <div class="popup-foot"><button type="button" class="btn" id="import-back">Quay lại</button>
+        <button class="btn primary">Xác nhận hợp nhất</button></div></form>`)
+      find('import-back').onclick=preview
+      find('import-choices').onsubmit=event=>{
+        event.preventDefault()
+        const choices=plan.conflicts.map((_,i)=>find('import-choice-'+i).value)
+        try{accept(combine(plan,next,choices))}catch(error){failure(error.message)}
+      }
+    }
+    preview()
+  }
+
+  globalThis.showImport=showImport
+  if(typeof module!=='undefined')module.exports={planImport,combine}
+})()
 
 </script>
   <script>
@@ -2904,6 +3302,10 @@ th{font-weight:550}
     version=record.revision
   } catch(error){loadError=error.message}
   data ??= blank()
+  const profileScope=session?'account:'+session.userId:'guest'
+  const guideKey='finora.guide.'+profileScope
+  let guide=true
+  try{guide=localStorage.getItem(guideKey)!=='done'}catch{}
   let hidden=false
   try{hidden=localStorage.getItem('finora.hidden')==='1'}catch{}
   const state={page:pageKey(),month:latest(data),count:12,metric:'net',filter:'',hidden,
@@ -2921,21 +3323,49 @@ th{font-weight:550}
   }
   function render(){
     const snapshot=data.snapshots.find(s=>s.month===state.month)
-    const ctx={...state,snapshot,data}
+    const ctx={...state,snapshot,data,guest:!session&&!loadError}
     $('#main').dataset.page=state.page
     $('#top').innerHTML=Views.header(ctx)
     $('#main').innerHTML=(loadError?`<p class="warning">${escape(loadError)} Dữ liệu chưa bị ghi đè. <button class="link" data-action="recover">Tải bản gốc</button></p>`:'')+
       Views.heading(ctx)+Views[state.page](ctx)
+    if(guide&&!data.demo&&snapshot&&data.snapshots.length===1&&state.page==='overview'){
+      const year=state.month.slice(0,4)
+      const tips=document.createElement('section')
+      tips.className='next-steps'
+      tips.innerHTML=`<strong>Đã lưu tháng đầu tiên</strong>
+        ${data.goals[year]?'':'<button class="link" data-action="goal">Đặt mục tiêu năm '+year+'</button>'}
+        <button class="link" data-action="json">Sao lưu JSON</button>
+        ${action('dismissGuide','Ẩn gợi ý','x')}`
+      $('#main .statement').after(tips)
+    }
     // Label stacked cells on narrow screens using the same text as the desktop header.
     const table=$('#main table')
+    if(state.page==='assets'&&table&&table.tBodies[0].rows.length>=5){
+      const input=document.createElement('input')
+      input.type='search'
+      input.id='asset-search'
+      input.placeholder='Tìm theo tên khoản'
+      input.setAttribute('aria-label',input.placeholder)
+      const normalize=value=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d')
+      input.oninput=()=>{
+        const query=normalize(input.value.trim())
+        let count=0
+        for(const row of table.tBodies[0].rows){
+          row.hidden=!normalize(row.dataset.name).includes(query)
+          if(!row.hidden)count++
+        }
+        $('#asset-count').textContent=count+' khoản'
+      }
+      table.parentElement.before(input)
+    }
     if(table){
       const labels=Array.from(table.tHead.rows[0].cells,cell=>cell.textContent)
       for(const row of table.tBodies[0].rows){
         for(const cell of row.cells) cell.dataset.label=labels[cell.cellIndex]
       }
     }
-    $('#footer').innerHTML=`<span>${icon('lock',15)} <button class="link" data-action="sync" id="sync-status">${escape(sync.status())}</button></span>
-      ${data.demo?'<button class="link" data-action="start">Thoát chế độ mẫu</button>':'<button class="link" data-action="data">Sao lưu dữ liệu</button>'}`
+    $('#footer').innerHTML=`<span>Finora 1.2</span>
+      <button class="link" data-action="data">${data.demo?'Quản lý dữ liệu mẫu':'Sao lưu dữ liệu'}</button>`
   }
   function navigate(page,filter=''){
     state.page=page
@@ -2993,7 +3423,8 @@ th{font-weight:550}
     $('#confirm').onclick=onConfirm
   }
   function edit(month,focusItem){
-    openEditor({data,month,focusItem,onStart:start,onSave:snapshot=>{
+    const draftScope=data.demo?'demo:'+profileScope:profileScope
+    openEditor({data,month,focusItem,draftScope,revision:version,onStart:start,onSave:snapshot=>{
       const snapshots=data.snapshots.filter(s=>s.month!==snapshot.month).concat(snapshot)
       return save({...data,snapshots},snapshot.month,'Đã lưu '+monthText(snapshot.month).toLowerCase()+(data.demo?' vào dữ liệu mẫu':''))
     }})
@@ -3054,19 +3485,7 @@ th{font-weight:550}
   }
 
   function importProfile(next,name){
-    const summary=`<strong>${escape(name)}</strong> gồm ${next.snapshots.length} tháng và ${Object.keys(next.goals).length} mục tiêu.`
-    const notice=next.demo?' Tệp có nhãn mẫu. Chọn nhập cá nhân nếu đây là số liệu của bạn.':''
-    const target=session?'tài khoản '+escape(session.email):'khách trên trình duyệt này'
-    const warning=` Nhập sẽ thay thế hồ sơ ${target}. ${session?'Các thay đổi, kể cả việc xóa, sẽ áp dụng trên thiết bị khác khi đồng bộ. ':''}`
-    dialog('Xác nhận nhập dữ liệu',`<p>${summary}${notice}${warning}</p>
-      <small>${loadError?'Hãy tải bản gốc trước khi thay thế hồ sơ bị lỗi.':'Finora giữ bản cũ trong lịch sử trên máy 30 ngày.'}</small>
-      ${next.demo&&!loadError?'<button class="btn demo-preview" id="preview-demo">Xem riêng trong chế độ mẫu</button>':''}
-      <div class="popup-foot"><button class="btn" data-action="close">Hủy</button>
-      <button id="confirm" class="btn danger">${next.demo?'Nhập làm dữ liệu cá nhân':'Thay thế dữ liệu'}</button></div>`)
-    if($('#preview-demo'))$('#preview-demo').onclick=()=>confirmAction('Xem riêng trong chế độ mẫu',
-      'Tệp sẽ thay thế bản mẫu đang lưu trên thiết bị. Hồ sơ cá nhân được giữ nguyên. Bạn có thể xuất bản mẫu hiện có trước khi thay.',
-      'Mở bản mẫu',()=>showDemo(next).catch(e=>failure(e.message)))
-    $('#confirm').onclick=()=>save({...next,demo:false},latest(next),'Đã nhập dữ liệu',true,!!loadError,'Trước khi nhập tệp')
+    showImport({next,name,data,session,loadError,dialog,save,showDemo,failure,latest,confirmAction})
   }
 
   async function versions(){
@@ -3145,7 +3564,20 @@ th{font-weight:550}
       ${option('import','upload','Nhập dữ liệu','Khôi phục từ tệp JSON hoặc CSV của Finora')}
       <input hidden type="file" id="file" accept=".json,.csv,application/json,text/csv">
       <small>Tệp xuất chứa số liệu đầy đủ, kể cả khi chế độ ẩn đang bật. Hãy giữ tệp ở nơi riêng tư.</small>`)
-    $('#file').onchange=async event=>{
+    bindFile($('#file'))
+  }
+  function pickImport(){
+    const input=document.createElement('input')
+    input.type='file'
+    input.accept='.json,.csv,application/json,text/csv'
+    input.hidden=true
+    document.body.append(input)
+    bindFile(input,true)
+    input.oncancel=()=>input.remove()
+    input.click()
+  }
+  function bindFile(input,direct=false){
+    input.onchange=async event=>{
       const input=event.target,file=input.files[0]
       if(!file) return
       try{
@@ -3153,12 +3585,12 @@ th{font-weight:550}
         if(!/\.(json|csv)$/i.test(file.name))throw new Error('Chỉ hỗ trợ tệp JSON hoặc CSV.')
         const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
         const next=/\.csv$/i.test(file.name)?db.fromCSV(content):db.fromJSON(content)
-        if(!input.isConnected||!popup.open)return
+        if(!input.isConnected||(!direct&&!popup.open))return
         importProfile(next,file.name)
       }catch(error){
         input.value=''
         failure(error instanceof TypeError?'Không đọc được tệp. Hãy dùng mã hóa UTF-8.':error.message)
-      }
+      }finally{if(direct)input.remove()}
     }
   }
   function showGroup(key,count=state.count){
@@ -3184,13 +3616,18 @@ th{font-weight:550}
   }
   for(const type of ['pointerover','focusin','click'])$('#main').addEventListener(type,inspectColumn)
   const handlers={
+    dismissGuide:()=>{
+      guide=false
+      try{localStorage.setItem(guideKey,'done')}catch{}
+      render()
+    },
     synchronize:()=>sync.manual(),sync:()=>sync.menu(),close:()=>popup.close(),hide:()=>{
       state.hidden=!state.hidden
       try{localStorage.setItem('finora.hidden',state.hidden?'1':'0')}catch{}
       render()
     },
     explain:()=>dialog('Phân bổ tài sản','<p>Tỷ trọng từng nhóm bằng giá trị của nhóm chia cho tổng tài sản. Khoản cho vay được tính vào tài sản. Nợ phải trả chỉ được trừ khi tính tài sản ròng.</p>'),
-    edit:key=>edit(key||state.month), start, data:dataMenu,
+    edit:key=>edit(key||state.month), start, data:dataMenu,pickImport,
     editItem:key=>edit(state.month,key),
     jump:key=>{
       state.month=Model.shiftMonth(state.month,Number(key))

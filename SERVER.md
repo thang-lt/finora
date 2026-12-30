@@ -8,7 +8,7 @@ Dùng Node.js 24.2+, chạy `npm ci` rồi `npm start` trong thư mục finora. 
 2. Trong [Google Cloud Console](https://console.cloud.google.com/auth/clients), tạo OAuth client loại Web application. Thiết lập màn hình đồng ý và thêm người thử nghiệm nếu ứng dụng đang ở chế độ thử nghiệm.
 3. Đăng ký chính xác redirect URI `http://127.0.0.1:4173/api/auth/callback/google`. Khi triển khai, dùng địa chỉ HTTPS công khai cho BETTER_AUTH_URL và đăng ký thêm cùng đường dẫn callback trên tên miền đó. Xem [Better Auth Google](https://better-auth.com/docs/authentication/google).
 4. Điền GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET trên máy chủ. Khởi động lại bằng `npm start`. Mở đúng địa chỉ BETTER_AUTH_URL. Không phân phối .env hoặc thư mục data cùng bản web.
-5. Chọn **Dữ liệu → Đồng bộ thiết bị → Tiếp tục với Google**. Xác nhận email và chọn **Đồng bộ ngay**. Kiểm tra trên trình duyệt thứ hai bằng cùng tài khoản. Dùng hồ sơ trình duyệt riêng khi đổi người dùng vì đăng xuất vẫn giữ dữ liệu cục bộ.
+5. Chọn **Đăng nhập để đồng bộ**. Chọn cách xử lý hồ sơ khách nếu có. Kiểm tra trên trình duyệt thứ hai bằng cùng tài khoản. Dùng hồ sơ trình duyệt riêng khi đổi người dùng vì đăng xuất vẫn giữ dữ liệu cục bộ.
 
 ## Vận hành
 

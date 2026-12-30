@@ -250,19 +250,27 @@ th{font-weight:550}
 }
 
 #top .logo{font-family:system-ui,sans-serif;font-weight:750;letter-spacing:-1.35px;gap:9px}
-#account-strip,.identity,.cloud-actions,.manual-sync,.avatar{display:flex;align-items:center;gap:10px}
-#account-strip{justify-content:space-between;padding-block:13px;border-bottom:1px solid var(--line)}
-#account-strip button{font-size:13px;font-weight:600;color:#175749}
-#account-strip .identity{text-align:left;min-width:0}
-.identity span:last-child{min-width:0}
-.identity strong,.identity small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.identity small{font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
-.avatar{background:#dcefe6;border-radius:50%;width:34px;height:34px;flex:none;justify-content:center}
-.cloud-actions{flex:none;gap:18px}
-#account-strip .manual-sync{border:1px solid #bad7cb;border-radius:10px;background:white;padding:9px 13px;gap:7px}
-#account-strip button:hover{color:#088762}
-#account-strip .manual-sync:hover{background:#e5f6ee}
-@media(max-width:540px){.account-login{display:none}#account-strip .manual-sync{padding:9px;font-size:12px}.identity{gap:6px}.avatar{width:28px;height:28px}#account-strip{padding-block:10px}}
+.welcome{background:linear-gradient(110deg,#fff 34%,#e2f2e6);position:relative;isolation:isolate;overflow:hidden;padding:clamp(28px,5vw,74px)}
+.welcome h2{font-size:clamp(24px,3vw,36px);color:#113e32;line-height:1.25}
+.welcome p{max-width:min(55ch,68%);color:#425d52;line-height:1.65;margin:12px 0 24px}
+.welcome .landscape{width:36%;max-height:100%}
+.welcome-actions{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;max-width:70%}
+.welcome-actions .link,.welcome-actions .btn{min-height:44px}
+.toolbar:empty{display:none}
+@media(max-width:760px){
+  .welcome{padding:24px 20px 116px}
+  .welcome .landscape{width:156px}
+  .welcome p,.welcome-actions{max-width:100%}
+  .welcome-actions{gap:8px}
+  .welcome-actions>*{width:100%;justify-content:center;font-size:14px}
+  .toolbar .stepper:only-child{flex:1;justify-content:space-between}
+  .toolbar .stepper:only-child button{min-width:44px}
+  .toolbar .stepper:only-child button:nth-child(2){flex:1}
+  .toolbar .stepper button,.toolbar .btn{min-height:44px}
+  [data-page=goals] .target{order:-1;min-height:0}
+  [data-page=assets] .picker select{min-height:40px}
+  [data-page=assets] .icon-btn{height:44px;width:44px}
+}
 
 #toast.show:has(button){pointer-events:auto}
 #toast button{color:#a5f3cc;font-weight:700;margin-left:14px;padding:5px}

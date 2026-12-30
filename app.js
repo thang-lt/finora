@@ -20,6 +20,10 @@
     version=record.revision
   } catch(error){loadError=error.message}
   data ??= blank()
+  const profileScope=session?'account:'+session.userId:'guest'
+  const guideKey='finora.guide.'+profileScope
+  let guide=true
+  try{guide=localStorage.getItem(guideKey)!=='done'}catch{}
   let hidden=false
   try{hidden=localStorage.getItem('finora.hidden')==='1'}catch{}
   const state={page:pageKey(),month:latest(data),count:12,metric:'net',filter:'',hidden,
@@ -37,21 +41,49 @@
   }
   function render(){
     const snapshot=data.snapshots.find(s=>s.month===state.month)
-    const ctx={...state,snapshot,data}
+    const ctx={...state,snapshot,data,guest:!session&&!loadError}
     $('#main').dataset.page=state.page
     $('#top').innerHTML=Views.header(ctx)
     $('#main').innerHTML=(loadError?`<p class="warning">${escape(loadError)} Dữ liệu chưa bị ghi đè. <button class="link" data-action="recover">Tải bản gốc</button></p>`:'')+
       Views.heading(ctx)+Views[state.page](ctx)
+    if(guide&&!data.demo&&snapshot&&data.snapshots.length===1&&state.page==='overview'){
+      const year=state.month.slice(0,4)
+      const tips=document.createElement('section')
+      tips.className='next-steps'
+      tips.innerHTML=`<strong>Đã lưu tháng đầu tiên</strong>
+        ${data.goals[year]?'':'<button class="link" data-action="goal">Đặt mục tiêu năm '+year+'</button>'}
+        <button class="link" data-action="json">Sao lưu JSON</button>
+        ${action('dismissGuide','Ẩn gợi ý','x')}`
+      $('#main .statement').after(tips)
+    }
     // Label stacked cells on narrow screens using the same text as the desktop header.
     const table=$('#main table')
+    if(state.page==='assets'&&table&&table.tBodies[0].rows.length>=5){
+      const input=document.createElement('input')
+      input.type='search'
+      input.id='asset-search'
+      input.placeholder='Tìm theo tên khoản'
+      input.setAttribute('aria-label',input.placeholder)
+      const normalize=value=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d')
+      input.oninput=()=>{
+        const query=normalize(input.value.trim())
+        let count=0
+        for(const row of table.tBodies[0].rows){
+          row.hidden=!normalize(row.dataset.name).includes(query)
+          if(!row.hidden)count++
+        }
+        $('#asset-count').textContent=count+' khoản'
+      }
+      table.parentElement.before(input)
+    }
     if(table){
       const labels=Array.from(table.tHead.rows[0].cells,cell=>cell.textContent)
       for(const row of table.tBodies[0].rows){
         for(const cell of row.cells) cell.dataset.label=labels[cell.cellIndex]
       }
     }
-    $('#footer').innerHTML=`<span>${icon('lock',15)} <button class="link" data-action="sync" id="sync-status">${escape(sync.status())}</button></span>
-      ${data.demo?'<button class="link" data-action="start">Thoát chế độ mẫu</button>':'<button class="link" data-action="data">Sao lưu dữ liệu</button>'}`
+    $('#footer').innerHTML=`<span>Finora 1.2</span>
+      <button class="link" data-action="data">${data.demo?'Quản lý dữ liệu mẫu':'Sao lưu dữ liệu'}</button>`
   }
   function navigate(page,filter=''){
     state.page=page
@@ -109,7 +141,8 @@
     $('#confirm').onclick=onConfirm
   }
   function edit(month,focusItem){
-    openEditor({data,month,focusItem,onStart:start,onSave:snapshot=>{
+    const draftScope=data.demo?'demo:'+profileScope:profileScope
+    openEditor({data,month,focusItem,draftScope,revision:version,onStart:start,onSave:snapshot=>{
       const snapshots=data.snapshots.filter(s=>s.month!==snapshot.month).concat(snapshot)
       return save({...data,snapshots},snapshot.month,'Đã lưu '+monthText(snapshot.month).toLowerCase()+(data.demo?' vào dữ liệu mẫu':''))
     }})
@@ -170,19 +203,7 @@
   }
 
   function importProfile(next,name){
-    const summary=`<strong>${escape(name)}</strong> gồm ${next.snapshots.length} tháng và ${Object.keys(next.goals).length} mục tiêu.`
-    const notice=next.demo?' Tệp có nhãn mẫu. Chọn nhập cá nhân nếu đây là số liệu của bạn.':''
-    const target=session?'tài khoản '+escape(session.email):'khách trên trình duyệt này'
-    const warning=` Nhập sẽ thay thế hồ sơ ${target}. ${session?'Các thay đổi, kể cả việc xóa, sẽ áp dụng trên thiết bị khác khi đồng bộ. ':''}`
-    dialog('Xác nhận nhập dữ liệu',`<p>${summary}${notice}${warning}</p>
-      <small>${loadError?'Hãy tải bản gốc trước khi thay thế hồ sơ bị lỗi.':'Finora giữ bản cũ trong lịch sử trên máy 30 ngày.'}</small>
-      ${next.demo&&!loadError?'<button class="btn demo-preview" id="preview-demo">Xem riêng trong chế độ mẫu</button>':''}
-      <div class="popup-foot"><button class="btn" data-action="close">Hủy</button>
-      <button id="confirm" class="btn danger">${next.demo?'Nhập làm dữ liệu cá nhân':'Thay thế dữ liệu'}</button></div>`)
-    if($('#preview-demo'))$('#preview-demo').onclick=()=>confirmAction('Xem riêng trong chế độ mẫu',
-      'Tệp sẽ thay thế bản mẫu đang lưu trên thiết bị. Hồ sơ cá nhân được giữ nguyên. Bạn có thể xuất bản mẫu hiện có trước khi thay.',
-      'Mở bản mẫu',()=>showDemo(next).catch(e=>failure(e.message)))
-    $('#confirm').onclick=()=>save({...next,demo:false},latest(next),'Đã nhập dữ liệu',true,!!loadError,'Trước khi nhập tệp')
+    showImport({next,name,data,session,loadError,dialog,save,showDemo,failure,latest,confirmAction})
   }
 
   async function versions(){
@@ -261,7 +282,20 @@
       ${option('import','upload','Nhập dữ liệu','Khôi phục từ tệp JSON hoặc CSV của Finora')}
       <input hidden type="file" id="file" accept=".json,.csv,application/json,text/csv">
       <small>Tệp xuất chứa số liệu đầy đủ, kể cả khi chế độ ẩn đang bật. Hãy giữ tệp ở nơi riêng tư.</small>`)
-    $('#file').onchange=async event=>{
+    bindFile($('#file'))
+  }
+  function pickImport(){
+    const input=document.createElement('input')
+    input.type='file'
+    input.accept='.json,.csv,application/json,text/csv'
+    input.hidden=true
+    document.body.append(input)
+    bindFile(input,true)
+    input.oncancel=()=>input.remove()
+    input.click()
+  }
+  function bindFile(input,direct=false){
+    input.onchange=async event=>{
       const input=event.target,file=input.files[0]
       if(!file) return
       try{
@@ -269,12 +303,12 @@
         if(!/\.(json|csv)$/i.test(file.name))throw new Error('Chỉ hỗ trợ tệp JSON hoặc CSV.')
         const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
         const next=/\.csv$/i.test(file.name)?db.fromCSV(content):db.fromJSON(content)
-        if(!input.isConnected||!popup.open)return
+        if(!input.isConnected||(!direct&&!popup.open))return
         importProfile(next,file.name)
       }catch(error){
         input.value=''
         failure(error instanceof TypeError?'Không đọc được tệp. Hãy dùng mã hóa UTF-8.':error.message)
-      }
+      }finally{if(direct)input.remove()}
     }
   }
   function showGroup(key,count=state.count){
@@ -300,13 +334,18 @@
   }
   for(const type of ['pointerover','focusin','click'])$('#main').addEventListener(type,inspectColumn)
   const handlers={
+    dismissGuide:()=>{
+      guide=false
+      try{localStorage.setItem(guideKey,'done')}catch{}
+      render()
+    },
     synchronize:()=>sync.manual(),sync:()=>sync.menu(),close:()=>popup.close(),hide:()=>{
       state.hidden=!state.hidden
       try{localStorage.setItem('finora.hidden',state.hidden?'1':'0')}catch{}
       render()
     },
     explain:()=>dialog('Phân bổ tài sản','<p>Tỷ trọng từng nhóm bằng giá trị của nhóm chia cho tổng tài sản. Khoản cho vay được tính vào tài sản. Nợ phải trả chỉ được trừ khi tính tài sản ròng.</p>'),
-    edit:key=>edit(key||state.month), start, data:dataMenu,
+    edit:key=>edit(key||state.month), start, data:dataMenu,pickImport,
     editItem:key=>edit(state.month,key),
     jump:key=>{
       state.month=Model.shiftMonth(state.month,Number(key))

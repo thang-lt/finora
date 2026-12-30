@@ -1,4 +1,4 @@
-# Finora 1.1
+# Finora 1.2
 
 Ứng dụng web theo dõi tài sản cá nhân bằng tiếng Việt. Mỗi tháng lưu một bản tổng hợp số dư bằng VND. Không cần tài khoản, máy chủ dữ liệu hoặc kết nối Internet.
 
@@ -11,9 +11,15 @@ Mở **Finora.html** bằng trình duyệt hiện đại. Có thể mở **index
 1. Hồ sơ mới bắt đầu trống. Chọn **Dữ liệu → Xem dữ liệu mẫu** nếu muốn khám phá 12 tháng minh họa.
 2. Bấm **Thoát chế độ mẫu** để trở về hồ sơ đang dùng. Finora lưu bản mẫu riêng trên máy. Nếu đã nhập số liệu thật trong bản mẫu, chọn **Dữ liệu → Dùng làm dữ liệu cá nhân** và xem kỹ hồ sơ sẽ được thay thế.
 3. Điền tên, nhóm và giá trị hiện tại của từng khoản. Nhập số tiền nguyên theo đồng, kể cả khoản nợ cũng nhập số dương. Dùng **Thêm khoản** để nhập nhiều tài khoản trong cùng nhóm. Bấm **Lưu cập nhật**.
-4. Sang tháng mới, chọn **Cập nhật tài sản** và chuyển tháng bằng mũi tên. Ứng dụng sao chép kỳ gần nhất trước đó. Sửa các số dư đã thay đổi rồi lưu. Nhấn Enter tại ô giá trị để chuyển sang khoản kế tiếp.
+4. Sang tháng mới, chọn **Cập nhật tài sản** và chuyển tháng bằng mũi tên. Ứng dụng sao chép kỳ gần nhất trước đó. Sửa các số dư đã thay đổi rồi lưu. Nhấn Enter tại ô giá trị để chuyển sang khoản kế tiếp. Bấm **Kiểm tra** để lần lượt xem các khoản thay đổi từ 50% so với số dư kỳ trước lớn hơn 0. Bạn vẫn có thể lưu nếu số liệu đúng.
 5. Dùng **Mục tiêu** để đặt tài sản ròng mong muốn cuối năm. Chọn tháng thuộc năm khác để thay đổi năm. Mở **Lịch sử** để xem, sửa hoặc xóa một tháng.
-6. Mở **Dữ liệu** để xuất JSON, xuất CSV hoặc nhập lại. Hãy lưu một bản JSON trước khi thay dữ liệu. Ứng dụng kiểm tra tệp và yêu cầu xác nhận trước khi thay toàn bộ dữ liệu đang có.
+6. Chọn **Nhập tệp sao lưu** ở trang đầu hoặc **Dữ liệu → Nhập dữ liệu**. Xem trước các kỳ, số dư và mục tiêu. Với hồ sơ có dữ liệu, chọn chỉ bổ sung kỳ thiếu, hợp nhất khi có xung đột hoặc thay toàn bộ. Khi hợp nhất, mỗi lựa chọn áp dụng cho toàn bộ tháng hoặc mục tiêu năm. Tệp được nhận dạng là mẫu có thể mở riêng.
+
+### Bản nháp và tìm kiếm
+
+Khi cập nhật tài sản, Finora lưu nháp trên trình duyệt theo hồ sơ và tháng. Chọn **Giữ nháp** nếu muốn tiếp tục sau. Khi mở lại cùng tháng, bạn có thể tiếp tục nhập hoặc xóa nháp. Nếu dữ liệu gốc đã thay đổi, Finora chặn việc áp dụng nháp cũ. Chỉ số liệu đã bấm **Lưu cập nhật** mới được đồng bộ. Bản nháp khách ở lại máy khi chuyển dữ liệu sang tài khoản.
+
+Trên điện thoại, dùng thanh điều hướng dưới cùng. Trang **Tài sản** cho phép lọc nhóm và tìm tên không cần dấu khi danh sách có từ 5 khoản.
 
 ## Cách đọc số liệu
 
@@ -46,9 +52,9 @@ Nút hình mắt ghi nhớ lựa chọn trên trình duyệt, kể cả sau khi 
 
 ## Đồng bộ tùy chọn
 
-Xem [cấu hình SQLite và Google](SERVER.md). Chọn **Dữ liệu → Đồng bộ thiết bị → Tiếp tục với Google**. Từ khi đăng nhập, các chỉnh sửa được lưu trong hồ sơ riêng của tài khoản, kể cả khi bạn đóng hộp thoại trước lần đồng bộ đầu tiên.
+Xem [cấu hình SQLite và Google](SERVER.md). Chọn **Đăng nhập để đồng bộ** rồi đăng nhập Google. Finora mở hồ sơ riêng và tự bắt đầu đồng bộ nếu không có dữ liệu khách cần xử lý. Bấm email để quản lý tài khoản hoặc **Đồng bộ ngay** để cập nhật thủ công.
 
-Nếu đã nhập dữ liệu khi chưa đăng nhập, bấm vào email rồi chọn **Chuyển dữ liệu khách vào tài khoản**. Xem trước, chọn bản giữ lại cho các kỳ trùng nhau và xác nhận. Dữ liệu cá nhân và lịch sử của khách sẽ chuyển sang tài khoản trên máy, sau đó Finora đồng bộ. Nếu muốn giữ riêng, chọn **Đồng bộ ngay**. Dữ liệu khách vẫn hiển thị khi đăng xuất. Bản mẫu luôn ở riêng.
+Nếu đã nhập dữ liệu khi chưa đăng nhập, chọn **Chuyển dữ liệu khách vào tài khoản**. Xem trước, chọn bản giữ lại cho các kỳ trùng nhau và xác nhận. Dữ liệu cá nhân và lịch sử của khách sẽ chuyển sang tài khoản trên máy, sau đó Finora đồng bộ. Nếu muốn giữ riêng, chọn **Giữ riêng và đồng bộ tài khoản**. Dữ liệu khách vẫn hiển thị khi đăng xuất. Bản mẫu luôn ở riêng.
 
 Khi mở lại trang, Finora cần xác minh phiên để mở hồ sơ tài khoản. Đăng xuất ẩn hồ sơ tài khoản nhưng không mã hóa hoặc xóa bản lưu trên máy. Dùng hồ sơ trình duyệt riêng trên máy dùng chung.
 

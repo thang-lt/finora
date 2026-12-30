@@ -18,12 +18,6 @@
     return `<span class="delta ${type}" title="${desc}"><span class="sr-only">${desc} </span>${amount?icon(amount>0?'rise':'fall',14):''}${value}</span>`
   }
   const categoryName=k=>`<span class="cat"><span class="tile" style="color:${categories[k].color};background:${categories[k].color}18">${icon(categories[k].icon,18)}</span>${categories[k].label}</span>`
-  function empty({data}){
-    return `<section class="panel empty"><div class="tile">${icon('wallet',25)}</div><h2>${data.snapshots.length?'Tháng này chưa có dữ liệu':'Thêm tài sản đầu tiên'}</h2>
-      <p>${data.snapshots.length?'Chọn tháng đã lưu hoặc tạo bản cập nhật cho tháng này.':'Ghi lại số dư tài sản và nợ để bắt đầu theo dõi biến động.'}</p>
-      <button class="btn primary" data-action="edit">${icon('plus',18)} Cập nhật tài sản</button>
-      <button class="btn" data-action="data">${icon('upload',17)} Nhập dữ liệu</button></section>`
-  }
   function categoryTable({data,month,snapshot,hidden}){
     const prev=previous(data,month), groups=group(snapshot), last=group(prev), total=totals(snapshot).assets
     const keys=Object.keys(categories).filter(k=>last[k] || snapshot.items.some(item=>item.category===k))
@@ -49,22 +43,22 @@
   }
   function assets(ctx){
     const {snapshot,hidden,filter,month,data}=ctx
-    if(!snapshot) return empty(ctx)
+    if(!snapshot) return Overview.empty(ctx)
     const prev=previous(data,month)
     const old=new Map((prev?.items||[]).map(item=>[item.id,item.value]))
     const items=snapshot.items.filter(item=>!filter||item.category===filter)
-    return summary(ctx)+`<section class="panel table-panel"><div class="panel-head"><h2>Các khoản đã lưu (${items.length})</h2>
+    return `<section class="panel table-panel"><div class="panel-head"><h2 id="asset-count" aria-live="polite">${items.length} khoản</h2>
       <label class="picker"><select id="filter" aria-label="Nhóm tài sản"><option value="">Tất cả nhóm</option>
       ${Object.entries(categories).map(([k,c])=>`<option value="${k}" ${k===filter?'selected':''}>${c.label}</option>`).join('')}</select>${icon('down',15)}</label></div>
       <div class="table-scroll"><table><thead><tr><th>Tên khoản</th><th>Nhóm</th><th>Giá trị</th><th>Biến động</th><th></th></tr></thead><tbody>
-      ${items.map(item=>`<tr><td class="name">${escape(item.name)}${item.pricing&&!hidden?`<small class="pricing-note">${escape(Holdings.description(item.pricing))}</small>`:''}</td><td>${categoryName(item.category)}</td><td><strong>${amount(item.value,hidden)}</strong></td>
+      ${items.map(item=>`<tr data-name="${escape(item.name)}"><td class="name">${escape(item.name)}${item.pricing&&!hidden?`<small class="pricing-note">${escape(Holdings.description(item.pricing))}</small>`:''}</td><td>${categoryName(item.category)}</td><td><strong>${amount(item.value,hidden)}</strong></td>
         <td>${hidden||!prev?'—':delta(item.value,old.get(item.id)??0,item.category==='debt')}</td>
         <td>${action('editItem','Sửa '+escape(item.name),'pen',`data-key="${escape(item.id)}"`)}</td></tr>`).join('')}</tbody></table></div>
       ${!items.length?'<p class="empty">Chưa có khoản nào trong nhóm này.</p>':''}</section>`
   }
   function history(ctx){
     const {data,hidden}=ctx
-    if(!data.snapshots.length) return empty(ctx)
+    if(!data.snapshots.length) return Overview.empty(ctx)
     return `<section class="panel table-panel"><div class="panel-head"><h2>${data.snapshots.length} tháng đã lưu</h2>
       <button class="link" data-action="month">${icon('calendar',17)} Chọn tháng</button></div>
       <div class="table-scroll"><table><thead><tr><th>Tháng</th><th>Tổng tài sản</th><th>Nợ phải trả</th><th>Tài sản ròng</th><th>Biến động</th><th>Thao tác</th></tr></thead><tbody>
@@ -80,12 +74,12 @@
     const {data,month,snapshot,hidden}=ctx
     const year=month.slice(0,4), goal=data.goals[year], net=totals(snapshot).net
     const ratio=progress(net,goal)
-    const target=`<section class="panel target"><div class="panel-head"><h2>Mục tiêu năm ${year}</h2>${action('goal','Sửa mục tiêu','pen')}</div>
+    const target=`<section class="panel target"><div class="panel-head"><h2>Mục tiêu năm ${year}</h2>${goal?action('goal','Sửa mục tiêu','pen'):''}</div>
       ${goal?`<strong class="balance">${amount(goal,hidden)}</strong>
       ${!snapshot?'<p>Cập nhật tài sản trong tháng để xem tiến độ.</p>':hidden?'':`<div class="progress-text"><span>Đã đạt</span><strong>${pct(ratio)}</strong></div>
       <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
       <div class="progress-text"><span>Tài sản ròng</span><strong>${money(net)}</strong></div>
-      <div class="progress-text"><span>${net>=goal?'Vượt mục tiêu':'Còn thiếu'}</span><strong>${money(Math.abs(goal-net))}</strong></div>`}`:
+      <div class="progress-text">${net===goal?'<strong>Đã đạt mục tiêu</strong>':`<span>${net>goal?'Vượt mục tiêu':'Còn thiếu'}</span><strong>${money(Math.abs(goal-net))}</strong>`}</div>`}`:
       '<p>Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.</p><button data-action="goal" class="btn primary">Đặt mục tiêu</button>'}
       </section>`
     const rows=Object.keys(data.goals).reverse().map(y=>{

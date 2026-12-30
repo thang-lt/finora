@@ -221,3 +221,37 @@ tbody tr:hover{background:#fbfaff}
 .group-summary strong{display:block;margin-top:3px}
 .group-trend .plot{min-height:clamp(170px,30vh,255px);margin-block:38px 50px}
 .group-footer{border-top:1px solid var(--line);padding-top:17px;justify-content:flex-end}
+#account-strip,.identity,.manual-sync,.avatar{display:flex;align-items:center;gap:9px}
+#account-strip{justify-content:space-between;padding-block:10px;border-bottom:1px solid var(--line)}
+#account-strip button{font-size:13px;font-weight:600;color:#175749;min-height:40px}
+#account-strip .identity{text-align:left;min-width:0}
+.identity span:last-child{min-width:0}
+.identity strong,.identity small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identity small{font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+.avatar{background:#dcefe6;border-radius:50%;width:32px;height:32px;flex:none;justify-content:center}
+#account-strip .manual-sync{flex:none;border:1px solid #bad7cb;border-radius:10px;background:white;padding:8px 13px;gap:7px}
+#account-strip button:hover{color:#088762}
+#account-strip .manual-sync:hover{background:#e5f6ee}
+#account-strip .manual-sync:disabled{opacity:.65;cursor:progress}
+#asset-search{display:block;width:calc(100% - 2 * var(--pad));margin:0 var(--pad) 12px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:white}
+#main tr[hidden]{display:none}
+.next-steps{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;padding:8px 14px;margin:12px 0;background:#eaf4ed;color:#185248;border-radius:12px;font-size:13px}
+.next-steps .icon-btn{margin-left:auto}
+.next-steps .link{min-height:36px}
+@media(max-width:540px){
+  .next-steps{display:grid;grid-template-columns:1fr auto;gap:0 6px}
+  .next-steps .icon-btn{grid-area:1/2}
+  .next-steps strong{grid-area:1/1}
+  .next-steps .link{justify-self:start;grid-column:1/-1}
+}
+#popup fieldset{min-width:0;overflow-wrap:anywhere}
+#popup summary{cursor:pointer;color:#175749;font-weight:600}
+#popup #import-choices select{padding:8px;border:1px solid var(--line);border-radius:8px;background:white}
+@media(max-width:540px){
+  #account-strip{padding-block:6px;gap:5px}
+  #account-strip .manual-sync{padding:7px 9px;font-size:12px;gap:5px}
+  .identity{gap:6px}
+  .avatar{width:27px;height:27px}
+}
+@media(max-width:390px){#account-strip .avatar{display:none}}
+@media(max-width:350px){#account-strip .manual-sync svg{display:none}#account-strip button{font-size:12px}}

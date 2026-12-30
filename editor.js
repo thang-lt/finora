@@ -12,7 +12,7 @@
     return { id, name: '', category: 'cash', value: '' };
   }
 
-  globalThis.openEditor = function openEditor({ data, month, onSave, onStart, focusItem }) {
+  globalThis.openEditor = function openEditor({ data, month, onSave, onStart, focusItem, draftScope, revision }) {
     const { escape, categories, icon, money } = globalThis.PFM;
     const { previous, totals, shiftMonth } = globalThis.Model;
     const modal = document.createElement('dialog');
@@ -36,6 +36,7 @@
             <button type="button" class="ed-icon ed-next" aria-label="Tháng sau">${icon('chevron-right', 17)}</button>
           </div>
           <span class="ed-hint" aria-live="polite"></span>
+          <button type="button" class="ed-review" hidden></button>
         </div>
         <div class="ed-scroll">
           <div class="ed-labels" aria-hidden="true">
@@ -49,11 +50,12 @@
         </div>
         <div class="ed-error" role="alert"></div>
         <div class="ed-totals">
-          <div>Tổng tài sản<strong class="ed-assets"></strong></div>
-          <div>Nợ phải trả<strong class="ed-debts"></strong></div>
-          <div>Tài sản ròng<strong class="ed-net"></strong></div>
+          <div>Tổng tài sản<strong class="ed-assets"></strong><small class="ed-assets-change"></small></div>
+          <div>Nợ phải trả<strong class="ed-debts"></strong><small class="ed-debts-change"></small></div>
+          <div>Tài sản ròng<strong class="ed-net"></strong><small class="ed-net-change"></small></div>
         </div>
         <footer class="ed-footer">
+          <span class="ed-draft-status" role="status"></span>
           ${data.demo && onStart ? '<button type="button" class="ed-start">Thoát chế độ mẫu</button>' : ''}
           <button type="button" class="ed-button ed-cancel">Hủy</button>
           <button type="submit" class="ed-button ed-primary ed-save">${icon('check', 18)} Lưu cập nhật</button>
@@ -64,7 +66,17 @@
         <p>Các chỉnh sửa của tháng này sẽ bị mất.</p>
         <div class="ed-footer">
           <button type="button" class="ed-button ed-stay" autofocus>Quay lại</button>
+          <button type="button" class="ed-button ed-keep">Giữ nháp</button>
           <button type="button" class="ed-button ed-primary ed-proceed">Bỏ thay đổi</button>
+        </div>
+      </dialog>
+      <dialog class="ed-confirm ed-draft" aria-labelledby="ed-draft-title">
+        <h3 id="ed-draft-title"></h3>
+        <p></p>
+        <div class="ed-footer">
+          <button type="button" class="ed-button ed-exit">Đóng</button>
+          <button type="button" class="ed-button ed-discard">Xóa nháp</button>
+          <button type="button" class="ed-button ed-primary ed-resume" autofocus>Tiếp tục nhập</button>
         </div>
       </dialog>`;
 
@@ -73,7 +85,10 @@
     const period = find('.ed-month');
     const confirm = find('.ed-confirm');
     const error = find('.ed-error');
-    let baseline;
+    const prompt = find('.ed-draft');
+    const status = find('.ed-draft-status');
+    const review = find('.ed-review');
+    let baseline, prior, balances, source, draftKey, lastDraft, draftSaved;
     const removed = [];
 
     function makeRow(item) {
@@ -95,7 +110,8 @@
         </label>
         <input class="ed-value" type="text" inputmode="numeric" aria-label="Giá trị (đồng)" placeholder="0">
         <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="Sửa tên và nhóm" title="Sửa tên và nhóm">${icon('pen', 16)}</button>
-        <button type="button" class="ed-icon ed-remove" title="Xóa khoản" aria-label="Xóa khoản">${icon('trash', 17)}</button></div>`;
+        <button type="button" class="ed-icon ed-remove" title="Xóa khoản" aria-label="Xóa khoản">${icon('trash', 17)}</button></div>
+        <div class="ed-comparison"></div>`;
       row.querySelector('.ed-name').value = item.name;
       row.querySelector('select').value = item.category;
       row.querySelector('.ed-value').value = String(item.value);
@@ -142,13 +158,125 @@
       });
     }
 
-    function updateTotals() {
+    // Persist unfinished text separately from the validated, synchronized profile.
+    function capture() {
+      return Array.from(rows.children, row => {
+        const value = selector => row.querySelector(selector).value;
+        const entry = {id:row.dataset.id, name:value('.ed-name'), category:value('select'), value:value('.ed-value')};
+        if (row.querySelector('.ed-value').readOnly) {
+          entry.pricing = {quantity:value('.holding-qty'), unitPrice:value('.holding-price'),
+            unit:row.querySelector('.holding-unit')?.value || 'share'};
+        }
+        return entry;
+      });
+    }
+
+    function writeDraft(clear=false) {
+      draftSaved = false;
+      if (!draftKey) return;
+      try {
+        if (localStorage.getItem(draftKey) !== lastDraft) {
+          status.textContent = 'Nháp đã đổi ở tab khác.';
+          return;
+        }
+        const entries = clear ? null : capture();
+        if (clear || JSON.stringify(entries) === baseline) {
+          if (lastDraft !== null) localStorage.removeItem(draftKey);
+          lastDraft = null;
+          status.textContent = '';
+          return;
+        }
+        const raw = JSON.stringify({source,revision,entries});
+        localStorage.setItem(draftKey,raw);
+        lastDraft = raw;
+        draftSaved = true;
+        status.textContent = 'Đã lưu nháp trên máy';
+      } catch {
+        status.textContent = 'Không lưu được nháp. Hãy lưu cập nhật.';
+      }
+    }
+
+    function offerDraft() {
+      draftSaved = false;
+      status.textContent = '';
+      draftKey = draftScope ? `finora.draft.v1:${encodeURIComponent(draftScope)}:${data.demo?'demo':'personal'}:${month}` : null;
+      if (!draftKey) return;
+      try {
+        lastDraft = localStorage.getItem(draftKey);
+      } catch {
+        status.textContent = 'Không đọc được nháp trên máy.';
+        return;
+      }
+      if (lastDraft === null) return;
+      let restored;
+      try {
+        const draft = JSON.parse(lastDraft);
+        // Sync may change the profile revision without changing the month we edited.
+        if (JSON.stringify(draft.source) === JSON.stringify(source) && Array.isArray(draft.entries) &&
+            draft.entries.length <= 500) {
+          const ids = new Set();
+          restored = draft.entries.map(item => {
+            if (!Object.hasOwn(categories,item.category) || typeof item.name !== 'string' ||
+                typeof item.id !== 'string' || ids.has(item.id)) throw new Error();
+            ids.add(item.id);
+            return makeRow(item);
+          });
+        }
+      } catch { /* Invalid drafts cannot be applied. */ }
+      find('#ed-draft-title').textContent = 'Bản nháp tháng ' + formatMonth(month);
+      prompt.querySelector('p').textContent = restored
+        ? 'Bản nháp chỉ có trên thiết bị này. Tiếp tục nhập hoặc xóa để mở số liệu gốc.'
+        : 'Số liệu gốc đã thay đổi hoặc bản nháp bị lỗi. Đóng để giữ nháp, hoặc xóa nháp để mở số liệu hiện tại.';
+      find('.ed-exit').onclick = () => { prompt.close(); modal.close(); };
+      find('.ed-resume').disabled = !restored;
+      find('.ed-resume').onclick = () => {
+        rows.replaceChildren(...restored);
+        updateTotals();
+        prompt.close();
+      };
+      find('.ed-discard').onclick = () => {
+        writeDraft(true);
+        prompt.close();
+      };
+      prompt.oncancel = () => modal.close();
+      prompt.showModal();
+    }
+
+    function changeLabel(value, before) {
+      if (!Number.isSafeInteger(value) || !Number.isSafeInteger(value-before)) return '—';
+      return value === before ? 'Không đổi' : (value > before ? '+' : '') + money(value-before);
+    }
+
+    function updateTotals(persist=true) {
       const items = readRows();
       const { assets, debt: debts, net } = totals({ items });
       const safe = Number.isSafeInteger;
       find('.ed-assets').textContent = safe(assets) ? money(assets) : '—';
       find('.ed-debts').textContent = safe(debts) ? money(debts) : '—';
       find('.ed-net').textContent = safe(assets) && safe(debts) ? money(net) : '—';
+      const old = totals(prior);
+      for (const [key,value,before] of [['assets',assets,old.assets],['debts',debts,old.debt],['net',net,old.net]]) {
+        const label = find('.ed-'+key+'-change');
+        label.textContent = prior ? changeLabel(value,before) : '';
+        label.title = prior ? formatMonth(prior.month)+' · '+money(before) : '';
+      }
+      let unusual = 0;
+      items.forEach((item,index) => {
+        const row = rows.children[index];
+        const before = balances.get(item.id);
+        const changed = safe(item.value) && item.value !== before;
+        const flag = changed && before > 0 && Math.abs(item.value-before) >= before*0.5;
+        if (flag) unusual++;
+        row.classList.toggle('is-changed',changed);
+        row.classList.toggle('is-unusual',flag);
+        const note = row.querySelector('.ed-comparison');
+        const label = before === undefined ? (prior ? 'Khoản mới' : '') :
+          formatMonth(prior.month)+' · '+money(before)+'  →  '+changeLabel(item.value,before)+(flag?' · Kiểm tra biến động ≥ 50%':'');
+        if (note.textContent !== label) note.textContent = label;
+      });
+      review.hidden = !unusual;
+      review.textContent = 'Kiểm tra '+unusual+' khoản';
+      if (persist) writeDraft();
       find('.ed-add').disabled = items.length >= 500;
       find('.ed-undo').hidden = !removed.length || items.length >= 500;
       error.textContent = '';
@@ -161,19 +289,32 @@
       find('.ed-month-label').textContent = 'Tháng ' + formatMonth(month);
       find('.ed-prev').disabled = month === firstMonth;
       find('.ed-next').disabled = month === lastMonth;
-      const source = data.snapshots.find(snapshot => snapshot.month === month) || previous(data, month);
-      find('.ed-hint').textContent = source?.month === month ? 'Đang sửa số liệu đã lưu.' :
+      prior = previous(data, month);
+      balances = new Map(prior?.items.map(item=>[item.id,item.value]));
+      source = data.snapshots.find(snapshot => snapshot.month === month) || prior || null;
+      find('.ed-hint').textContent = source?.month === month ?
+        (prior ? `Đang sửa · So với tháng ${formatMonth(prior.month)}` : 'Đang sửa số liệu đã lưu.') :
         source?.items.length ? `Đã sao chép từ tháng ${formatMonth(source.month)}.` : 'Nhập các khoản tài sản và nợ của bạn.';
       removed.length = 0;
       rows.replaceChildren(...(source?.items ?? [newItem()]).map(makeRow));
-      baseline = JSON.stringify(readRows());
-      updateTotals();
+      baseline = JSON.stringify(capture());
+      updateTotals(false);
       find('.ed-scroll').scrollTop = 0;
+      offerDraft();
     }
 
     function askBeforeDiscard(proceed) {
-      if (JSON.stringify(readRows()) === baseline) return proceed();
+      if (JSON.stringify(capture()) === baseline) return proceed();
+      find('.ed-keep').hidden = !draftSaved;
+      confirm.querySelector('p').textContent = draftSaved
+        ? 'Giữ bản nháp trên máy để nhập tiếp sau, hoặc bỏ các chỉnh sửa của tháng này.'
+        : 'Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.';
+      find('.ed-keep').onclick = () => {
+        confirm.close();
+        proceed();
+      };
       find('.ed-proceed').onclick = () => {
+        writeDraft(true);
         confirm.close();
         proceed();
       };
@@ -187,6 +328,7 @@
     }
 
     function requestClose() {
+      if (find('.ed-form').inert) return;
       askBeforeDiscard(() => modal.close());
     }
 
@@ -198,6 +340,13 @@
       }
     }
 
+    let reviewIndex = 0;
+    review.onclick = () => {
+      const flagged = rows.querySelectorAll('.is-unusual');
+      const row = flagged[reviewIndex++ % flagged.length];
+      row.scrollIntoView({block:'center'});
+      Holdings.entry(row,true).focus({preventScroll:true});
+    };
     find('.ed-prev').onclick = () => changeMonth(shiftMonth(month, -1));
     find('.ed-next').onclick = () => changeMonth(shiftMonth(month, 1));
     if (period.showPicker && period.type === 'month') {
@@ -298,6 +447,7 @@
       const next = input.matches('.holding-qty') ? row.querySelector('.holding-price')
         : input.matches('.ed-name') ? Holdings.entry(row) : Holdings.entry(row.nextElementSibling,true);
       (next || find('.ed-save')).focus();
+      next?.select();
     };
     find('.ed-form').onsubmit = async event => {
       event.preventDefault();
@@ -325,14 +475,22 @@
       if (data.snapshots.length >= 1200 && !data.snapshots.some(snapshot => snapshot.month === month)) {
         return report('Bạn đã đạt giới hạn lưu trữ 1.200 tháng.');
       }
-      if (await onSave({ month, items })) modal.close();
+      const form = find('.ed-form');
+      form.inert = true;
+      let saved;
+      try { saved = await onSave({ month, items }); }
+      finally { form.inert = false; }
+      if (saved) {
+        writeDraft(true);
+        modal.close();
+      }
       else if (!error.textContent) report('Chưa lưu được dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và thử lại.');
     };
 
-    loadMonth(month);
     document.body.append(modal);
     modal.showModal();
-    if(focusItem){
+    loadMonth(month);
+    if(focusItem && !prompt.open){
       const target=Array.from(rows.children).find(row=>row.dataset.id===focusItem);
       target?.scrollIntoView({block:'center'});
       Holdings.entry(target,true)?.focus({preventScroll:true});

@@ -9,7 +9,7 @@ import {createProfiles} from './profiles.mjs'
 const assets = new Set([
   'index.html','Finora.html','style.css','responsive.css','editor.css','design.css','holdings.css',
   'model.js','numeric-input.js','holdings.js','storage.js','shared.js','charts.js','overview.js',
-  'editor.js','views.js','local.js','cloud.js','sync.js','sync-ui.js','app.js'
+  'editor.js','views.js','local.js','cloud.js','sync.js','sync-ui.js','import-ui.js','app.js'
 ])
 const types = {html:'text/html',css:'text/css',js:'text/javascript'}
 

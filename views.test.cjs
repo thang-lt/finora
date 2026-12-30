@@ -33,6 +33,27 @@ test('negative net, zero assets and untrusted item names render safely',()=>{
   assert.doesNotMatch(home,/NaN|Infinity/)
   assert.match(home,/-55 ₫/)
 })
+test('empty profiles show a single entry point to create data, with a guest-only sample',()=>{
+  for(const page of ['overview','assets','history']){
+    const render=(guest,data=blank)=>{
+      const options=ctx(data,{page,guest})
+      return Views.heading(options)+Views[page](options)
+    }
+    const guest=render(true)
+    assert.equal(guest.match(/data-action="edit"/g).length,1)
+    assert.match(guest,/data-action="pickImport"/)
+    assert.match(guest,/data-action="sample"/)
+    assert.doesNotMatch(render(false),/data-action="sample"/)
+    assert.doesNotMatch(render(true,{...blank,demo:true}),/data-action="sample"/)
+  }
+})
+test('a goal met exactly has no zero surplus and respects privacy',()=>{
+  const data={...demo,goals:{[PFM.now.slice(0,4)]:Model.totals(demo.snapshots.at(-1)).net}}
+  const page=Views.goals(ctx(data,{page:'goals'}))
+  assert.match(page,/Đã đạt mục tiêu/)
+  assert.doesNotMatch(page,/Vượt mục tiêu|Còn thiếu/)
+  assert.doesNotMatch(Views.goals(ctx(data,{page:'goals',hidden:true})),/Đã đạt mục tiêu/)
+})
 test('missing months break the graph and chart selectors are distinct',()=>{
   const data={...demo,snapshots:demo.snapshots.filter((s,i)=>i!==8)}
   const graph=Charts.trend(ctx(data))

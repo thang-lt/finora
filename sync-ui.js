@@ -18,8 +18,6 @@
     function status(text){
       message=text
       document.querySelector('#cloud-state').textContent=text
-      const el=document.querySelector('#sync-status')
-      if(el)el.textContent=text
     }
     function preview({local,cloud,merged,conflicts,transfer=false}){
       return new Promise(resolve=>{
@@ -90,7 +88,16 @@
       await run(identity.userId)
     }
     async function manual(){
-      if(!identity||!(await local.meta()).userId)return menu()
+      if(!identity){
+        if(!local.canSync||blocked()||!navigator.onLine)return menu()
+        const button=document.querySelector('.manual-sync')
+        button.disabled=true
+        try{
+          if(!await cloud.configured())return menu()
+          await cloud.signIn()
+        }finally{button.disabled=false}
+        return
+      }
       if(busy)return failure('Đang đồng bộ…')
       await run(identity.userId)
     }
@@ -129,7 +136,7 @@
       }
     }
     function login(){
-      dialog('Bật đồng bộ',`<p>Đăng nhập Google để kết nối các thiết bị. Bạn sẽ xác nhận tài khoản trước lần đồng bộ đầu tiên. Finora bỏ qua dữ liệu mẫu.</p>
+      dialog('Bật đồng bộ',`<p>Đăng nhập Google để đồng bộ hồ sơ tài khoản. Nếu có dữ liệu khách, bạn có thể chuyển vào tài khoản hoặc giữ riêng trên máy.</p>
         <div class="popup-foot"><button class="btn primary" id="connect">Tiếp tục với Google</button></div>`)
       find('connect').onclick=async event=>{
         const button=event.currentTarget
@@ -138,7 +145,7 @@
         catch(e){button.disabled=false;failure(e.message)}
       }
     }
-    async function menu(){
+    async function menu(afterLogin=false){
       try{
         if(demoMode)return dialog('Chế độ mẫu','<p>Bản mẫu lưu riêng trên máy. Hãy thoát chế độ mẫu để quản lý tài khoản hoặc vào Dữ liệu để chuyển bản mẫu thành hồ sơ cá nhân.</p><button class="btn primary" data-action="start">Thoát chế độ mẫu</button>')
         if(!local.canSync)return dialog('Đồng bộ thiết bị',
@@ -153,20 +160,27 @@
         if(!configured)return dialog('Đồng bộ thiết bị','<p>Máy chủ chưa bật đăng nhập Google. Bạn có thể chuyển dữ liệu bằng bản sao JSON.</p>')
         const session=await cloud.session()
         const meta=await local.meta()
-        const guest=session?await local.guest():null
+        let guest=null
+        let guestError=false
+        if(session)try{guest=await local.guest()}catch{guestError=true}
         const hasGuest=guest&&(guest.data.snapshots.length||Object.keys(guest.data.goals).length)
         if(!marker.isConnected||!popup.open)return
         if(session?.userId!==identity?.userId)return reset()
         if(!session)return login()
         const mismatch=meta.userId&&meta.userId!==session.userId
+        if(afterLogin&&!hasGuest&&!guestError&&!mismatch){
+          popup.close()
+          return run(session.userId)
+        }
         const backup=!mismatch&&meta.backup
         const info=mismatch?'Hồ sơ trên máy đã liên kết với tài khoản khác. Hãy đăng xuất và chọn đúng tài khoản.':
           meta.userId?detail||message:'Bạn đang dùng hồ sơ riêng của tài khoản trên thiết bị này. Chọn Đồng bộ ngay để kết nối với máy chủ.'
         dialog('Đồng bộ thiết bị',`<p>Đã đăng nhập · <strong>${escape(session.email)}</strong></p><p>${escape(info)}</p>
           <p>Đăng xuất sẽ ẩn hồ sơ tài khoản. Hãy đồng bộ trước để lưu các thay đổi lên máy chủ.</p>
-          ${hasGuest?'<p>Hồ sơ khách có '+summary(guest.data)+'. Nếu giữ riêng, dữ liệu này vẫn hiện khi đăng xuất.</p>'+button('move-guest','Chuyển dữ liệu khách vào tài khoản'):''}
+          ${guestError?'<p>Không đọc được hồ sơ khách. Đăng xuất để tải bản gốc trong mục Dữ liệu.</p>':''}
+          ${hasGuest?'<p>Hồ sơ khách có '+summary(guest.data)+'. Nếu giữ riêng, dữ liệu này vẫn hiện khi đăng xuất. Bản nháp chưa lưu ở lại hồ sơ khách.</p>'+button('move-guest','Chuyển dữ liệu khách vào tài khoản'):''}
           ${backup?button('previous','Tải bản trên máy trước khi hợp nhất')+button('previous-cloud','Tải bản đám mây trước khi hợp nhất'):''}
-          <div class="popup-foot">${button('disconnect','Đăng xuất')}${mismatch?'':button('retry','Đồng bộ ngay')}</div>`)
+          <div class="popup-foot">${button('disconnect','Đăng xuất')}${mismatch?'':button('retry',hasGuest?'Giữ riêng và đồng bộ tài khoản':'Đồng bộ ngay')}</div>`)
         if(hasGuest)find('move-guest').onclick=()=>transfer(guest)
         if(backup){
           const exportCopy=data=>download(StoragePFM.toJSON(data),'Finora-backup.json','application/json')
@@ -185,8 +199,7 @@
     function start(){
       const strip=document.querySelector('#account-strip')
       strip.innerHTML=`<button class="identity" data-action="sync"><span class="avatar">${identity?escape(identity.email[0].toUpperCase()):PFM.icon('lock',16)}</span><span><strong>${identity?escape(identity.email):unavailable?'Chưa xác minh phiên':'Chưa đăng nhập'}</strong><small id="cloud-state" aria-live="polite">${escape(message)}</small></span></button>
-      <div class="cloud-actions">${!identity&&local.canSync?'<button class="account-login" data-action="sync">Đăng nhập</button>':''}
-      <button class="manual-sync" data-action="synchronize"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-6v6h6M3 14a9 9 0 0 0 15 5l3-3m0 6v-6h-6"/></svg>${identity?'Đồng bộ ngay':'Bật đồng bộ'}</button></div>`
+      <button class="manual-sync" data-action="synchronize"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-6v6h6M3 14a9 9 0 0 0 15 5l3-3m0 6v-6h-6"/></svg>${identity?'Đồng bộ ngay':local.canSync?'Đăng nhập để đồng bộ':'Cách đồng bộ'}</button>`
       if(!local.canSync)return status('Lưu trên thiết bị này')
       window.addEventListener('online',refresh)
       window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
@@ -194,13 +207,19 @@
       const callback=new URL(location.href)
       const connect=callback.searchParams.get('connect')
       if(connect==='google'||connect==='failed'){
+        let requested=false
+        try{
+          const age=Date.now()-Number(sessionStorage.getItem('finora.connectAt'))
+          sessionStorage.removeItem('finora.connectAt')
+          requested=age>=0&&age<15*60*1000
+        }catch{}
         callback.searchParams.delete('connect')
         callback.searchParams.delete('error')
         callback.searchParams.delete('error_description')
         history.replaceState(history.state,'',callback.href)
         if(connect==='failed')return failure('Không đăng nhập được Google. Vui lòng thử lại.')
         channel?.postMessage('login')
-        return menu()
+        return menu(requested)
       }
       run()
     }

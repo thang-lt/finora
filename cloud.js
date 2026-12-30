@@ -44,6 +44,8 @@
     })
     const target = new URL(result.url)
     if (target.origin !== 'https://accounts.google.com') throw new Error('Địa chỉ đăng nhập Google không hợp lệ.')
+    // Only resume an explicit sync request in the tab that initiated sign-in.
+    try { sessionStorage.setItem('finora.connectAt', String(Date.now())) } catch {}
     location.assign(target.href)
   }
 

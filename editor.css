@@ -155,6 +155,35 @@ body:has(.ed-modal[open]) { overflow: hidden }
 .ed-confirm h3 { font-size: 18px }
 .ed-confirm p { margin: 7px 0 20px; color: var(--ed-muted) }
 .ed-confirm .ed-footer { padding: 0 }
+.ed-modal .ed-footer { flex-wrap: wrap }
+.ed-modal .ed-confirm { width: min(455px, 94vw); max-height: 94dvh; overflow: auto }
+.ed-modal .ed-draft-status { margin-right: auto; font-size: 12px; color: var(--ed-muted) }
+.ed-comparison {
+  grid-column: 1/-1;
+  margin-top: -5px;
+  font-size: 12px;
+  color: var(--ed-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ed-comparison:empty, .ed-draft-status:empty { display: none }
+.ed-row.is-changed .ed-comparison { color: var(--ed-primary); font-weight: 600 }
+.ed-row.is-unusual .ed-comparison { color: #924609 }
+.ed-modal .ed-review {
+  color: #854000;
+  background: #fff3db;
+  padding: 7px 10px;
+  border-radius: 8px;
+  margin-left: auto;
+  font-size: 12px;
+}
+.ed-totals small {
+  display: block;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ed-totals small:empty { display: none }
 
 @media (max-width: 700px) {
   .ed-modal, .ed-confirm { --ed-pad: 16px }
@@ -184,6 +213,16 @@ body:has(.ed-modal[open]) { overflow: hidden }
   .ed-modal .ed-button { padding-inline: 14px }
   .ed-footer .ed-start { font-size: 12px; max-width: 93px }
   .ed-modal .ed-button { padding-inline: 9px; white-space: nowrap }
+  .ed-modal .ed-footer { gap: 6px }
+  .ed-draft-status { flex-basis: 100% }
+  .ed-modal .ed-comparison { margin-top: 2px }
+  .ed-totals div:has(small:not(:empty)) {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 1.45fr) minmax(0, 1.1fr);
+    gap: 4px;
+  }
+  .ed-totals small, .ed-totals strong { text-align: right }
+  .ed-totals small { font-size: 11px }
 }
 @media (max-height: 490px) {
   .ed-form { display: block; overflow-y: auto }
