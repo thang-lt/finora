@@ -1,4 +1,4 @@
-# Finora
+# Finora 1.1
 
 Ứng dụng web theo dõi tài sản cá nhân bằng tiếng Việt. Mỗi tháng lưu một bản tổng hợp số dư bằng VND. Không cần tài khoản, máy chủ dữ liệu hoặc kết nối Internet.
 
@@ -9,7 +9,7 @@ Giao diện xanh trầm đã được áp dụng vào bản chính. Bản mở t
 Mở **Finora.html** bằng trình duyệt hiện đại. Có thể mở **index.html** trong thư mục mã nguồn nếu giữ đầy đủ các tệp bên cạnh.
 
 1. Hồ sơ mới bắt đầu trống. Chọn **Dữ liệu → Xem dữ liệu mẫu** nếu muốn khám phá 12 tháng minh họa.
-2. Bấm **Dữ liệu mẫu → Bắt đầu** để chuyển sang hồ sơ cá nhân trống. Thao tác này xóa cả các chỉnh sửa trong bản mẫu.
+2. Bấm **Thoát chế độ mẫu** để trở về hồ sơ đang dùng. Finora lưu bản mẫu riêng trên máy. Nếu đã nhập số liệu thật trong bản mẫu, chọn **Dữ liệu → Dùng làm dữ liệu cá nhân** và xem kỹ hồ sơ sẽ được thay thế.
 3. Điền tên, nhóm và giá trị hiện tại của từng khoản. Nhập số tiền nguyên theo đồng, kể cả khoản nợ cũng nhập số dương. Dùng **Thêm khoản** để nhập nhiều tài khoản trong cùng nhóm. Bấm **Lưu cập nhật**.
 4. Sang tháng mới, chọn **Cập nhật tài sản** và chuyển tháng bằng mũi tên. Ứng dụng sao chép kỳ gần nhất trước đó. Sửa các số dư đã thay đổi rồi lưu. Nhấn Enter tại ô giá trị để chuyển sang khoản kế tiếp.
 5. Dùng **Mục tiêu** để đặt tài sản ròng mong muốn cuối năm. Chọn tháng thuộc năm khác để thay đổi năm. Mở **Lịch sử** để xem, sửa hoặc xóa một tháng.
@@ -36,9 +36,21 @@ Bản web lưu hồ sơ trong IndexedDB. Lần đầu mở trên cùng địa ch
 
 JSON là định dạng sao lưu đầy đủ. CSV của Finora dùng UTF-8. **Finora v1** gồm sáu cột. Khi có khoản định giá theo số lượng, **Finora v2** thêm ba cột số lượng, đơn vị và đơn giá. Cả hai định dạng đều nhập được. Khi chỉnh bằng bảng tính, giữ nguyên tiêu đề, dòng nhận dạng, mã khoản, kỳ YYYY-MM và tên nhóm. Dùng số nguyên không có dấu phân cách ở cột giá trị và đơn giá. Thành tiền phải khớp với số lượng nhân đơn giá sau khi làm tròn đến đồng. Dùng dấu phẩy hoặc chấm phẩy để tách cột. Tối đa 1.200 tháng, 500 khoản mỗi tháng, tên khoản tối đa 100 ký tự, tùy dung lượng trình duyệt.
 
+### Phục hồi trong 30 ngày
+
+Chọn **Dữ liệu → Lịch sử phục hồi** để tải bản JSON cũ, thêm lại các kỳ còn thiếu hoặc khôi phục toàn bộ hồ sơ. Sau khi xóa tháng hay mục tiêu, chọn **Hoàn tác** trên thông báo hoặc mở **Thùng rác** trong lịch sử để khôi phục riêng mục đã xóa. Nếu kỳ đó đã được tạo lại, hãy xem bản JSON trước khi thay thế toàn bộ.
+
+Finora lưu các phiên bản trước khi thay đổi dữ liệu cá nhân, gồm nhập tệp, chuyển dữ liệu khách, hợp nhất và khôi phục. Lịch sử này nằm trên trình duyệt đã thực hiện thay đổi và hết hạn sau 30 ngày. Xóa dữ liệu trình duyệt cũng xóa lịch sử. Hãy xuất JSON riêng để giữ lâu hơn. Thay đổi sau khi khôi phục sẽ đồng bộ nếu tài khoản đã bật đồng bộ.
+
+Nút hình mắt ghi nhớ lựa chọn trên trình duyệt, kể cả sau khi tải lại. Biểu mẫu, màn hình so sánh khi hợp nhất và tệp xuất vẫn hiển thị số liệu đầy đủ.
+
 ## Đồng bộ tùy chọn
 
-Xem [cấu hình SQLite và Google](SERVER.md). Chọn **Dữ liệu → Đồng bộ thiết bị → Tiếp tục với Google**, kiểm tra email rồi chọn **Đồng bộ ngay**. Thanh tài khoản hiển thị email và trạng thái đồng bộ. Chọn email để đăng xuất. Mỗi tài khoản đã liên kết có hồ sơ riêng trong IndexedDB. Khi mở lại trang, Finora phải xác minh được phiên để mở hồ sơ đó. Nếu chưa đăng nhập, ứng dụng dùng hồ sơ khách. Đăng xuất ẩn hồ sơ đã liên kết nhưng không mã hóa hoặc xóa bản lưu trên máy. Dùng hồ sơ trình duyệt riêng trên máy dùng chung.
+Xem [cấu hình SQLite và Google](SERVER.md). Chọn **Dữ liệu → Đồng bộ thiết bị → Tiếp tục với Google**. Từ khi đăng nhập, các chỉnh sửa được lưu trong hồ sơ riêng của tài khoản, kể cả khi bạn đóng hộp thoại trước lần đồng bộ đầu tiên.
+
+Nếu đã nhập dữ liệu khi chưa đăng nhập, bấm vào email rồi chọn **Chuyển dữ liệu khách vào tài khoản**. Xem trước, chọn bản giữ lại cho các kỳ trùng nhau và xác nhận. Dữ liệu cá nhân và lịch sử của khách sẽ chuyển sang tài khoản trên máy, sau đó Finora đồng bộ. Nếu muốn giữ riêng, chọn **Đồng bộ ngay**. Dữ liệu khách vẫn hiển thị khi đăng xuất. Bản mẫu luôn ở riêng.
+
+Khi mở lại trang, Finora cần xác minh phiên để mở hồ sơ tài khoản. Đăng xuất ẩn hồ sơ tài khoản nhưng không mã hóa hoặc xóa bản lưu trên máy. Dùng hồ sơ trình duyệt riêng trên máy dùng chung.
 
 Finora kiểm tra khi mở trang, quay lại tab, có mạng trở lại hoặc sau khi lưu. Mỗi lần kiểm tra tải cả hồ sơ và so sánh với bản đã đồng bộ gần nhất. Mỗi tháng và mục tiêu năm được so sánh riêng, kể cả khi bị xóa. Nếu có khác biệt cần quyết định, chọn **Đồng bộ ngay**. Có thể tải hai bản trước lần hợp nhất có xác nhận gần nhất từ cửa sổ đồng bộ. Nhập tệp thay thế hồ sơ cá nhân cũng có thể đồng bộ các thao tác xóa.
 

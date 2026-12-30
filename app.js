@@ -20,7 +20,9 @@
     version=record.revision
   } catch(error){loadError=error.message}
   data ??= blank()
-  const state={page:pageKey(),month:latest(data),count:12,metric:'net',filter:'',hidden:false,
+  let hidden=false
+  try{hidden=localStorage.getItem('finora.hidden')==='1'}catch{}
+  const state={page:pageKey(),month:latest(data),count:12,metric:'net',filter:'',hidden,
     allocationCount:12,byValue:false}
   let timer
   function toast(msg){
@@ -28,7 +30,10 @@
     box.textContent=msg
     box.classList.add('show')
     clearTimeout(timer)
-    timer=setTimeout(()=>box.classList.remove('show'),3300)
+    timer=setTimeout(()=>{
+      box.classList.remove('show')
+      box.querySelector('button')?.remove()
+    },5500)
   }
   function render(){
     const snapshot=data.snapshots.find(s=>s.month===state.month)
@@ -46,7 +51,7 @@
       }
     }
     $('#footer').innerHTML=`<span>${icon('lock',15)} <button class="link" data-action="sync" id="sync-status">${escape(sync.status())}</button></span>
-      ${data.demo?'<button class="link" data-action="start">Bắt đầu với dữ liệu cá nhân</button>':'<button class="link" data-action="data">Sao lưu dữ liệu</button>'}`
+      ${data.demo?'<button class="link" data-action="start">Thoát chế độ mẫu</button>':'<button class="link" data-action="data">Sao lưu dữ liệu</button>'}`
   }
   function navigate(page,filter=''){
     state.page=page
@@ -61,12 +66,15 @@
     if(el) el.textContent=message
     else toast(message)
   }
-  async function save(next,month,message,goHome=false,recover=false){
+  async function save(next,month,message,goHome=false,recover=false,label){
+    const wasDemo=data.demo
+    const receipt={}
     try{
       if(loadError&&!recover) throw new Error(loadError)
-      if(session&&next.demo)throw new Error('Hãy đăng xuất để xem dữ liệu mẫu.')
+      if(sync.busy())throw new Error('Đang đồng bộ. Hãy lưu lại sau giây lát.')
       const clean=db.validate(next)
-      version=await LocalPFM.save(clean,version)
+      if(clean.demo)await LocalPFM.demo(clean)
+      else version=await LocalPFM.save(clean,version,label,receipt)
       data=clean
       loadError=null
     }catch(error){failure(error.message);return false}
@@ -76,7 +84,17 @@
     if(goHome) navigate('overview')
     else render()
     toast(message)
-    sync.changed()
+    if(!data.demo){
+      if(wasDemo)sync.demo(false)
+      else sync.changed()
+      if(receipt.id&&label?.startsWith('Trước khi xóa')){
+        const undo=document.createElement('button')
+        undo.textContent='Hoàn tác'
+        undo.dataset.action='undo'
+        undo.dataset.key=receipt.id
+        $('#toast').append(undo)
+      }
+    }
     return true
   }
   function dialog(title,body){
@@ -129,10 +147,97 @@
       save({...data,goals:{...data.goals,[year]:value}},state.month,'Đã lưu mục tiêu năm '+year)
     }
   }
-  function start(){
-    confirmAction('Bắt đầu với dữ liệu cá nhân',
-      'Toàn bộ tháng và mục tiêu mẫu, kể cả các thay đổi bạn đã lưu trong bản mẫu, sẽ được xóa. Bạn có thể xuất bản sao trước trong mục Dữ liệu.',
-      'Bắt đầu',async()=>{if(await save(blank(),now,'Đã tạo hồ sơ trống',true))edit(now)})
+  function display(next){
+    data=next
+    if(popup.open)popup.close()
+    state.month=latest(data)
+    state.filter=''
+    navigate('overview')
+  }
+
+  async function showDemo(next){
+    if(loadError||sync.busy())return failure(loadError||'Hãy đợi đồng bộ hoàn tất.')
+    const sample=await LocalPFM.demo(next)
+    display(sample)
+    sync.demo(true)
+  }
+
+  async function start(){
+    const record=await LocalPFM.read()
+    version=record.revision
+    display(record.data||blank())
+    sync.demo(false)
+  }
+
+  function importProfile(next,name){
+    const summary=`<strong>${escape(name)}</strong> gồm ${next.snapshots.length} tháng và ${Object.keys(next.goals).length} mục tiêu.`
+    const notice=next.demo?' Tệp có nhãn mẫu. Chọn nhập cá nhân nếu đây là số liệu của bạn.':''
+    const target=session?'tài khoản '+escape(session.email):'khách trên trình duyệt này'
+    const warning=` Nhập sẽ thay thế hồ sơ ${target}. ${session?'Các thay đổi, kể cả việc xóa, sẽ áp dụng trên thiết bị khác khi đồng bộ. ':''}`
+    dialog('Xác nhận nhập dữ liệu',`<p>${summary}${notice}${warning}</p>
+      <small>${loadError?'Hãy tải bản gốc trước khi thay thế hồ sơ bị lỗi.':'Finora giữ bản cũ trong lịch sử trên máy 30 ngày.'}</small>
+      ${next.demo&&!loadError?'<button class="btn demo-preview" id="preview-demo">Xem riêng trong chế độ mẫu</button>':''}
+      <div class="popup-foot"><button class="btn" data-action="close">Hủy</button>
+      <button id="confirm" class="btn danger">${next.demo?'Nhập làm dữ liệu cá nhân':'Thay thế dữ liệu'}</button></div>`)
+    if($('#preview-demo'))$('#preview-demo').onclick=()=>confirmAction('Xem riêng trong chế độ mẫu',
+      'Tệp sẽ thay thế bản mẫu đang lưu trên thiết bị. Hồ sơ cá nhân được giữ nguyên. Bạn có thể xuất bản mẫu hiện có trước khi thay.',
+      'Mở bản mẫu',()=>showDemo(next).catch(e=>failure(e.message)))
+    $('#confirm').onclick=()=>save({...next,demo:false},latest(next),'Đã nhập dữ liệu',true,!!loadError,'Trước khi nhập tệp')
+  }
+
+  async function versions(){
+    const list=await LocalPFM.history()
+    const deleted=list.filter(item=>item.label.startsWith('Trước khi xóa'))
+    dialog('Lịch sử phục hồi',`<p>Các bản sao trên thiết bị này được giữ 30 ngày. Khôi phục sẽ thay toàn bộ hồ sơ hiện tại và lưu lại một bản trước khi thay.</p>
+      <div class="version-filter"><button class="btn" id="all-versions" aria-pressed="true">Tất cả (${list.length})</button>
+      <button class="btn" id="trash" aria-pressed="false">Thùng rác (${deleted.length})</button></div>
+      <p id="empty-trash" hidden>Chưa có tháng hoặc mục tiêu nào bị xóa trong 30 ngày qua.</p>
+      ${list.length?list.map((item,i)=>`<button class="option" data-version="${i}"><span class="tile">${icon('history',17)}</span>
+        <span><strong>${escape(item.label)}</strong><small>${new Date(item.time).toLocaleString('vi-VN')} · ${item.months} tháng · ${item.goals} mục tiêu</small></span>${icon('chevron-right',16)}</button>`).join(''):'<p>Chưa có bản sao. Khi bạn thay đổi dữ liệu, bản cũ sẽ xuất hiện ở đây.</p>'}`)
+    function filter(deletions){
+      $('#all-versions').setAttribute('aria-pressed',String(!deletions))
+      $('#trash').setAttribute('aria-pressed',String(deletions))
+      $('#empty-trash').hidden=!deletions||deleted.length>0
+      for(const btn of popup.querySelectorAll('[data-version]')){
+        btn.hidden=deletions&&!deleted.includes(list[btn.dataset.version])
+      }
+    }
+    $('#all-versions').onclick=()=>filter(false)
+    $('#trash').onclick=()=>filter(true)
+    for(const btn of popup.querySelectorAll('[data-version]')){
+      btn.onclick=()=>review(list[btn.dataset.version]).catch(e=>failure(e.message))
+    }
+  }
+
+  async function review(entry){
+    if(!entry)return failure('Không còn bản sao để hoàn tác.')
+    const prior=await LocalPFM.restore(entry.id)
+    const missing=prior.snapshots.filter(s=>!data.snapshots.some(item=>item.month===s.month))
+    const goals=Object.keys(prior.goals).filter(year=>!Object.hasOwn(data.goals,year))
+    const restore=(next,label)=>save(next,latest(next),label,true,false,'Trước khi khôi phục')
+    const removedMonth=prior.snapshots.find(s=>entry.label==='Trước khi xóa tháng '+s.month)
+    const removedYear=Object.keys(prior.goals).find(y=>entry.label==='Trước khi xóa mục tiêu '+y)
+    const single=removedMonth&&missing.includes(removedMonth)||removedYear&&goals.includes(removedYear)
+    dialog('Khôi phục dữ liệu',`<p>${escape(entry.label)} · ${new Date(entry.time).toLocaleString('vi-VN')}<br>${entry.months} tháng · ${entry.goals} mục tiêu.</p>
+      ${session?'<p>Thay đổi sẽ áp dụng cho tài khoản khi đồng bộ.</p>':''}
+      <button id="download-version" class="btn">Tải bản JSON</button>
+      ${single?'<button id="recover-one" class="btn primary">Khôi phục '+(removedMonth?monthText(removedMonth.month):'mục tiêu '+removedYear)+'</button>':''}
+      ${!single&&(missing.length||goals.length)?`<p>Có thể thêm lại ${missing.length} tháng và ${goals.length} mục tiêu còn thiếu mà vẫn giữ các kỳ hiện có.</p><button id="recover-missing" class="btn primary">Chỉ thêm phần còn thiếu</button>`:''}
+      <div class="popup-foot"><button class="btn" data-action="close">Hủy</button><button class="btn danger" id="restore-all">Khôi phục toàn bộ</button></div>`)
+    $('#download-version').onclick=()=>download(db.toJSON(prior),'Finora-'+entry.time+'.json','application/json')
+    if(single)$('#recover-one').onclick=()=>{
+      const next=removedMonth?{...data,snapshots:[...data.snapshots,removedMonth]}:
+        {...data,goals:{...data.goals,[removedYear]:prior.goals[removedYear]}}
+      next.snapshots=[...next.snapshots].sort((a,b)=>a.month.localeCompare(b.month))
+      restore(next,'Đã khôi phục mục đã xóa')
+    }
+    if($('#recover-missing'))$('#recover-missing').onclick=()=>{
+      const next={...data,snapshots:[...data.snapshots,...missing].sort((a,b)=>a.month.localeCompare(b.month)),goals:{...prior.goals,...data.goals}}
+      restore(next,'Đã thêm các kỳ còn thiếu')
+    }
+    $('#restore-all').onclick=()=>confirmAction('Khôi phục toàn bộ?',
+      'Hồ sơ hiện tại sẽ được thay bằng bản đã chọn. Finora lưu bản hiện tại trong lịch sử trước khi thay thế.',
+      'Khôi phục',()=>restore(prior,'Đã khôi phục hồ sơ'),true)
   }
   function download(text,name,mime){
     const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}))
@@ -146,9 +251,11 @@
     const option=(key,symbol,title,desc)=>`<button class="option" data-action="${key}"><span class="tile">${icon(symbol)}</span>
       <span><strong>${title}</strong><small>${desc}</small></span>${icon('chevron-right',16)}</button>`
     dialog('Quản lý dữ liệu',`<p>${data.demo?'Đang dùng dữ liệu mẫu. ':''}Dữ liệu được lưu trên thiết bị. Hãy sao lưu trước khi xóa dữ liệu duyệt web hoặc chuyển thiết bị.</p>
-      ${data.demo?option('start','plus','Bắt đầu với dữ liệu cá nhân','Xóa bản mẫu và nhập tài sản của bạn'):
-        !session&&!data.snapshots.length&&!Object.keys(data.goals).length&&!loadError?option('sample','layers','Xem dữ liệu mẫu','Khám phá 12 tháng minh họa'):''}
-      ${option('sync','lock','Đồng bộ thiết bị',sync.status())}
+      ${data.demo?option('start','arrow','Thoát chế độ mẫu','Trở về hồ sơ của bạn')+
+        option('personal','plus','Dùng làm dữ liệu cá nhân','Xem lại trước khi thay thế hồ sơ'):
+        !loadError?option('versions','history','Lịch sử phục hồi','Hoàn tác và khôi phục trong 30 ngày')+
+        option('sample','layers','Xem dữ liệu mẫu','Bản mẫu lưu riêng trên máy, không đồng bộ'):''}
+      ${data.demo?'':option('sync','lock','Đồng bộ thiết bị',sync.status())}
       ${option('json','download','Xuất JSON','Sao lưu toàn bộ lịch sử và mục tiêu')}
       ${option('csv','download','Xuất CSV','Mở bằng Excel hoặc ứng dụng bảng tính')}
       ${option('import','upload','Nhập dữ liệu','Khôi phục từ tệp JSON hoặc CSV của Finora')}
@@ -163,17 +270,7 @@
         const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
         const next=/\.csv$/i.test(file.name)?db.fromCSV(content):db.fromJSON(content)
         if(!input.isConnected||!popup.open)return
-        const convert=Boolean(session&&next.demo)
-        const summary=`Tệp <strong>${escape(file.name)}</strong> gồm ${next.snapshots.length} tháng và ${Object.keys(next.goals).length} mục tiêu.`
-        const notice=convert?' Tệp được đánh dấu là dữ liệu mẫu. Chỉ nhập nếu bạn muốn dùng các số liệu này làm dữ liệu cá nhân.':
-          next.demo?' Đây là dữ liệu mẫu.':''
-        const warning=session?' Thao tác này thay thế hồ sơ trên máy. Khi đồng bộ, các tháng và mục tiêu bị xóa cũng sẽ bị xóa trên tài khoản.':
-          ' Toàn bộ dữ liệu hiện tại trên máy sẽ được thay thế.'
-        confirmAction('Xác nhận nhập dữ liệu',summary+notice+warning+' Hãy xuất bản sao trước nếu cần giữ lại.',
-          convert?'Nhập làm dữ liệu cá nhân':'Thay thế dữ liệu',()=>{
-            const imported=convert?{...next,demo:false}:next
-            return save(imported,latest(imported),'Đã nhập dữ liệu',true,!!loadError)
-          },true)
+        importProfile(next,file.name)
       }catch(error){
         input.value=''
         failure(error instanceof TypeError?'Không đọc được tệp. Hãy dùng mã hóa UTF-8.':error.message)
@@ -203,7 +300,11 @@
   }
   for(const type of ['pointerover','focusin','click'])$('#main').addEventListener(type,inspectColumn)
   const handlers={
-    synchronize:()=>sync.manual(),sync:()=>sync.menu(),close:()=>popup.close(),hide:()=>{state.hidden=!state.hidden;render()},
+    synchronize:()=>sync.manual(),sync:()=>sync.menu(),close:()=>popup.close(),hide:()=>{
+      state.hidden=!state.hidden
+      try{localStorage.setItem('finora.hidden',state.hidden?'1':'0')}catch{}
+      render()
+    },
     explain:()=>dialog('Phân bổ tài sản','<p>Tỷ trọng từng nhóm bằng giá trị của nhóm chia cho tổng tài sản. Khoản cho vay được tính vào tài sản. Nợ phải trả chỉ được trừ khi tính tài sản ròng.</p>'),
     edit:key=>edit(key||state.month), start, data:dataMenu,
     editItem:key=>edit(state.month,key),
@@ -219,7 +320,8 @@
       render()
       document.querySelector('.period [aria-pressed="true"]')?.focus({preventScroll:true})
     },
-    sample:()=>save(PFM.sample(),now,'Đã mở dữ liệu mẫu',true),
+    sample:()=>showDemo(),versions,personal:()=>importProfile(data,'Bản mẫu đang xem'),
+    undo:async id=>review((await LocalPFM.history()).find(entry=>entry.id===id)),
     month:()=>selectMonth(+state.month.slice(0,4)),
     priorYear:y=>selectMonth(Math.max(1900,y-1)),nextYear:y=>selectMonth(Math.min(9999,+y+1)),
     select:key=>{popup.close();state.month=key;state.filter='';if(state.page==='history')navigate('overview');else render()},
@@ -234,12 +336,12 @@
     goal:key=>goal(key||state.month.slice(0,4)),
     delete:key=>confirmAction('Xóa bản cập nhật?',`Toàn bộ khoản đã lưu trong ${monthText(key).toLowerCase()} sẽ bị xóa. Các tháng khác được giữ nguyên.`,'Xóa tháng',()=>{
       const next={...data,snapshots:data.snapshots.filter(s=>s.month!==key)}
-      save(next,state.month===key?latest(next):state.month,'Đã xóa bản cập nhật')
+      save(next,state.month===key?latest(next):state.month,'Đã xóa bản cập nhật',false,false,'Trước khi xóa tháng '+key)
     },true),
     deleteGoal:y=>confirmAction('Xóa mục tiêu?',`Xóa mục tiêu năm ${y}? Các bản cập nhật tài sản được giữ nguyên.`,'Xóa mục tiêu',()=>{
       const goals={...data.goals}
       delete goals[y]
-      save({...data,goals},state.month,'Đã xóa mục tiêu')
+      save({...data,goals},state.month,'Đã xóa mục tiêu',false,false,'Trước khi xóa mục tiêu '+y)
     },true),
     json:()=>download(db.toJSON(data),'Finora-'+now+'.json','application/json'),
     csv:()=>download(db.toCSV(data),'Finora-'+now+'.csv','text/csv'),
@@ -253,7 +355,7 @@
     }
     const btn=event.target.closest('[data-action]')
     if(btn){
-      try{handlers[btn.dataset.action](btn.dataset.key)}
+      try{Promise.resolve(handlers[btn.dataset.action](btn.dataset.key)).catch(e=>failure(e.message))}
       catch(error){failure(error.message)}
     }
     if(event.target===popup && !popup.matches(':hover')) popup.close()
@@ -271,12 +373,13 @@
     render()
   })
   window.addEventListener('storage',e=>{
+    if(e.key==='finora.hidden'){state.hidden=e.newValue==='1';render()}
     if(e.key===db.key||e.key===null)failure('Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang.')
   })
   const sync=createSyncUI({session,unavailable,popup,dialog,download,failure,
-    blocked:()=>!!loadError,
+    blocked:()=>!!loadError||data.demo,
     update:record=>{
-      if(record.revision===version)return
+      if(data.demo||record.revision===version)return
       if(document.querySelector('dialog[open]')&&db.toJSON(data)!==db.toJSON(record.data)){
         failure('Dữ liệu đã thay đổi. Hãy tải lại trước khi sửa tiếp.')
         return

@@ -12,6 +12,7 @@
   }
   globalThis.createSyncUI=({session:identity,unavailable,popup,dialog,download,failure,blocked,update})=>{
     const find=id=>popup.querySelector('#'+id)
+    let demoMode=false
     let message=identity?'Chưa đồng bộ':'Chỉ lưu trên máy',busy=false,pending=false,detail=''
 
     function status(text){
@@ -20,13 +21,13 @@
       const el=document.querySelector('#sync-status')
       if(el)el.textContent=text
     }
-    function preview({local,cloud,merged,conflicts}){
+    function preview({local,cloud,merged,conflicts,transfer=false}){
       return new Promise(resolve=>{
-        dialog('Xem trước hợp nhất',`<p>Trên máy có ${summary(local)}. Tài khoản có ${summary(cloud)}. Dự kiến giữ ${summary(merged)} nếu ưu tiên bản trên máy khi trùng kỳ.</p>
+        dialog(transfer?'Chuyển hồ sơ khách':'Xem trước hợp nhất',`${transfer?'<p>Chuyển dữ liệu và lịch sử của khách vào tài khoản '+escape(identity.email)+'. Sau khi chuyển, hồ sơ khách sẽ trống. Finora sẽ đồng bộ sau khi lưu.</p>':''}<p>${transfer?'Hồ sơ khách':'Trên máy'} có ${summary(local)}. ${transfer?'Hồ sơ tài khoản trên máy':'Tài khoản'} có ${summary(cloud)}. Dự kiến giữ ${summary(merged)} nếu ưu tiên ${transfer?'bản khách':'bản trên máy'} khi trùng kỳ.</p>
           ${conflicts.map((c,i)=>`<fieldset><legend>${c.kind==='month'?'Tháng':'Mục tiêu'} ${escape(c.key)}</legend>
-          <p>Trên máy<br>${describe(local,c)}</p><p>Đám mây<br>${describe(cloud,c)}</p>
-          <select aria-label="Giữ bản cho ${escape(c.key)}" id="choice${i}"><option value="">Chọn bản giữ lại</option><option value="local">Trên máy</option><option value="cloud">Đám mây</option></select></fieldset>`).join('')}
-          <div class="popup-foot">${button('apply','Xác nhận hợp nhất')}</div>`)
+          <p>${transfer?'Khách':'Trên máy'}<br>${describe(local,c)}</p><p>${transfer?'Tài khoản trên máy':'Đám mây'}<br>${describe(cloud,c)}</p>
+          <select aria-label="Giữ bản cho ${escape(c.key)}" id="choice${i}"><option value="">Chọn bản giữ lại</option><option value="local">${transfer?'Khách':'Trên máy'}</option><option value="cloud">${transfer?'Tài khoản trên máy':'Đám mây'}</option></select></fieldset>`).join('')}
+          <div class="popup-foot">${button('apply',transfer?'Xác nhận chuyển':'Xác nhận hợp nhất')}</div>`)
         popup.addEventListener('close',()=>resolve(null),{once:true})
         find('apply').onclick=()=>{
           const result=structuredClone(merged)
@@ -57,6 +58,36 @@
         if(current?.userId!==identity?.userId)return reset()
       }catch{if(identity)status('Không kết nối · Chờ đồng bộ');return}
       run()
+    }
+    function demo(active){
+      demoMode=active
+      const button=document.querySelector('.manual-sync')
+      if(!button.dataset.original)button.dataset.original=button.innerHTML
+      button.innerHTML=active?'Thoát chế độ mẫu':button.dataset.original
+      button.dataset.action=active?'start':'synchronize'
+      status(active?'Dữ liệu mẫu · Không đồng bộ':identity?'Chưa đồng bộ':'Chỉ lưu trên máy')
+      if(!active)run()
+    }
+
+    async function transfer(guest){
+      if(busy||blocked())return
+      busy=true
+      try{
+        const current=await local.read()
+        const incoming=guest.data
+        const mine=current.data||{version:1,demo:false,goals:{},snapshots:[]}
+        const {merged,conflicts}=SyncPFM.merge({goals:{},snapshots:[]},incoming,mine)
+        const selected=await preview({local:incoming,cloud:mine,merged,conflicts,transfer:true})
+        if(!selected)return
+        if((await cloud.session())?.userId!==identity.userId)return reset()
+        const clean=StoragePFM.validate(selected)
+        const revision=await local.moveGuest(clean,current.revision,guest.revision)
+        update({data:clean,revision})
+        channel?.postMessage('transfer')
+        status('Đã chuyển vào tài khoản · Chờ đồng bộ')
+      }catch(e){return failure(e.message)}
+      finally{busy=false}
+      await run(identity.userId)
     }
     async function manual(){
       if(!identity||!(await local.meta()).userId)return menu()
@@ -109,6 +140,7 @@
     }
     async function menu(){
       try{
+        if(demoMode)return dialog('Chế độ mẫu','<p>Bản mẫu lưu riêng trên máy. Hãy thoát chế độ mẫu để quản lý tài khoản hoặc vào Dữ liệu để chuyển bản mẫu thành hồ sơ cá nhân.</p><button class="btn primary" data-action="start">Thoát chế độ mẫu</button>')
         if(!local.canSync)return dialog('Đồng bộ thiết bị',
           '<p>Hãy mở Finora trên web để đồng bộ. Xuất JSON từ bản này rồi nhập vào bản web để chuyển dữ liệu.</p>')
         if(blocked())return failure('Cần khôi phục dữ liệu trên máy trước.')
@@ -121,17 +153,21 @@
         if(!configured)return dialog('Đồng bộ thiết bị','<p>Máy chủ chưa bật đăng nhập Google. Bạn có thể chuyển dữ liệu bằng bản sao JSON.</p>')
         const session=await cloud.session()
         const meta=await local.meta()
+        const guest=session?await local.guest():null
+        const hasGuest=guest&&(guest.data.snapshots.length||Object.keys(guest.data.goals).length)
         if(!marker.isConnected||!popup.open)return
         if(session?.userId!==identity?.userId)return reset()
         if(!session)return login()
         const mismatch=meta.userId&&meta.userId!==session.userId
         const backup=!mismatch&&meta.backup
         const info=mismatch?'Hồ sơ trên máy đã liên kết với tài khoản khác. Hãy đăng xuất và chọn đúng tài khoản.':
-          meta.userId?detail||message:'Bấm Đồng bộ ngay để liên kết hồ sơ trên máy với tài khoản này và đồng bộ dữ liệu cá nhân qua máy chủ Finora.'
+          meta.userId?detail||message:'Bạn đang dùng hồ sơ riêng của tài khoản trên thiết bị này. Chọn Đồng bộ ngay để kết nối với máy chủ.'
         dialog('Đồng bộ thiết bị',`<p>Đã đăng nhập · <strong>${escape(session.email)}</strong></p><p>${escape(info)}</p>
-          <p>Đăng xuất sẽ ẩn hồ sơ đã liên kết. Hãy đồng bộ trước để lưu các thay đổi lên máy chủ.</p>
+          <p>Đăng xuất sẽ ẩn hồ sơ tài khoản. Hãy đồng bộ trước để lưu các thay đổi lên máy chủ.</p>
+          ${hasGuest?'<p>Hồ sơ khách có '+summary(guest.data)+'. Nếu giữ riêng, dữ liệu này vẫn hiện khi đăng xuất.</p>'+button('move-guest','Chuyển dữ liệu khách vào tài khoản'):''}
           ${backup?button('previous','Tải bản trên máy trước khi hợp nhất')+button('previous-cloud','Tải bản đám mây trước khi hợp nhất'):''}
           <div class="popup-foot">${button('disconnect','Đăng xuất')}${mismatch?'':button('retry','Đồng bộ ngay')}</div>`)
+        if(hasGuest)find('move-guest').onclick=()=>transfer(guest)
         if(backup){
           const exportCopy=data=>download(StoragePFM.toJSON(data),'Finora-backup.json','application/json')
           find('previous').onclick=()=>exportCopy(backup.local)
@@ -168,7 +204,7 @@
       }
       run()
     }
-    return {manual,menu,start,status:()=>message,changed:()=>setTimeout(()=>run(),0)}
+    return {manual,menu,start,demo,busy:()=>busy,status:()=>message,changed:()=>setTimeout(()=>run(),0)}
   }
 })()
 

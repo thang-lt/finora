@@ -10,7 +10,7 @@
     return `<div class="wrap topbar"><a class="logo" href="#overview">${symbol}Finora</a>
       <nav aria-label="Điều hướng chính">${Object.entries(links).map(([k,label])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
       <div class="controls">
-        ${data.demo?`<button class="demo" data-action="start" title="Bắt đầu với dữ liệu cá nhân"><span>Dữ liệu mẫu</span><strong>Bắt đầu ${icon('arrow',14)}</strong></button>`:''}
+        ${data.demo?`<button class="demo" data-action="start" title="Thoát chế độ mẫu"><span>Dữ liệu mẫu</span><strong>Thoát ${icon('arrow',14)}</strong></button>`:''}
         <button class="icon-btn" data-action="hide" aria-label="${hidden?'Hiện số liệu':'Ẩn số liệu'}" title="${hidden?'Hiện số liệu':'Ẩn số liệu'}">${icon(hidden?'hidden':'eye')}</button>
         <button class="data-menu" aria-label="Dữ liệu" data-action="data">${icon('database',17)}<span>Dữ liệu</span>${icon('down',15)}</button>
       </div></div>`

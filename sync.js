@@ -62,7 +62,7 @@
     let cloudRevision=server.revision
     if(!server.data || !equal(data,cloud)){
       if(server.data) Object.assign(next,{base:cloud,cloudRevision})
-      revision=await db.commit(data,revision,next)
+      revision=await db.commit(data,revision,next,server.data)
       cloudRevision=await remote.write(data,server.revision)
     }else if(equal(data,current.data) && equal(data,meta.base) && cloudRevision===meta.cloudRevision){
       return {data,revision}
@@ -71,5 +71,5 @@
     return {data,revision}
   }
 
-  globalThis.SyncPFM=Object.freeze({run})
+  globalThis.SyncPFM=Object.freeze({run,merge})
 })()

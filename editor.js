@@ -54,7 +54,7 @@
           <div>Tài sản ròng<strong class="ed-net"></strong></div>
         </div>
         <footer class="ed-footer">
-          ${data.demo && onStart ? '<button type="button" class="ed-start">Dùng dữ liệu cá nhân</button>' : ''}
+          ${data.demo && onStart ? '<button type="button" class="ed-start">Thoát chế độ mẫu</button>' : ''}
           <button type="button" class="ed-button ed-cancel">Hủy</button>
           <button type="submit" class="ed-button ed-primary ed-save">${icon('check', 18)} Lưu cập nhật</button>
         </footer>

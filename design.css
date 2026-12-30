@@ -263,3 +263,18 @@ th{font-weight:550}
 #account-strip button:hover{color:#088762}
 #account-strip .manual-sync:hover{background:#e5f6ee}
 @media(max-width:540px){.account-login{display:none}#account-strip .manual-sync{padding:9px;font-size:12px}.identity{gap:6px}.avatar{width:28px;height:28px}#account-strip{padding-block:10px}}
+
+#toast.show:has(button){pointer-events:auto}
+#toast button{color:#a5f3cc;font-weight:700;margin-left:14px;padding:5px}
+#popup .popup-foot{flex-wrap:wrap}
+#popup .demo-preview,#popup #download-version,#popup #recover-missing{margin-top:14px}
+#popup [data-version]{text-align:left}
+#popup .option small{line-height:1.45}
+#popup fieldset{border:1px solid var(--line);padding:12px;border-radius:12px;margin-block:14px}
+#popup fieldset select{max-width:100%}
+#popup #move-guest{width:100%;margin-bottom:12px}
+
+#popup .version-filter{display:flex;gap:8px;margin:14px 0}
+#popup .version-filter [aria-pressed=true]{color:#fff;background:#155745}
+#popup [hidden]{display:none}
+#popup #recover-one{margin-top:12px}
