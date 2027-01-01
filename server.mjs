@@ -53,7 +53,8 @@ export function createServer({db,auth,origin}) {
       if (assets.has(file)) {
         if (!['GET','HEAD'].includes(req.method)) return reply(405)
         const bytes = await readFile(new URL(file,import.meta.url))
-        res.writeHead(200,{'Content-Type':types[file.split('.')[1]]+'; charset=utf-8','X-Frame-Options':'DENY'})
+        const contentType = types[file.split('.')[1]] + (file.endsWith('.png') ? '' : '; charset=utf-8')
+        res.writeHead(200,{'Content-Type':contentType})
         return res.end(bytes)
       }
       if (path === '/api/config' && req.method === 'GET') return reply(200,{configured:!!auth})
@@ -81,15 +82,24 @@ export function createServer({db,auth,origin}) {
 }
 
 if (import.meta.main) {
-  const port = Number(process.env.PORT || 4173)
-  const host = process.env.HOST || '127.0.0.1'
-  const baseURL = process.env.BETTER_AUTH_URL || 'http://127.0.0.1:'+port
+  const port = Number(process.env.PORT || 3000)
+  const host = process.env.HOST || '0.0.0.0'
+  const baseURL = process.env.BETTER_AUTH_URL || process.env.APP_URL || 'http://127.0.0.1:'+port
   const origin = new URL(baseURL).origin
   const path = resolve(process.env.DATABASE_PATH || 'data/finora.sqlite')
   await mkdir(dirname(path),{recursive:true,mode:0o700})
   const db = new DatabaseSync(path)
   db.exec('PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;')
-  const auth = await createAuth(db,{...process.env,BETTER_AUTH_URL:baseURL})
+  let auth = null
+  try {
+    auth = await createAuth(db,{...process.env,BETTER_AUTH_URL:baseURL})
+  } catch (error) {
+    if (!process.env.GOOGLE_CLIENT_ID && !process.env.GOOGLE_CLIENT_SECRET) {
+      console.warn('Google OAuth not configured; starting Finora in local-only mode.')
+    } else {
+      throw error
+    }
+  }
   createServer({db,auth,origin}).listen(port,host,()=>{
     console.log('Finora '+origin+(auth ? ' (Google)' : ' (local only)'))
   })
