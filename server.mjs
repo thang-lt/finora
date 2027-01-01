@@ -83,8 +83,17 @@ export function createServer({db,auth,origin}) {
 
 if (import.meta.main) {
   const port = Number(process.env.PORT || 3000)
-  const host = process.env.HOST || '0.0.0.0'
-  const baseURL = process.env.BETTER_AUTH_URL || process.env.APP_URL || 'http://127.0.0.1:'+port
+  const rawHost = process.env.HOST || '0.0.0.0'
+  const host = process.env.K_SERVICE && ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(rawHost)
+    ? '0.0.0.0'
+    : rawHost
+  const isLoopback = value => {
+    try { return ['localhost','127.0.0.1','[::1]'].includes(new URL(value).hostname) }
+    catch { return false }
+  }
+  const baseURL = process.env.BETTER_AUTH_URL && !(process.env.APP_URL && isLoopback(process.env.BETTER_AUTH_URL))
+    ? process.env.BETTER_AUTH_URL
+    : (process.env.APP_URL || process.env.BETTER_AUTH_URL || 'http://127.0.0.1:'+port)
   const origin = new URL(baseURL).origin
   const path = resolve(process.env.DATABASE_PATH || 'data/finora.sqlite')
   await mkdir(dirname(path),{recursive:true,mode:0o700})
@@ -101,6 +110,6 @@ if (import.meta.main) {
     }
   }
   createServer({db,auth,origin}).listen(port,host,()=>{
-    console.log('Finora '+origin+(auth ? ' (Google)' : ' (local only)'))
+    console.log(`Finora ${origin} listening on ${host}:${port}`+(auth ? ' (Google)' : ' (local only)'))
   })
 }

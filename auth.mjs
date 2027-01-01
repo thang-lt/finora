@@ -11,9 +11,19 @@ export async function createAuth(db, env=process.env) {
       url.href !== url.origin + '/' || !(url.protocol === 'https:' ||
       (url.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(url.hostname))))
     throw new Error('BETTER_AUTH_URL must be an HTTPS origin or local development origin.')
+  const trustedOrigins = [url.origin]
+  if (env.APP_URL) {
+    try {
+      const appOrigin = new URL(env.APP_URL).origin
+      if (appOrigin.startsWith('https://') || /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(appOrigin)) {
+        if (!trustedOrigins.includes(appOrigin)) trustedOrigins.push(appOrigin)
+      }
+    } catch {}
+  }
   const options = {
     appName:'Finora',
     baseURL:url.origin,
+    trustedOrigins,
     secret,
     database:db,
     socialProviders:{google:{clientId,clientSecret}},
