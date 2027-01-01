@@ -6,7 +6,7 @@
   },
   "scripts": {
     "dev": "PORT=3000 HOST=0.0.0.0 node --env-file-if-exists=.env server.mjs",
-    "start": "node --env-file-if-exists=.env server.mjs",
+    "start": "HOST=0.0.0.0 node --env-file-if-exists=.env server.mjs",
     "build": "node build.cjs",
     "test": "node --test",
     "test:e2e": "node --test e2e/finora.spec.cjs",
