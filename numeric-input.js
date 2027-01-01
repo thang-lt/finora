@@ -39,6 +39,46 @@
     return composing.has(input);
   }
 
+  const grouped = new Intl.NumberFormat(globalThis.FinoraLocale?.locale || 'vi-VN');
+  function display(value) {
+    const parsed = amount(String(value));
+    return Number.isSafeInteger(parsed) ? grouped.format(parsed) : String(value);
+  }
+
+  // Regroup only separators from a previously valid amount. Pasted text
+  // must pass the normal parser so a decimal cannot silently become an integer.
+  function bindMoney(container) {
+    const edits = new WeakMap();
+    container.addEventListener('beforeinput', event => {
+      const field = event.target;
+      edits.delete(field);
+      if (!field.matches(moneyFields) || field.readOnly || event.isComposing || isComposing(field)) return;
+      if (field.value !== display(field.value) || !Number.isSafeInteger(amount(field.value))) return;
+      if (event.inputType === 'insertText' && /^\d+$/.test(event.data)) edits.set(field, true);
+      if (!['deleteContentBackward','deleteContentForward'].includes(event.inputType)) return;
+      edits.set(field, true);
+      const pos = field.selectionStart;
+      if (pos !== field.selectionEnd) return;
+      if (event.inputType === 'deleteContentBackward' && /[.,]/.test(field.value[pos-1]))
+        field.setSelectionRange(pos-2,pos);
+      if (event.inputType === 'deleteContentForward' && /[.,]/.test(field.value[pos]))
+        field.setSelectionRange(pos,pos+2);
+    });
+    container.addEventListener('input', event => {
+      const field = event.target;
+      const regroup = edits.delete(field);
+      if (!field.matches(moneyFields) || field.readOnly || event.isComposing || isComposing(field)) return;
+      const raw = field.value;
+      const next = display(regroup ? raw.replace(/[.,]/g,'') : raw);
+      if (next === raw) return;
+      const right = raw.slice(field.selectionStart).replace(/\D/g,'').length;
+      let pos = next.length;
+      for (let n=0; pos>0 && n<right;) if (/\d/.test(next[--pos])) n++;
+      field.value = next;
+      field.setSelectionRange(pos,pos);
+    });
+  }
+
   function bind(container) {
     if (bound.has(container)) return;
     bound.add(container);
@@ -49,7 +89,7 @@
 
   }
 
-  const api = Object.freeze({ amount, quantity, bind, isComposing });
+  const api = Object.freeze({ amount, quantity, bind, bindMoney, display, isComposing });
   globalThis.NumericInput = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

@@ -23,12 +23,16 @@
         <button class="data-menu" aria-label="${t("Dữ liệu")}" data-action="data">${icon('database',17)}<span>${t("Dữ liệu")}</span>${icon('down',15)}</button>
       </div></div>`
   }
-  function heading({page,month,snapshot,data}){
+  function heading({page,month,snapshot,data,goalYear=month.slice(0,4)}){
     const label=snapshot&&month<PFM.now?t("Sửa số dư"):t("Cập nhật tài sản")
     const edit=page==='history'?data.snapshots.length>0:page!=='goals'&&snapshot
     return `<div class="heading"><h1>${pageTitles[page]}</h1>
       <div class="toolbar">
-      ${page==='history'?'':`<div class="stepper">
+      ${page==='goals'?`<div class="stepper annual">
+        <button data-action="changeYear" data-key="-1" aria-label="${t('Năm trước')}" ${goalYear==='1900'?'disabled':''}>${icon('chevron-left',17)}</button>
+        <strong aria-live="polite">${goalYear}</strong>
+        <button data-action="changeYear" data-key="1" aria-label="${t('Năm sau')}" ${goalYear==='9999'?'disabled':''}>${icon('chevron-right',17)}</button>
+      </div>`:page==='history'?'':`<div class="stepper">
         <button data-action="jump" data-key="-1" aria-label="${t("Tháng trước")}" ${month==='1900-01'?'disabled':''}>${icon('chevron-left',17)}</button>
         <button data-action="month">${monthText(month)}${icon('down',15)}</button>
         <button data-action="jump" data-key="1" aria-label="${t("Tháng sau")}" ${month==='9999-12'?'disabled':''}>${icon('chevron-right',17)}</button>
@@ -108,5 +112,5 @@
     <button class="btn primary" data-action="edit">${icon('plus',17)}${prev?t("Dùng lại danh sách cũ"):t("Thêm khoản đầu tiên")}</button>
     <button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">${t("Về tháng đã lưu gần nhất")}</button></section>`
   }
-  globalThis.Overview={homeLink,header,heading,summary,empty}
+  globalThis.Overview={hills,homeLink,header,heading,summary,empty}
 })()

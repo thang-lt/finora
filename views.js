@@ -79,12 +79,12 @@
     const net=yearSnapshot?totals(yearSnapshot).net:null
     const ratio=progress(net,goal)
     const years=[...new Set([...Object.keys(data.goals),...data.snapshots.map(s=>s.month.slice(0,4))])].sort((a,b)=>b.localeCompare(a))
-    const target=`<section class="panel target"><div class="panel-head"><h2>${t("Mục tiêu năm {0}", year)}</h2>${goal?action('goal',t("Sửa mục tiêu"),'pen',`data-key="${year}"`):''}</div>
-      ${goal?`<strong class="balance">${amount(goal,hidden)}</strong>
+    const target=`<section class="panel target"><div class="goal-banner">${Overview.hills()}<div class="panel-head"><h2>${t("Mục tiêu năm {0}", year)}</h2>${goal?action('goal',t("Sửa mục tiêu"),'pen',`data-key="${year}"`):''}</div>
+      ${goal?`<strong class="balance">${amount(goal,hidden)}</strong></div>
       ${!yearSnapshot?`<p>${t("Cập nhật tài sản trong tháng để xem tiến độ.")}</p>`:hidden?'':`<div class="progress-text"><span>${t("Tài sản ròng")} · ${monthText(yearMonth)}</span><strong>${money(net)}</strong></div><div class="progress-text"><span>${t("Đã đạt")}</span><strong>${pct(ratio)}</strong></div>
       <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
       <div class="progress-text">${net===goal?`<strong>${t("Đã đạt mục tiêu")}</strong>`:`<span>${net>goal?t("Vượt mục tiêu"):t("Còn thiếu")}</span><strong>${money(Math.abs(goal-net))}</strong>`}</div>`}`:
-      `<p>${t("Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.")}</p><button data-action="goal" data-key="${year}" class="btn primary">${t("Đặt mục tiêu")}</button>`}
+      `</div><p>${t("Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.")}</p><button data-action="goal" data-key="${year}" class="btn primary">${t("Đặt mục tiêu")}</button>`}
       </section>`
     const rows=years.map(y=>{
       const last=data.snapshots.findLast(s=>s.month.startsWith(y))

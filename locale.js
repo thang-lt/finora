@@ -1,5 +1,6 @@
 (() => {
   const english = {
+    "Không tìm thấy khoản phù hợp.": "No matching assets found.",
     "Trang chủ Finora": "Finora home",
     "Giới thiệu & liên lạc": "About & contact",
     "Giới thiệu Finora": "About Finora",

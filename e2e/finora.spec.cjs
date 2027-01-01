@@ -133,6 +133,25 @@ for(const type of ['gold','stock']){
     }
   })
 }
+scenario('Annual navigation and editing grouped amounts on mobile',async(p,a)=>{
+  await p.setViewportSize({width:390,height:820})
+  const year=Number(await p.innerText('.annual strong'))
+  await a('changeYear')
+  assert.equal(await p.innerText('.annual strong'),String(year-1))
+  await a('goal')
+  const field=p.locator('#amount')
+  await field.pressSequentially('568000000')
+  assert.equal(await field.inputValue(),'568.000.000')
+  await field.press('Home')
+  await field.press('ArrowRight')
+  await field.press('9')
+  assert.equal(await field.inputValue(),'5.968.000.000')
+  await field.press('Backspace')
+  assert.equal(await field.inputValue(),'568.000.000')
+  await field.press('Enter')
+  await p.waitForSelector('.goal-year-row')
+  assert.match(await p.innerText('.target'),/568.000.000/)
+},'/app#goals')
 scenario('Year goal survives reload',async(p,a)=>{
   await a('goal')
   await p.fill('#amount','75000000')

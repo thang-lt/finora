@@ -114,7 +114,7 @@
         <div class="ed-comparison"></div>`;
       row.querySelector('.ed-name').value = item.name;
       row.querySelector('select').value = item.category;
-      row.querySelector('.ed-value').value = String(item.value);
+      row.querySelector('.ed-value').value = NumericInput.display(item.value);
       Holdings.configure(row,item.pricing,true);
       updateSymbol(row);
       refreshRow(row);
@@ -424,6 +424,7 @@
       row.scrollIntoView({ block: 'nearest' });
     };
     NumericInput.bind(rows);
+    NumericInput.bindMoney(rows);
     function updateRow({target,isComposing}) {
       if(isComposing || NumericInput.isComposing(target))return;
       target.removeAttribute('aria-invalid');

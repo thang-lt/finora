@@ -63,8 +63,15 @@ test('a goal met exactly has no zero surplus and respects privacy',()=>{
   assert.doesNotMatch(page,/Vượt mục tiêu|Còn thiếu/)
   assert.doesNotMatch(Views.goals(ctx(data,{page:'goals',hidden:true})),/Đã đạt mục tiêu/)
 })
+test('overview uses the displayed month for its target even after browsing other goal years',()=>{
+  const graph=Charts.trend(ctx(demo,{page:'overview',month:'2025-02',goalYear:'2024'}))
+  assert.ok(graph.includes('Mục tiêu '+PFM.compact(demo.goals['2025'])+' ₫'))
+  assert.match(graph,/<small>2024<\/small>/)
+  assert.match(graph,/<small>2025<\/small>/)
+})
 test('selecting an annual goal shows that calendar year on the chart and its saved progress',()=>{
   const page=Views.goals({...ctx(demo,{page:'goals'}),goalYear:'2024'})
+  assert.doesNotMatch(page,/data-action="duration"/)
   assert.match(page,/data-key="2024" aria-pressed="true"/)
   assert.match(page,/data-key="2025" aria-pressed="false"/)
   assert.ok(page.includes('Mục tiêu '+PFM.compact(demo.goals['2024'])+' ₫'))

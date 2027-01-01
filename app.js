@@ -7,6 +7,7 @@
   const $=selector=>document.querySelector(selector)
   const popup=$('#popup')
   NumericInput.bind(popup)
+  NumericInput.bindMoney(popup)
   const blank=()=>({version:1,demo:false,snapshots:[],goals:{}})
   const latest=data=>data.snapshots.at(-1)?.month || now
   const pageKey=()=>Object.hasOwn(Views.pages,location.hash.slice(1))?location.hash.slice(1):'overview'
@@ -66,6 +67,11 @@
       input.placeholder=t("Tìm theo tên khoản")
       input.setAttribute('aria-label',input.placeholder)
       const normalize=value=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d')
+      const noResults=document.createElement('p')
+      noResults.className='empty'
+      noResults.hidden=true
+      noResults.textContent=t("Không tìm thấy khoản phù hợp.")
+      table.parentElement.after(noResults)
       input.oninput=()=>{
         const query=normalize(input.value.trim())
         let count=0
@@ -73,6 +79,7 @@
           row.hidden=!normalize(row.dataset.name).includes(query)
           if(!row.hidden)count++
         }
+        noResults.hidden=count!==0
         $('#asset-count').textContent=t("{0} khoản",count)
       }
       table.parentElement.before(input)
@@ -174,7 +181,7 @@
     dialog((t("Mục tiêu năm")+" ")+year,`<form id="goal-form">
       <p>${t("Nhập giá trị tài sản ròng bạn muốn đạt được vào cuối năm {0}.{1}", year, data.demo?(" "+t("Bạn đang dùng dữ liệu mẫu.")):'')}</p>
       <label for="amount">${t("Giá trị mục tiêu (₫)")}</label>
-      <input id="amount" inputmode="numeric" autocomplete="off" placeholder="${t("Ví dụ 2.000.000.000")}" required value="${data.goals[year]??''}">
+      <input id="amount" inputmode="numeric" autocomplete="off" placeholder="${t("Ví dụ 2.000.000.000")}" required value="${NumericInput.display(data.goals[year]??'')}">
       <div class="popup-foot"><button type="button" class="btn" data-action="close">${t("Hủy")}</button><button class="btn primary">${t("{0} Lưu mục tiêu", icon('check',18))}</button></div></form>`)
     const input=$('#amount')
     input.select()
@@ -190,6 +197,7 @@
     data=next
     if(popup.open)popup.close()
     state.month=latest(data)
+    state.goalYear=state.month.slice(0,4)
     state.filter=''
     navigate('overview')
   }
@@ -384,6 +392,11 @@
       $('.switch [aria-pressed="true"]').focus({preventScroll:true})
     },
     goal:key=>goal(key||state.month.slice(0,4)),
+    changeYear:key=>{
+      state.goalYear=String(Number(state.goalYear)+Number(key))
+      render()
+      document.querySelector('.annual [data-key="'+key+'"]:enabled')?.focus({preventScroll:true})
+    },
     goalYear:key=>{state.goalYear=key;render();$('.goal-year-button[aria-pressed="true"]')?.focus({preventScroll:true})},
     delete:key=>confirmAction(t("Xóa bản cập nhật?"),t("Toàn bộ khoản đã lưu trong {0} sẽ bị xóa. Các tháng khác được giữ nguyên.", monthText(key)),t("Xóa tháng"),()=>{
       const next={...data,snapshots:data.snapshots.filter(s=>s.month!==key)}
