@@ -205,11 +205,11 @@ body:has(.ed-modal[open]) { overflow: hidden }
   .ed-symbol { left: 7px }
   .ed-arrow { right: 4px }
   .ed-actions { padding: 0 0 10px }
-  .ed-totals { grid-template-columns: 1fr; gap: 3px; padding-block: 10px }
+  .ed-totals { grid-template-columns: 1fr; gap: 2px; padding-block: 7px }
   .ed-totals div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px }
   .ed-totals strong { font-size: 13px; margin: 0 }
   .ed-totals .ed-net { font-size: 15px }
-  .ed-footer { padding-block: 12px }
+  .ed-footer { padding-block: 8px }
   .ed-modal .ed-button { padding-inline: 14px }
   .ed-footer .ed-start { font-size: 12px; max-width: 93px }
   .ed-modal .ed-button { padding-inline: 9px; white-space: nowrap }

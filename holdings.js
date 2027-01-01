@@ -55,7 +55,7 @@
     if(byQuantity && !total.readOnly) block.dataset.manual=total.value;
     if(!byQuantity && total.readOnly) {
       const value=NumericInput.amount(total.value);
-      total.value=Number.isSafeInteger(value)?String(value):block.dataset.manual||'';
+      total.value=Number.isSafeInteger(value)?digits.format(value):block.dataset.manual||'';
     }
     fields.hidden=!byQuantity;
     total.readOnly=byQuantity;
@@ -96,7 +96,7 @@
     row.append(block);
     if(pricing){
       block.querySelector('.holding-qty').value=quantityText(pricing.quantity);
-      block.querySelector('.holding-price').value=String(pricing.unitPrice);
+      block.querySelector('.holding-price').value=NumericInput.display(pricing.unitPrice);
       if(!stock)block.querySelector('.holding-unit').value=pricing.unit;
     }
     setMode(row,!!pricing || (!existing && !row.querySelector('.ed-value').value));

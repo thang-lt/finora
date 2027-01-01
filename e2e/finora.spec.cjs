@@ -20,8 +20,13 @@ function scenario(name,run,url='/app',account){
     // Mirror server.cjs locally. Never contact a live account or sync server.
     await p.route('**/*',route=>{
       const {origin,pathname}=new URL(route.request().url())
+      if (origin==='http://127.0.0.1:43817' && ['/', '/en/'].includes(pathname)) {
+        const source=require('node:fs').readFileSync('landing.html','utf8')
+        const body=require('../public-pages.cjs').renderLanding(source,pathname==='/en/')
+        return route.fulfill({contentType:'text/html; charset=utf-8',body})
+      }
       const file=({'/':'landing.html','/app':'index.html'})[pathname] || pathname.slice(1)
-      if(origin!=='http://127.0.0.1:43817'|| !/^[\w-]+\.(html|css|js|png)$/.test(file))
+      if(origin!=='http://127.0.0.1:43817'|| !/^[\w-]+\.(html|css|js|png|webp)$/.test(file))
         return route.fulfill({status:404})
       return route.fulfill({path:file})
     })
@@ -48,6 +53,62 @@ async function cash(p,a){
   await p.goto('/app#assets')
   await p.waitForSelector('tr[data-name="Tien mat"]')
 }
+scenario('About and contact in both languages and the packaged app',async(p,a)=>{
+  const email='mailto:finora@gmail.com'
+  await p.click('#nav a[href="#about"]')
+  assert.equal(await p.getAttribute('#about .footer-email','href'),email)
+  assert.equal(await p.textContent('#about h2'),'Khám phá')
+  await p.click('#language')
+  assert.equal(await p.textContent('#about h2'),'Explore')
+  await p.setViewportSize({width:360,height:740})
+  await p.click('footer a[href="#demo"]')
+  assert.equal(new URL(p.url()).hash,'#demo')
+  await p.click('.footer-base a')
+  assert.equal(new URL(p.url()).hash,'#top')
+  for(const path of ['/app','/Finora.html']){
+    await p.goto(path)
+    await a('about')
+    assert.equal(await p.textContent('#dialog-title'),'About Finora')
+    assert.equal(await p.getAttribute('#popup a','href'),email)
+    await a('close')
+    await p.waitForSelector('#popup',{state:'hidden'})
+  }
+},'/')
+scenario('Header and footer logos return to the landing page',async p=>{
+  for(const width of [1280,320]){
+    await p.setViewportSize({width,height:740})
+    for(const area of ['#top','#footer']){
+      await p.goto('/app#assets')
+      await p.click(area+' .logo svg')
+      await p.waitForSelector('#features')
+      assert.equal(new URL(p.url()).pathname,'/')
+    }
+  }
+})
+scenario('English search page connects to the English app and back',async p=>{
+  assert.match(await p.title(),/net worth/)
+  assert.match(await p.locator('meta[name="description"]').getAttribute('content'),/Track cash/)
+  await p.locator('a[href="/app"]').first().click()
+  await p.waitForSelector('#main button')
+  assert.equal(await p.getAttribute('html','lang'),'en')
+  await p.locator('.logo').first().click()
+  await p.waitForSelector('#features')
+  assert.equal(new URL(p.url()).pathname,'/en/')
+},'/en/')
+scenario('Landing artwork falls back to PNG when WebP is unavailable',async p=>{
+  const images=p.locator('.sculpture img')
+  const sources=()=>images.evaluateAll(async nodes=>Promise.all(nodes.map(async image=>{
+    await image.decode()
+    return new URL(image.currentSrc).pathname
+  })))
+  assert.deepEqual(await sources(),['/growth.webp','/growth.webp'])
+  await p.route('**/growth.webp',route=>route.fulfill({status:404}))
+  for(const path of ['/','/en/']){
+    await p.goto(path)
+    await p.waitForFunction(()=>document.querySelectorAll('.sculpture img[src$="growth.png"]').length===2)
+    assert.deepEqual(await sources(),['/growth.png','/growth.png'])
+  }
+},'/')
 scenario('Landing opens app',async p=>{
   await p.locator('a[href^="/app"]:visible').first().click()
   await p.waitForSelector('#main button')
@@ -101,6 +162,25 @@ for(const type of ['gold','stock']){
     }
   })
 }
+scenario('Annual navigation and editing grouped amounts on mobile',async(p,a)=>{
+  await p.setViewportSize({width:390,height:820})
+  const year=Number(await p.innerText('.annual strong'))
+  await a('changeYear')
+  assert.equal(await p.innerText('.annual strong'),String(year-1))
+  await a('goal')
+  const field=p.locator('#amount')
+  await field.pressSequentially('568000000')
+  assert.equal(await field.inputValue(),'568.000.000')
+  await field.press('Home')
+  await field.press('ArrowRight')
+  await field.press('9')
+  assert.equal(await field.inputValue(),'5.968.000.000')
+  await field.press('Backspace')
+  assert.equal(await field.inputValue(),'568.000.000')
+  await field.press('Enter')
+  await p.waitForSelector('.goal-year-row')
+  assert.match(await p.innerText('.target'),/568.000.000/)
+},'/app#goals')
 scenario('Year goal survives reload',async(p,a)=>{
   await a('goal')
   await p.fill('#amount','75000000')

@@ -3,8 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Finora · Quản lý tài sản cá nhân</title>
-  <meta name="description" content="Theo dõi tài sản ròng bằng VND, so sánh số dư từng tháng và đặt mục tiêu cuối năm cùng Finora. Dùng thử ngay, không cần tài khoản.">
+  <title data-en="Track your monthly net worth in VND | Finora">Theo dõi tài sản ròng theo tháng bằng VND | Finora</title>
+  <meta name="description" data-en="Track cash, savings, gold, stocks and debts in VND. Compare your monthly net worth and set a year-end goal. Try Finora free without an account." content="Tổng hợp tiền mặt, tiết kiệm, vàng, cổ phiếu và các khoản nợ bằng VND. So sánh tài sản ròng từng tháng với Finora. Dùng thử ngay, không cần tài khoản.">
+  <link rel="canonical" href="https://taichinhrorang.ai.studio/">
+  <link rel="alternate" hreflang="vi" href="https://taichinhrorang.ai.studio/">
+  <link rel="alternate" hreflang="en" href="https://taichinhrorang.ai.studio/en/">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Finora",
+      "url": "https://taichinhrorang.ai.studio/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "inLanguage": ["vi", "en"]
+    }
+  </script>
   <meta name="theme-color" content="#fafbf7">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23008360' d='M1 32 10 6Q11 3 14 3H36L32 11H18L11 32ZM15 26 19 15H31L27 22H21L19 26Z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="landing.css">
@@ -25,17 +39,18 @@
     <a href="#features" data-en="Features">Tính năng</a>
     <a href="#demo" data-en="How it works">Cách hoạt động</a>
     <a href="#faq" data-en="FAQ">Câu hỏi thường gặp</a>
+    <a href="#about" data-en="About &amp; contact">Giới thiệu &amp; liên lạc</a>
   </nav>
-  <button id="language" aria-label="Switch to English"><svg><use href="#globe"/></svg><b>VI</b></button>
+  <a href="/en/" id="language" aria-label="Switch to English"><svg><use href="#globe"/></svg><b>VI</b></a>
   <a class="pill dark" href="Finora.html"><span data-en="Open app">Mở ứng dụng</span><svg><use href="#arrow"/></svg></a>
   <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
 </header>
 <main>
   <section class="hero wrap">
     <div class="intro">
-      <div class="eyebrow" data-en="Personal finance">Quản lý tài chính cá nhân</div>
-      <h1><span data-en="Know your worth.">Rõ tài chính.</span><br><em data-en="Own your future.">Vững tương lai.</em></h1>
-      <p data-en="Track your assets and debts in one place. See how your net worth changes each month.">Theo dõi tài sản và nợ ở một nơi. Xem tài sản ròng của bạn thay đổi thế nào qua từng tháng.</p>
+      <div class="eyebrow" data-en="Track your net worth each month">Theo dõi tài sản ròng theo tháng</div>
+      <h1><span data-en="Know your worth.">Rõ tài chính,</span> <em data-en="Own your future.">vững tương lai</em></h1>
+      <p data-en="See your assets and debts in VND, compare monthly balances and track your year-end goal.">Tổng hợp tài sản và nợ bằng VND, so sánh số dư từng tháng và theo dõi mục tiêu cuối năm.</p>
       <div class="actions">
         <a class="pill" href="Finora.html"><span data-en="Start for free">Bắt đầu miễn phí</span><svg><use href="#arrow"/></svg></a>
         <a class="preview" href="#demo"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><path fill="currentColor" stroke="none" d="M13 10.5v11l9-5.5Z"/></svg><span data-en="View demo">Xem demo</span></a>
@@ -44,8 +59,8 @@
     <div class="art" aria-hidden="true">
       <div class="orbit"></div>
       <div class="sculpture">
-        <img class="bars" src="growth.png" alt="">
-        <img class="coin" src="growth.png" alt="">
+        <img class="bars" src="growth.webp" fetchpriority="high" alt="">
+        <img class="coin" src="growth.webp" fetchpriority="high" alt="">
       </div>
       <i class="star"></i><i class="star small"></i>
       <div class="balance">
@@ -65,9 +80,9 @@
     </button>
   </section>
   <section id="features" class="wrap">
-    <article><svg><use href="#wallet"/></svg><div><h3 data-en="All your assets">Tổng hợp tài sản</h3><p data-en="Cash, savings, gold and stocks.">Tiền mặt, tiết kiệm, vàng và cổ phiếu.</p></div></article>
-    <article><svg><use href="#chart"/></svg><div><h3 data-en="Monthly trends">Theo dõi biến động</h3><p data-en="Compare your net worth over time.">So sánh tài sản ròng qua từng tháng.</p></div></article>
-    <article><svg><use href="#target"/></svg><div><h3 data-en="Yearly goals">Đặt mục tiêu</h3><p data-en="See how far you have left to go.">Biết còn bao xa đến đích cuối năm.</p></div></article>
+    <article><svg><use href="#wallet"/></svg><div><h2 data-en="All your assets">Tổng hợp tài sản</h2><p data-en="Cash, savings, gold and stocks.">Tiền mặt, tiết kiệm, vàng và cổ phiếu.</p></div></article>
+    <article><svg><use href="#chart"/></svg><div><h2 data-en="Monthly trends">Theo dõi biến động</h2><p data-en="Compare your net worth over time.">So sánh tài sản ròng qua từng tháng.</p></div></article>
+    <article><svg><use href="#target"/></svg><div><h2 data-en="Yearly goals">Đặt mục tiêu</h2><p data-en="See how far you have left to go.">Biết còn bao xa đến đích cuối năm.</p></div></article>
   </section>
   <section id="demo" class="wrap">
     <div>
@@ -89,11 +104,37 @@
   </section>
   <section id="faq" class="wrap">
     <h2 data-en="FAQs">Câu hỏi thường gặp</h2>
+    <details><summary data-en="How do I calculate my net worth?">Tính tài sản ròng cá nhân như thế nào?</summary><p data-en="Subtract your debts from your total assets. For example, with VND 250 million in assets and VND 40 million in debt, your net worth is VND 210 million.">Lấy tổng giá trị tài sản trừ đi tổng số nợ. Ví dụ, nếu bạn có 250 triệu đồng tài sản và còn nợ 40 triệu đồng, tài sản ròng của bạn là 210 triệu đồng.</p></details>
     <details><summary data-en="Do I need an account?">Tôi có cần tạo tài khoản không?</summary><p data-en="No. Open Finora and add your first asset, or explore the sample data. The app supports Vietnamese and English, with balances in VND.">Bạn có thể mở Finora và thêm tài sản đầu tiên hoặc xem dữ liệu mẫu ngay. Ứng dụng hỗ trợ tiếng Việt và tiếng Anh, với số dư bằng VND.</p></details>
     <details><summary data-en="Do I need to re-enter everything each month?">Mỗi tháng tôi có cần nhập lại từ đầu?</summary><p data-en="Reuse the previous month’s list and edit only the balances that changed. For gold and stocks, update the quantity and unit price.">Bạn có thể dùng lại danh sách của kỳ gần nhất và chỉ sửa những số dư thay đổi. Với vàng và cổ phiếu, bạn cập nhật số lượng và đơn giá.</p></details>
     <details><summary data-en="Where is my data stored?">Dữ liệu của tôi được lưu ở đâu?</summary><p data-en="By default, data stays in your browser. Export a JSON backup before clearing browser data or switching devices. Keep the file private as it is unencrypted.">Dữ liệu mặc định nằm trong trình duyệt. Hãy xuất bản sao JSON trước khi xóa dữ liệu trình duyệt hoặc đổi thiết bị. Giữ tệp ở nơi riêng tư vì tệp chưa được mã hóa.</p></details>
   </section>
 </main>
-<footer class="wrap"><a class="brand" href="#top"><svg><use href="#mark"/></svg>Finora</a><a class="pill" href="Finora.html"><span data-en="Start for free">Bắt đầu miễn phí</span><svg><use href="#arrow"/></svg></a></footer>
+<footer id="about">
+  <div class="wrap">
+    <div class="footer-main">
+      <div>
+        <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Finora</a>
+        <p data-en="Track your net worth in VND, compare monthly balances and see how close you are to your year-end goal.">Theo dõi tài sản ròng bằng VND, so sánh số dư từng tháng và xem bạn còn cách mục tiêu cuối năm bao xa.</p>
+        <a class="pill" href="Finora.html"><span data-en="Start for free">Bắt đầu miễn phí</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="footer-links">
+        <h2 data-en="Explore">Khám phá</h2>
+        <a href="#features" data-en="Features">Tính năng</a>
+        <a href="#demo" data-en="How it works">Cách hoạt động</a>
+        <a href="#faq" data-en="FAQ">Câu hỏi thường gặp</a>
+      </div>
+      <div>
+        <h2 data-en="Contact">Liên lạc</h2>
+        <p data-en="Send questions or feedback to">Gửi câu hỏi hoặc góp ý đến</p>
+        <a class="footer-email" href="mailto:finora@gmail.com">finora@gmail.com<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="row footer-base">
+      <small>© Finora</small>
+      <a href="#top"><span data-en="Back to top">Về đầu trang</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

@@ -1,14 +1,19 @@
 (() => {
-  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
+  const {t,language} = globalThis.FinoraLocale ?? require('./locale.js')
   const {icon,money,compact,pct,categories,monthText}=PFM
   const {previous,totals,progress,change,shiftMonth}=Model
   const palette={bank:'#008360',stock:'#81bbae',gold:'#e8ad52',fund:'#758ac3',cash:'#d97b60',loan:'#b1b4a4',property:'#9a7aa9',other:'#417392',debt:'#bd503b'}
   for(const [k,color] of Object.entries(palette)) categories[k].color=color
   const symbol=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><path fill="currentColor" d="M1 32 10 6Q11 3 14 3H36L32 11H18L11 32ZM15 26 19 15H31L27 22H21L19 26Z"/></svg>`
   const pageTitles={overview:t("Tổng quan tài sản"),assets:t("Danh sách tài sản"),goals:t("Mục tiêu tài chính"),history:t("Lịch sử cập nhật")}
+  function homeLink(){
+    const offline=globalThis.location?.protocol==='file:'
+    const label=offline?t("Tổng quan"):t("Trang chủ Finora")
+    return `<a class="logo" href="${offline?'#overview':language==='en'?'/en/':'/'}" aria-label="${label}">${symbol}Finora</a>`
+  }
   function header({page,hidden}){
     const links={overview:['grid',t("Tổng quan")],assets:['wallet',t("Tài sản")],history:['history',t("Lịch sử")],goals:['target',t("Mục tiêu")]}
-    return `<div class="wrap topbar"><a class="logo" href="#overview">${symbol}Finora</a>
+    return `<div class="wrap topbar">${homeLink()}
       <nav aria-label="${t("Điều hướng chính")}">${Object.entries(links).map(([k,[symbol,label]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(symbol,21)}${label}</a>`).join('')}</nav>
       <div class="controls">
         <button type="button" class="icon-btn app-language" data-action="language"
@@ -18,12 +23,16 @@
         <button class="data-menu" aria-label="${t("Dữ liệu")}" data-action="data">${icon('database',17)}<span>${t("Dữ liệu")}</span>${icon('down',15)}</button>
       </div></div>`
   }
-  function heading({page,month,snapshot,data}){
+  function heading({page,month,snapshot,data,goalYear=month.slice(0,4)}){
     const label=snapshot&&month<PFM.now?t("Sửa số dư"):t("Cập nhật tài sản")
     const edit=page==='history'?data.snapshots.length>0:page!=='goals'&&snapshot
     return `<div class="heading"><h1>${pageTitles[page]}</h1>
       <div class="toolbar">
-      ${page==='history'?'':`<div class="stepper">
+      ${page==='goals'?`<div class="stepper annual">
+        <button data-action="changeYear" data-key="-1" aria-label="${t('Năm trước')}" ${goalYear==='1900'?'disabled':''}>${icon('chevron-left',17)}</button>
+        <strong aria-live="polite">${goalYear}</strong>
+        <button data-action="changeYear" data-key="1" aria-label="${t('Năm sau')}" ${goalYear==='9999'?'disabled':''}>${icon('chevron-right',17)}</button>
+      </div>`:page==='history'?'':`<div class="stepper">
         <button data-action="jump" data-key="-1" aria-label="${t("Tháng trước")}" ${month==='1900-01'?'disabled':''}>${icon('chevron-left',17)}</button>
         <button data-action="month">${monthText(month)}${icon('down',15)}</button>
         <button data-action="jump" data-key="1" aria-label="${t("Tháng sau")}" ${month==='9999-12'?'disabled':''}>${icon('chevron-right',17)}</button>
@@ -103,5 +112,5 @@
     <button class="btn primary" data-action="edit">${icon('plus',17)}${prev?t("Dùng lại danh sách cũ"):t("Thêm khoản đầu tiên")}</button>
     <button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">${t("Về tháng đã lưu gần nhất")}</button></section>`
   }
-  globalThis.Overview={header,heading,summary,empty}
+  globalThis.Overview={hills,homeLink,header,heading,summary,empty}
 })()

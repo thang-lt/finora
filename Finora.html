@@ -18,6 +18,7 @@
 *{box-sizing:border-box}
 .sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 body,h1,h2,p{margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body:has(dialog[open]){overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button,select,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -34,10 +35,10 @@ strong{font-weight:650}
 #top{background:white;border-bottom:1px solid var(--line)}
 .topbar,.logo,nav,nav a,.controls,.data-menu,.toolbar,.heading,.heading-title,.btn,.demo,
 .stat-label,.comparison,.achievement,.panel-head,.legend,.legend span,.metric,.picker,.link,.cat,.share,
-#footer,#footer span,.popup-head,.popup-foot,.year,.month-foot,.month-foot span,.option,.progress-text{
+.footer-bar,.footer-brand,.popup-head,.popup-foot,.year,.month-foot,.month-foot span,.option,.progress-text{
   display:flex;align-items:center
 }
-.topbar,.panel-head,.heading,#footer,.popup-head,.month-foot,.progress-text{justify-content:space-between}
+.topbar,.panel-head,.heading,.popup-head,.month-foot,.progress-text{justify-content:space-between}
 .topbar{height:76px;gap:20px}
 .logo{font-size:27px;letter-spacing:-1.25px;gap:8px;font-weight:750}
 nav{height:100%;gap:clamp(18px,2.5vw,42px)}
@@ -159,9 +160,19 @@ tbody tr:hover{background:#fbfaff}
 .share .bar{width:75px;height:6px}
 .spark{width:100px;height:30px}
 .name{max-width:300px;overflow-wrap:anywhere;white-space:normal}
-#footer{padding:23px 0 32px;font-size:13px;color:var(--muted);gap:12px}
-#footer span{gap:7px}
-#footer .link{font-size:13px}
+#main{margin-bottom:calc(var(--gap) * 1.5)}
+#footer{margin-top:auto;background:#103b32;color:#f5fff9;--accent:#85efc4}
+.footer-bar{gap:24px;padding:20px 0}
+.footer-brand{gap:12px;margin-right:auto}
+.footer-brand small{font-size:12px;color:#bdd7ce;border-left:1px solid #ffffff40;padding-left:12px}
+#footer .logo{font:750 22px/1 system-ui,sans-serif;letter-spacing:-1px;color:inherit;height:44px;gap:6px}
+#footer .logo svg{width:25px;height:25px;color:var(--accent)}
+#footer button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;font-weight:600}
+#footer button svg{color:var(--accent)}
+#footer [data-action=data]{border:1px solid #85efc45c;border-radius:12px;padding:0 16px}
+#footer [data-action=data]:hover{background:#ffffff12}
+#footer :is(a,button):hover{color:var(--accent)}
+#footer :focus-visible{outline-color:var(--accent)}
 .target .balance{margin:22px 0}
 .progress-text{margin-top:20px;color:#575971;gap:10px}
 .progress-text strong{color:var(--ink)}
@@ -231,7 +242,7 @@ tbody tr:hover{background:#fbfaff}
 .group-trend .plot{min-height:clamp(170px,30vh,255px);margin-block:38px 50px}
 .group-footer{border-top:1px solid var(--line);padding-top:17px;justify-content:flex-end}
 #account-strip,.identity,.manual-sync,.avatar{display:flex;align-items:center;gap:9px}
-#account-strip{justify-content:space-between;padding-block:10px;border-bottom:1px solid var(--line)}
+#account-strip{justify-content:space-between;padding-block:6px;border-bottom:1px solid var(--line)}
 #account-strip button{font-size:13px;font-weight:600;color:#175749;min-height:40px}
 #account-strip .identity{text-align:left;min-width:0}
 .identity span:last-child{min-width:0}
@@ -257,7 +268,7 @@ tbody tr:hover{background:#fbfaff}
 #popup summary{cursor:pointer;color:#175749;font-weight:600}
 #popup #import-choices select{padding:8px;border:1px solid var(--line);border-radius:8px;background:white}
 @media(max-width:540px){
-  #account-strip{padding-block:6px;gap:5px}
+  #account-strip{padding-block:4px;gap:5px}
   #account-strip .manual-sync{padding:7px 9px;font-size:12px;gap:5px}
   .identity{gap:6px}
   .avatar{width:27px;height:27px}
@@ -336,7 +347,13 @@ tbody tr:hover{background:#fbfaff}
   .heading-title{justify-content:space-between}
   .month svg:last-child{margin:0}
   .btn{font-size:14px}
-  #footer{flex-wrap:wrap}
+  .footer-bar{gap:12px}
+}
+@media(max-width:640px){
+  .footer-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px 0;padding:10px 0 16px}
+  .footer-brand{grid-column:1/-1;margin:auto}
+  #footer button{flex-direction:column;gap:5px;font-size:13px;padding:4px;text-wrap:balance}
+  #footer [data-action=data]{border:0;border-left:1px solid #ffffff30;border-radius:0;padding:4px}
 }
 @media(max-width:560px){
   :root{--pad:15px;--gap:12px}
@@ -384,7 +401,6 @@ tbody tr:hover{background:#fbfaff}
   .cat .tile{width:28px;height:28px;border-radius:8px}
   .share .bar{display:none}
   #popup{padding:19px}
-  #footer{font-size:12px}
   .popup-head h2{font-size:19px}
 }
 @media(max-width:400px){
@@ -685,11 +701,11 @@ body:has(.ed-modal[open]) { overflow: hidden }
   .ed-symbol { left: 7px }
   .ed-arrow { right: 4px }
   .ed-actions { padding: 0 0 10px }
-  .ed-totals { grid-template-columns: 1fr; gap: 3px; padding-block: 10px }
+  .ed-totals { grid-template-columns: 1fr; gap: 2px; padding-block: 7px }
   .ed-totals div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px }
   .ed-totals strong { font-size: 13px; margin: 0 }
   .ed-totals .ed-net { font-size: 15px }
-  .ed-footer { padding-block: 12px }
+  .ed-footer { padding-block: 8px }
   .ed-modal .ed-button { padding-inline: 14px }
   .ed-footer .ed-start { font-size: 12px; max-width: 93px }
   .ed-modal .ed-button { padding-inline: 9px; white-space: nowrap }
@@ -796,7 +812,6 @@ h2{font-weight:650;letter-spacing:-.025em}
 .hit i{border-width:2px;width:8px;height:8px}
 .plot{min-height:165px}
 .hit.last i,.hit:is(:hover,:focus) i{width:12px;height:12px}
-#footer span{color:#5b7067}
 .ed-modal,.ed-confirm{--ed-primary:var(--green);--ed-border:var(--line);--ed-muted:#50635b;color:var(--ink)}
 .ed-totals,.switch,th,.ed-row input:focus,.ed-category select:focus{background:#f5f8f5}
 .ed-totals strong{color:var(--ink)}
@@ -1006,6 +1021,70 @@ th{font-weight:550}
 #popup [hidden]{display:none}
 #popup #recover-one{margin-top:12px}
 
+.annual strong{align-self:center;min-width:84px;text-align:center}
+.annual button,.target .icon-btn,.goal-year-row .icon-btn,.goal-year-button{min-width:44px;min-height:44px;align-items:center}
+.target{overflow:hidden}
+.goal-banner{position:relative;isolation:isolate;background:#e2faef;margin:calc(-1 * var(--pad));margin-bottom:0;padding:var(--pad)}
+.goal-banner .landscape{width:36%;max-height:75%}
+.goal-banner .panel-head{justify-content:flex-start;gap:8px}
+.goal-banner .balance{display:block;margin:6px 0 0;font-size:clamp(20px,2vw,29px);overflow-wrap:anywhere}
+.target .progress-text{flex-wrap:wrap;gap:4px 10px}
+.target .progress-text strong{margin-left:auto}
+.target .progress-text:has(+.bar) strong{font-size:23px;color:var(--green-hover)}
+.goal-year-row[aria-selected=true] th{background:inherit}
+@media(max-width:760px){
+  [data-page=goals] .heading{display:flex;flex-wrap:wrap;align-items:center}
+  .annual strong{min-width:48px}
+  .goal-banner .balance{font-size:20px}
+  .goal-banner .landscape{width:29%}
+}
+
+.plot{color:#495f57;font-size:12px;margin-inline-end:16px}
+.plot:has(.xlabel small){margin-bottom:48px}
+.xlabel{top:calc(100% + 12px);bottom:auto;text-align:center}
+.xlabel small{display:block;font-size:11px;font-weight:600;color:var(--green-hover)}
+.period button{min-height:34px;min-width:42px}
+.period [aria-pressed=true]{background:var(--green-hover);color:white}
+@media(max-width:760px){
+  .trend .panel-head{flex-wrap:wrap;gap:8px}
+  .period button{min-width:44px;min-height:44px}
+  .plot .minor{display:none}
+  .plot{margin-inline-start:max(48px,var(--label))}
+  .legend{flex-wrap:wrap}
+}
+
+[data-page=assets] .name,[data-page=assets] td strong{font-weight:650}
+[data-page=assets] [data-action=editItem]{color:var(--green-hover);background:#eff8f3}
+[data-page=assets] [data-action=editItem]:hover{background:#d7f2e5}
+[data-page=assets] .empty{padding:28px var(--pad)}
+@media(max-width:700px){
+  [data-page=assets] tbody tr{padding-block:14px;gap:7px 6px}
+  [data-page=assets] tbody td:nth-child(3){font-size:14px}
+  [data-page=assets] .pricing-note{font-weight:400;line-height:1.5}
+  [data-page=assets] .picker select{min-height:44px}
+  [data-page=assets] tbody .icon-btn{border-radius:50%}
+}
+
+[data-page=history] [data-action=open]{min-height:44px;align-items:center;font-weight:700;font-size:15px}
+[data-page=history] tbody td:nth-child(4) strong{font-weight:700;font-size:15px}
+[data-page=history] [data-action=delete]{color:#a84235;margin-left:6px}
+[data-page=history] [data-action=delete]:hover{background:#fff0ed}
+[data-page=history] tbody .icon-btn{width:44px;height:44px}
+@media(max-width:700px){
+  [data-page=history] tbody tr{gap:3px 8px;padding-block:6px 12px}
+  [data-page=history] tbody td:nth-child(4){margin-top:3px}
+  [data-page=history] tbody td:nth-child(4)::before{font-weight:600;color:var(--ink)}
+  [data-page=history] .delta{font-weight:600;font-size:13px}
+  [data-page=history] .panel-head .link{align-items:center;min-height:44px}
+}
+
+@media(min-width:701px) and (max-width:920px){
+  #main :is(td,th){padding-inline:7px;font-size:13px}
+  #main .spark{width:76px}
+  #main[data-page=overview] .share .bar{width:42px}
+  [data-page=history] [data-action=open],[data-page=history] tbody td:nth-child(4) strong{font-size:14px}
+}
+
 </style>
   <style>
 /* Keep the value column aligned with the other assets in both editors. */
@@ -1076,13 +1155,20 @@ th{font-weight:550}
   <header id="top"></header>
   <section id="account-strip" class="wrap" aria-label="Tài khoản và đồng bộ"></section>
   <main id="main" class="wrap"></main>
-  <footer class="wrap" id="footer"></footer>
+  <footer id="footer"></footer>
   <dialog id="popup"></dialog>
   <div id="toast" role="status"></div>
   <noscript>Vui lòng bật JavaScript để dùng Finora. <span lang="en">Enable JavaScript to use Finora.</span></noscript>
   <script>
 (() => {
   const english = {
+    "Không tìm thấy khoản phù hợp.": "No matching assets found.",
+    "Trang chủ Finora": "Finora home",
+    "Giới thiệu & liên lạc": "About & contact",
+    "Giới thiệu Finora": "About Finora",
+    "Finora giúp bạn theo dõi tài sản và nợ bằng VND, so sánh tài sản ròng theo tháng và đặt mục tiêu cuối năm.": "Finora helps you track assets and debts in VND, compare net worth month by month and set a year-end goal.",
+    "Liên lạc": "Contact",
+    "Mọi thắc mắc hoặc góp ý, xin liên lạc qua email": "For questions or feedback, email us at",
     "{0} Dữ liệu chưa bị ghi đè.": "{0} Your data has not been overwritten.",
     "Tải bản gốc": "Download original",
     "Đã lưu tháng đầu tiên": "First month saved",
@@ -1670,6 +1756,46 @@ th{font-weight:550}
     return composing.has(input);
   }
 
+  const grouped = new Intl.NumberFormat(globalThis.FinoraLocale?.locale || 'vi-VN');
+  function display(value) {
+    const parsed = amount(String(value));
+    return Number.isSafeInteger(parsed) ? grouped.format(parsed) : String(value);
+  }
+
+  // Regroup only separators from a previously valid amount. Pasted text
+  // must pass the normal parser so a decimal cannot silently become an integer.
+  function bindMoney(container) {
+    const edits = new WeakMap();
+    container.addEventListener('beforeinput', event => {
+      const field = event.target;
+      edits.delete(field);
+      if (!field.matches(moneyFields) || field.readOnly || event.isComposing || isComposing(field)) return;
+      if (field.value !== display(field.value) || !Number.isSafeInteger(amount(field.value))) return;
+      if (event.inputType === 'insertText' && /^\d+$/.test(event.data)) edits.set(field, true);
+      if (!['deleteContentBackward','deleteContentForward'].includes(event.inputType)) return;
+      edits.set(field, true);
+      const pos = field.selectionStart;
+      if (pos !== field.selectionEnd) return;
+      if (event.inputType === 'deleteContentBackward' && /[.,]/.test(field.value[pos-1]))
+        field.setSelectionRange(pos-2,pos);
+      if (event.inputType === 'deleteContentForward' && /[.,]/.test(field.value[pos]))
+        field.setSelectionRange(pos,pos+2);
+    });
+    container.addEventListener('input', event => {
+      const field = event.target;
+      const regroup = edits.delete(field);
+      if (!field.matches(moneyFields) || field.readOnly || event.isComposing || isComposing(field)) return;
+      const raw = field.value;
+      const next = display(regroup ? raw.replace(/[.,]/g,'') : raw);
+      if (next === raw) return;
+      const right = raw.slice(field.selectionStart).replace(/\D/g,'').length;
+      let pos = next.length;
+      for (let n=0; pos>0 && n<right;) if (/\d/.test(next[--pos])) n++;
+      field.value = next;
+      field.setSelectionRange(pos,pos);
+    });
+  }
+
   function bind(container) {
     if (bound.has(container)) return;
     bound.add(container);
@@ -1680,7 +1806,7 @@ th{font-weight:550}
 
   }
 
-  const api = Object.freeze({ amount, quantity, bind, isComposing });
+  const api = Object.freeze({ amount, quantity, bind, bindMoney, display, isComposing });
   globalThis.NumericInput = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();
@@ -1744,7 +1870,7 @@ th{font-weight:550}
     if(byQuantity && !total.readOnly) block.dataset.manual=total.value;
     if(!byQuantity && total.readOnly) {
       const value=NumericInput.amount(total.value);
-      total.value=Number.isSafeInteger(value)?String(value):block.dataset.manual||'';
+      total.value=Number.isSafeInteger(value)?digits.format(value):block.dataset.manual||'';
     }
     fields.hidden=!byQuantity;
     total.readOnly=byQuantity;
@@ -1785,7 +1911,7 @@ th{font-weight:550}
     row.append(block);
     if(pricing){
       block.querySelector('.holding-qty').value=quantityText(pricing.quantity);
-      block.querySelector('.holding-price').value=String(pricing.unitPrice);
+      block.querySelector('.holding-price').value=NumericInput.display(pricing.unitPrice);
       if(!stock)block.querySelector('.holding-unit').value=pricing.unit;
     }
     setMode(row,!!pricing || (!existing && !row.querySelector('.ed-value').value));
@@ -2216,7 +2342,14 @@ th{font-weight:550}
     const lines=segments(values,i=>x(i)*6,y)
     let tickLabels=ticks.map(v=>compact(v,3))
     if(new Set(tickLabels).size!==ticks.length) tickLabels=ticks.map(v=>PFM.number(v))
-    const labels=series.map((s,i)=>`<span class="xlabel ${count>6&&i%2===1&&i!==count-1?'minor':''}" style="left:${x(i)}%">T${+s.month.slice(-2)}</span>`).join('')
+    const crossesYear=series[0].month.slice(0,4)!==series.at(-1).month.slice(0,4)
+    const labels=series.map((s,i)=>{
+      const [year,month]=s.month.split('-')
+      const label=language==='en'?new Date(+year,+month-1,1).toLocaleString('en',{month:'short'}):'T'+Number(month)
+      const minor=count>6 && i!==count-1 && (i%2===1 || i===count-2)
+      const showYear=crossesYear && (i===0 || i===count-1)
+      return `<span class="xlabel ${minor?'minor':''}" style="left:${x(i)}%">${label}${showYear?' <small>'+year+'</small>':''}</span>`
+    }).join('')
     return `<div class="plot" style="--curve:${color};--label:${Math.max(43,Math.max(...tickLabels.map(s=>s.length))*7+8)}px">
       ${ticks.map((v,i)=>`<div class="grid-line" style="top:${y(v)}%"><span>${tickLabels[i]}</span></div>`).join('')}
       ${goal?`<div class="goal-line" style="top:${y(goal)}%" title="${t("Mục tiêu {0}", money(goal))}"></div>`:''}
@@ -2237,12 +2370,12 @@ th{font-weight:550}
   }
   function trend({data,month,count,hidden,metric='net',page,goalYear}){
     const metrics={net:t("Tài sản ròng"),assets:t("Tổng tài sản"),debt:t("Nợ phải trả")}
-    const year=goalYear||month.slice(0,4)
+    const year=page==='goals'&&goalYear?goalYear:month.slice(0,4)
     const series=page==='goals'?Model.series(data,year+'-12',12):Model.series(data,month,count)
     const values=series.map(s=>s[metric])
     const goal=metric==='net' && data.goals[year]
     return `<section class="panel trend"><div class="panel-head"><h2>${t("Biến động tài sản")}</h2>
-      <div class="period" role="group" aria-label="${t("Khoảng thời gian")}">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${t("{0} tháng", n)}">${n}${language==='en'?'M':'T'}</button>`).join('')}</div></div>
+      ${page==='goals'?'':`<div class="period" role="group" aria-label="${t("Khoảng thời gian")}">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${t("{0} tháng", n)}">${n}${language==='en'?'M':'T'}</button>`).join('')}</div>`}</div>
       <div class="legend">
       ${page==='goals'?`<span class="metric"><i></i>${t("Tài sản ròng")}</span>`:
         `<label class="metric"><i></i><select id="metric" aria-label="${t("Chỉ số biểu đồ")}">${Object.entries(metrics).map(([k,n])=>`<option value="${k}" ${metric===k?'selected':''}>${n}</option>`).join('')}</select>${icon('down',14)}</label>`}
@@ -2330,16 +2463,21 @@ th{font-weight:550}
 </script>
   <script>
 (() => {
-  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
+  const {t,language} = globalThis.FinoraLocale ?? require('./locale.js')
   const {icon,money,compact,pct,categories,monthText}=PFM
   const {previous,totals,progress,change,shiftMonth}=Model
   const palette={bank:'#008360',stock:'#81bbae',gold:'#e8ad52',fund:'#758ac3',cash:'#d97b60',loan:'#b1b4a4',property:'#9a7aa9',other:'#417392',debt:'#bd503b'}
   for(const [k,color] of Object.entries(palette)) categories[k].color=color
   const symbol=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><path fill="currentColor" d="M1 32 10 6Q11 3 14 3H36L32 11H18L11 32ZM15 26 19 15H31L27 22H21L19 26Z"/></svg>`
   const pageTitles={overview:t("Tổng quan tài sản"),assets:t("Danh sách tài sản"),goals:t("Mục tiêu tài chính"),history:t("Lịch sử cập nhật")}
+  function homeLink(){
+    const offline=globalThis.location?.protocol==='file:'
+    const label=offline?t("Tổng quan"):t("Trang chủ Finora")
+    return `<a class="logo" href="${offline?'#overview':language==='en'?'/en/':'/'}" aria-label="${label}">${symbol}Finora</a>`
+  }
   function header({page,hidden}){
     const links={overview:['grid',t("Tổng quan")],assets:['wallet',t("Tài sản")],history:['history',t("Lịch sử")],goals:['target',t("Mục tiêu")]}
-    return `<div class="wrap topbar"><a class="logo" href="#overview">${symbol}Finora</a>
+    return `<div class="wrap topbar">${homeLink()}
       <nav aria-label="${t("Điều hướng chính")}">${Object.entries(links).map(([k,[symbol,label]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(symbol,21)}${label}</a>`).join('')}</nav>
       <div class="controls">
         <button type="button" class="icon-btn app-language" data-action="language"
@@ -2349,12 +2487,16 @@ th{font-weight:550}
         <button class="data-menu" aria-label="${t("Dữ liệu")}" data-action="data">${icon('database',17)}<span>${t("Dữ liệu")}</span>${icon('down',15)}</button>
       </div></div>`
   }
-  function heading({page,month,snapshot,data}){
+  function heading({page,month,snapshot,data,goalYear=month.slice(0,4)}){
     const label=snapshot&&month<PFM.now?t("Sửa số dư"):t("Cập nhật tài sản")
     const edit=page==='history'?data.snapshots.length>0:page!=='goals'&&snapshot
     return `<div class="heading"><h1>${pageTitles[page]}</h1>
       <div class="toolbar">
-      ${page==='history'?'':`<div class="stepper">
+      ${page==='goals'?`<div class="stepper annual">
+        <button data-action="changeYear" data-key="-1" aria-label="${t('Năm trước')}" ${goalYear==='1900'?'disabled':''}>${icon('chevron-left',17)}</button>
+        <strong aria-live="polite">${goalYear}</strong>
+        <button data-action="changeYear" data-key="1" aria-label="${t('Năm sau')}" ${goalYear==='9999'?'disabled':''}>${icon('chevron-right',17)}</button>
+      </div>`:page==='history'?'':`<div class="stepper">
         <button data-action="jump" data-key="-1" aria-label="${t("Tháng trước")}" ${month==='1900-01'?'disabled':''}>${icon('chevron-left',17)}</button>
         <button data-action="month">${monthText(month)}${icon('down',15)}</button>
         <button data-action="jump" data-key="1" aria-label="${t("Tháng sau")}" ${month==='9999-12'?'disabled':''}>${icon('chevron-right',17)}</button>
@@ -2434,7 +2576,7 @@ th{font-weight:550}
     <button class="btn primary" data-action="edit">${icon('plus',17)}${prev?t("Dùng lại danh sách cũ"):t("Thêm khoản đầu tiên")}</button>
     <button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">${t("Về tháng đã lưu gần nhất")}</button></section>`
   }
-  globalThis.Overview={header,heading,summary,empty}
+  globalThis.Overview={hills,homeLink,header,heading,summary,empty}
 })()
 
 </script>
@@ -2555,7 +2697,7 @@ th{font-weight:550}
         <div class="ed-comparison"></div>`;
       row.querySelector('.ed-name').value = item.name;
       row.querySelector('select').value = item.category;
-      row.querySelector('.ed-value').value = String(item.value);
+      row.querySelector('.ed-value').value = NumericInput.display(item.value);
       Holdings.configure(row,item.pricing,true);
       updateSymbol(row);
       refreshRow(row);
@@ -2865,6 +3007,7 @@ th{font-weight:550}
       row.scrollIntoView({ block: 'nearest' });
     };
     NumericInput.bind(rows);
+    NumericInput.bindMoney(rows);
     function updateRow({target,isComposing}) {
       if(isComposing || NumericInput.isComposing(target))return;
       target.removeAttribute('aria-invalid');
@@ -3022,12 +3165,12 @@ th{font-weight:550}
     const net=yearSnapshot?totals(yearSnapshot).net:null
     const ratio=progress(net,goal)
     const years=[...new Set([...Object.keys(data.goals),...data.snapshots.map(s=>s.month.slice(0,4))])].sort((a,b)=>b.localeCompare(a))
-    const target=`<section class="panel target"><div class="panel-head"><h2>${t("Mục tiêu năm {0}", year)}</h2>${goal?action('goal',t("Sửa mục tiêu"),'pen',`data-key="${year}"`):''}</div>
-      ${goal?`<strong class="balance">${amount(goal,hidden)}</strong>
+    const target=`<section class="panel target"><div class="goal-banner">${Overview.hills()}<div class="panel-head"><h2>${t("Mục tiêu năm {0}", year)}</h2>${goal?action('goal',t("Sửa mục tiêu"),'pen',`data-key="${year}"`):''}</div>
+      ${goal?`<strong class="balance">${amount(goal,hidden)}</strong></div>
       ${!yearSnapshot?`<p>${t("Cập nhật tài sản trong tháng để xem tiến độ.")}</p>`:hidden?'':`<div class="progress-text"><span>${t("Tài sản ròng")} · ${monthText(yearMonth)}</span><strong>${money(net)}</strong></div><div class="progress-text"><span>${t("Đã đạt")}</span><strong>${pct(ratio)}</strong></div>
       <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
       <div class="progress-text">${net===goal?`<strong>${t("Đã đạt mục tiêu")}</strong>`:`<span>${net>goal?t("Vượt mục tiêu"):t("Còn thiếu")}</span><strong>${money(Math.abs(goal-net))}</strong>`}</div>`}`:
-      `<p>${t("Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.")}</p><button data-action="goal" data-key="${year}" class="btn primary">${t("Đặt mục tiêu")}</button>`}
+      `</div><p>${t("Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.")}</p><button data-action="goal" data-key="${year}" class="btn primary">${t("Đặt mục tiêu")}</button>`}
       </section>`
     const rows=years.map(y=>{
       const last=data.snapshots.findLast(s=>s.month.startsWith(y))
@@ -3811,6 +3954,7 @@ th{font-weight:550}
   const $=selector=>document.querySelector(selector)
   const popup=$('#popup')
   NumericInput.bind(popup)
+  NumericInput.bindMoney(popup)
   const blank=()=>({version:1,demo:false,snapshots:[],goals:{}})
   const latest=data=>data.snapshots.at(-1)?.month || now
   const pageKey=()=>Object.hasOwn(Views.pages,location.hash.slice(1))?location.hash.slice(1):'overview'
@@ -3870,6 +4014,11 @@ th{font-weight:550}
       input.placeholder=t("Tìm theo tên khoản")
       input.setAttribute('aria-label',input.placeholder)
       const normalize=value=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d')
+      const noResults=document.createElement('p')
+      noResults.className='empty'
+      noResults.hidden=true
+      noResults.textContent=t("Không tìm thấy khoản phù hợp.")
+      table.parentElement.after(noResults)
       input.oninput=()=>{
         const query=normalize(input.value.trim())
         let count=0
@@ -3877,6 +4026,7 @@ th{font-weight:550}
           row.hidden=!normalize(row.dataset.name).includes(query)
           if(!row.hidden)count++
         }
+        noResults.hidden=count!==0
         $('#asset-count').textContent=t("{0} khoản",count)
       }
       table.parentElement.before(input)
@@ -3887,8 +4037,11 @@ th{font-weight:550}
         for(const cell of row.cells) cell.dataset.label=labels[cell.cellIndex]
       }
     }
-    $('#footer').innerHTML=`<span>Finora 1.2</span>
-      <button class="link" data-action="data">${data.demo?t("Quản lý dữ liệu mẫu"):t("Sao lưu dữ liệu")}</button>`
+    $('#footer').innerHTML=`<div class="wrap footer-bar">
+      <div class="footer-brand">${Overview.homeLink()}<small>v1.3</small></div>
+      <button data-action="about">${icon("info",18)}${t("Giới thiệu & liên lạc")}</button>
+      <button data-action="data">${icon(data.demo?"database":"download",18)}${data.demo?t("Quản lý dữ liệu mẫu"):t("Sao lưu dữ liệu")}</button>
+    </div>`
   }
   function navigate(page,filter=''){
     state.page=page
@@ -3975,7 +4128,7 @@ th{font-weight:550}
     dialog((t("Mục tiêu năm")+" ")+year,`<form id="goal-form">
       <p>${t("Nhập giá trị tài sản ròng bạn muốn đạt được vào cuối năm {0}.{1}", year, data.demo?(" "+t("Bạn đang dùng dữ liệu mẫu.")):'')}</p>
       <label for="amount">${t("Giá trị mục tiêu (₫)")}</label>
-      <input id="amount" inputmode="numeric" autocomplete="off" placeholder="${t("Ví dụ 2.000.000.000")}" required value="${data.goals[year]??''}">
+      <input id="amount" inputmode="numeric" autocomplete="off" placeholder="${t("Ví dụ 2.000.000.000")}" required value="${NumericInput.display(data.goals[year]??'')}">
       <div class="popup-foot"><button type="button" class="btn" data-action="close">${t("Hủy")}</button><button class="btn primary">${t("{0} Lưu mục tiêu", icon('check',18))}</button></div></form>`)
     const input=$('#amount')
     input.select()
@@ -3991,6 +4144,7 @@ th{font-weight:550}
     data=next
     if(popup.open)popup.close()
     state.month=latest(data)
+    state.goalYear=state.month.slice(0,4)
     state.filter=''
     navigate('overview')
   }
@@ -4151,6 +4305,10 @@ th{font-weight:550}
       try{localStorage.setItem('finora.hidden',state.hidden?'1':'0')}catch{}
       render()
     },
+    about:()=>dialog(t("Giới thiệu Finora"),`
+      <p>${t("Finora giúp bạn theo dõi tài sản và nợ bằng VND, so sánh tài sản ròng theo tháng và đặt mục tiêu cuối năm.")}</p>
+      <h3>${t("Liên lạc")}</h3>
+      <p>${t("Mọi thắc mắc hoặc góp ý, xin liên lạc qua email")} <a class="link" href="mailto:finora@gmail.com">finora@gmail.com</a>.</p>`),
     explain:()=>dialog(t("Phân bổ tài sản"),`<p>${t("Tỷ trọng từng nhóm bằng giá trị của nhóm chia cho tổng tài sản. Khoản cho vay được tính vào tài sản. Nợ phải trả chỉ được trừ khi tính tài sản ròng.")}</p>`),
     edit:key=>edit(key||state.month), start, data:dataMenu,pickImport,
     editItem:key=>edit(state.month,key),
@@ -4181,6 +4339,11 @@ th{font-weight:550}
       $('.switch [aria-pressed="true"]').focus({preventScroll:true})
     },
     goal:key=>goal(key||state.month.slice(0,4)),
+    changeYear:key=>{
+      state.goalYear=String(Number(state.goalYear)+Number(key))
+      render()
+      document.querySelector('.annual [data-key="'+key+'"]:enabled')?.focus({preventScroll:true})
+    },
     goalYear:key=>{state.goalYear=key;render();$('.goal-year-button[aria-pressed="true"]')?.focus({preventScroll:true})},
     delete:key=>confirmAction(t("Xóa bản cập nhật?"),t("Toàn bộ khoản đã lưu trong {0} sẽ bị xóa. Các tháng khác được giữ nguyên.", monthText(key)),t("Xóa tháng"),()=>{
       const next={...data,snapshots:data.snapshots.filter(s=>s.month!==key)}

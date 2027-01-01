@@ -55,13 +55,13 @@ test('Finora HTTP API with SQLite and Better Auth', async t => {
 
   await t.test('only public assets and public configuration are served', async () => {
     for (const [path, asset] of [
-      ['/','/landing.html'], ['/app','/index.html'], ['/app?connect=google','/index.html']
+      ['/app','/index.html'], ['/app?connect=google','/index.html']
     ]) {
       const response = await get(path)
       assert.equal(response.status, 200, path)
       assert.equal(await response.text(), await (await get(asset)).text(), path)
     }
-    for (const file of ['landing.html','landing.css','landing.js','growth.png','locale.js']) {
+    for (const file of ['landing.css','landing.js','growth.png','locale.js']) {
       const response = await get('/' + file)
       assert.equal(response.status, 200)
       if (file === 'growth.png') assert.match(response.headers.get('content-type'), /^image\/png/)
@@ -71,6 +71,38 @@ test('Finora HTTP API with SQLite and Better Auth', async t => {
     for (const path of ['/.env', '/auth.mjs', '/server.mjs', '/package.json', '/data/finora.sqlite']) {
       assert.equal((await get(path)).status, 404, path)
     }
+  })
+
+  await t.test('public search pages, language variants and indexing rules', async () => {
+    const home = 'https://taichinhrorang.ai.studio/'
+    for (const [path,lang,heading,label] of [
+      ['/','vi','Rõ tài chính, vững tương lai','Theo dõi tài sản ròng theo tháng'],
+      ['/en/','en','Know your worth. Own your future.','Track your net worth each month']
+    ]) {
+      const response = await get(path)
+      assert.equal(response.status,200)
+      assert.equal(response.headers.get('x-robots-tag'),null)
+      const html = await response.text()
+      assert.ok(html.includes('<html lang="' + lang + '">'))
+      assert.ok(html.includes('rel="canonical" href="' + home + path.slice(1) + '"'))
+      assert.ok(html.includes('hreflang="en" href="' + home + 'en/"'))
+      assert.ok(html.includes('hreflang="vi" href="' + home + '"'))
+      assert.equal(html.match(/<h1>(.*?)<\/h1>/)[1].replace(/<[^>]+>/g,''),heading)
+      assert.equal(html.match(/<div class="eyebrow"[^>]*>([^<]+)/)[1],label)
+      assert.ok(html.includes('href="/app"'))
+      assert.equal(JSON.parse(html.split('application/ld+json">')[1].split('</script>')[0])['@type'],'WebApplication')
+    }
+    assert.equal((await get('/?lang=en&utm_source=test')).headers.get('location'),'/en/?utm_source=test')
+    const redirect = await get('/landing.html?utm_source=test')
+    assert.equal(redirect.status,301)
+    assert.equal(redirect.headers.get('location'),'/?utm_source=test')
+    for (const path of ['/app','/index.html','/Finora.html']) {
+      assert.equal((await get(path)).headers.get('x-robots-tag'),'noindex')
+    }
+    assert.ok((await (await get('/robots.txt')).text()).includes(home + 'sitemap.xml'))
+    const xml = await (await get('/sitemap.xml')).text()
+    assert.deepEqual([...xml.matchAll(/<loc>([^<]+)/g)].map(m=>m[1]),[home,home + 'en/'])
+    assert.equal((await get('/growth.webp')).headers.get('content-type'),'image/webp')
   })
 
   await t.test('anonymous clients cannot read or write a profile', async () => {

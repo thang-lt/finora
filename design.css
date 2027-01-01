@@ -83,7 +83,6 @@ h2{font-weight:650;letter-spacing:-.025em}
 .hit i{border-width:2px;width:8px;height:8px}
 .plot{min-height:165px}
 .hit.last i,.hit:is(:hover,:focus) i{width:12px;height:12px}
-#footer span{color:#5b7067}
 .ed-modal,.ed-confirm{--ed-primary:var(--green);--ed-border:var(--line);--ed-muted:#50635b;color:var(--ink)}
 .ed-totals,.switch,th,.ed-row input:focus,.ed-category select:focus{background:#f5f8f5}
 .ed-totals strong{color:var(--ink)}
@@ -292,3 +291,67 @@ th{font-weight:550}
 #popup .version-filter [aria-pressed=true]{color:#fff;background:var(--green)}
 #popup [hidden]{display:none}
 #popup #recover-one{margin-top:12px}
+
+.annual strong{align-self:center;min-width:84px;text-align:center}
+.annual button,.target .icon-btn,.goal-year-row .icon-btn,.goal-year-button{min-width:44px;min-height:44px;align-items:center}
+.target{overflow:hidden}
+.goal-banner{position:relative;isolation:isolate;background:#e2faef;margin:calc(-1 * var(--pad));margin-bottom:0;padding:var(--pad)}
+.goal-banner .landscape{width:36%;max-height:75%}
+.goal-banner .panel-head{justify-content:flex-start;gap:8px}
+.goal-banner .balance{display:block;margin:6px 0 0;font-size:clamp(20px,2vw,29px);overflow-wrap:anywhere}
+.target .progress-text{flex-wrap:wrap;gap:4px 10px}
+.target .progress-text strong{margin-left:auto}
+.target .progress-text:has(+.bar) strong{font-size:23px;color:var(--green-hover)}
+.goal-year-row[aria-selected=true] th{background:inherit}
+@media(max-width:760px){
+  [data-page=goals] .heading{display:flex;flex-wrap:wrap;align-items:center}
+  .annual strong{min-width:48px}
+  .goal-banner .balance{font-size:20px}
+  .goal-banner .landscape{width:29%}
+}
+
+.plot{color:#495f57;font-size:12px;margin-inline-end:16px}
+.plot:has(.xlabel small){margin-bottom:48px}
+.xlabel{top:calc(100% + 12px);bottom:auto;text-align:center}
+.xlabel small{display:block;font-size:11px;font-weight:600;color:var(--green-hover)}
+.period button{min-height:34px;min-width:42px}
+.period [aria-pressed=true]{background:var(--green-hover);color:white}
+@media(max-width:760px){
+  .trend .panel-head{flex-wrap:wrap;gap:8px}
+  .period button{min-width:44px;min-height:44px}
+  .plot .minor{display:none}
+  .plot{margin-inline-start:max(48px,var(--label))}
+  .legend{flex-wrap:wrap}
+}
+
+[data-page=assets] .name,[data-page=assets] td strong{font-weight:650}
+[data-page=assets] [data-action=editItem]{color:var(--green-hover);background:#eff8f3}
+[data-page=assets] [data-action=editItem]:hover{background:#d7f2e5}
+[data-page=assets] .empty{padding:28px var(--pad)}
+@media(max-width:700px){
+  [data-page=assets] tbody tr{padding-block:14px;gap:7px 6px}
+  [data-page=assets] tbody td:nth-child(3){font-size:14px}
+  [data-page=assets] .pricing-note{font-weight:400;line-height:1.5}
+  [data-page=assets] .picker select{min-height:44px}
+  [data-page=assets] tbody .icon-btn{border-radius:50%}
+}
+
+[data-page=history] [data-action=open]{min-height:44px;align-items:center;font-weight:700;font-size:15px}
+[data-page=history] tbody td:nth-child(4) strong{font-weight:700;font-size:15px}
+[data-page=history] [data-action=delete]{color:#a84235;margin-left:6px}
+[data-page=history] [data-action=delete]:hover{background:#fff0ed}
+[data-page=history] tbody .icon-btn{width:44px;height:44px}
+@media(max-width:700px){
+  [data-page=history] tbody tr{gap:3px 8px;padding-block:6px 12px}
+  [data-page=history] tbody td:nth-child(4){margin-top:3px}
+  [data-page=history] tbody td:nth-child(4)::before{font-weight:600;color:var(--ink)}
+  [data-page=history] .delta{font-weight:600;font-size:13px}
+  [data-page=history] .panel-head .link{align-items:center;min-height:44px}
+}
+
+@media(min-width:701px) and (max-width:920px){
+  #main :is(td,th){padding-inline:7px;font-size:13px}
+  #main .spark{width:76px}
+  #main[data-page=overview] .share .bar{width:42px}
+  [data-page=history] [data-action=open],[data-page=history] tbody td:nth-child(4) strong{font-size:14px}
+}

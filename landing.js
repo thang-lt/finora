@@ -1,4 +1,14 @@
 const select = selector => document.querySelector(selector)
+// A preview server may still have the previous asset list loaded.
+for (const image of document.querySelectorAll('.sculpture img')) {
+  function usePng() {
+    image.removeEventListener('error', usePng)
+    image.src = new URL('growth.png', image.src).href
+  }
+  image.addEventListener('error', usePng)
+  // This deferred script can run after the image request has already failed.
+  if (image.complete && !image.naturalWidth) usePng()
+}
 const language = select('#language')
 const menu = select('#menu')
 const motion = select('#motion')
@@ -72,32 +82,50 @@ bars.forEach((bar, i) => {
   }
 })
 
-const translations = [...document.querySelectorAll('[data-en]')]
-translations.forEach(node => node.dataset.vi = node.textContent)
+const offline = location.protocol === 'file:'
+const staticLanding = !!select('a[href="Finora.html"]')
+if (staticLanding && !offline) {
+  document.querySelectorAll('a[href="Finora.html"]').forEach(link => link.href = '/app')
+}
+const translations = [...document.querySelectorAll('[data-en]:not(meta)')]
+const description = select('meta[name="description"]')
+if (staticLanding) {
+  translations.forEach(node => node.dataset.vi = node.textContent)
+  description.dataset.vi = description.content
+}
+
 function setLanguage(lang) {
   const en = lang === 'en'
   document.documentElement.lang = lang
-  document.title = en ? 'Finora · Personal finance' : 'Finora · Quản lý tài sản cá nhân'
   language.setAttribute('aria-label', en ? 'Chuyển sang tiếng Việt' : 'Switch to English')
   motion.setAttribute('aria-label', en ? 'Pause animation' : 'Tạm dừng chuyển động')
   select('#language b').textContent = lang.toUpperCase()
-  translations.forEach(node => node.textContent = node.dataset[lang])
+  if (staticLanding) {
+    translations.forEach(node => node.textContent = node.dataset[lang])
+    description.content = description.dataset[lang]
+  }
+  try {
+    localStorage.setItem('finora.landing.lang', lang)
+  } catch {
+    if (!offline) document.querySelectorAll('a[href="/app"]').forEach(link => link.href = '/app?lang=' + lang)
+  }
   updateDemo()
 }
+
 function restoreLanguage() {
-  try {
-    const preferred = localStorage.getItem('finora.landing.lang')
-    if (preferred === 'en' || preferred === 'vi') setLanguage(preferred)
-  } catch { /* Storage can be unavailable for local files. */ }
+  let lang = document.documentElement.lang
+  if (staticLanding) {
+    try { lang = localStorage.getItem('finora.landing.lang') || lang } catch { /* Local file. */ }
+  }
+  setLanguage(lang === 'en' ? 'en' : 'vi')
 }
 restoreLanguage()
 addEventListener('pageshow', event => {
   if (event.persisted) restoreLanguage()
 })
-language.onclick = () => {
-  const lang = document.documentElement.lang === 'vi' ? 'en' : 'vi'
-  setLanguage(lang)
-  try { localStorage.setItem('finora.landing.lang', lang) } catch { /* Session only. */ }
+if (staticLanding) language.onclick = event => {
+  event.preventDefault()
+  setLanguage(document.documentElement.lang === 'vi' ? 'en' : 'vi')
 }
 
 function showMenu(open) {
@@ -119,9 +147,6 @@ document.addEventListener('focusin', event => {
 })
 matchMedia('(max-width:850px)').addEventListener('change', () => showMenu(false))
 
-if (location.protocol !== 'file:') {
-  document.querySelectorAll('[href="Finora.html"]').forEach(link => link.href = '/app')
-}
 const art = select('.art')
 if (matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
   document.addEventListener('pointermove', event => {

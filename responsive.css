@@ -67,7 +67,13 @@
   .heading-title{justify-content:space-between}
   .month svg:last-child{margin:0}
   .btn{font-size:14px}
-  #footer{flex-wrap:wrap}
+  .footer-bar{gap:12px}
+}
+@media(max-width:640px){
+  .footer-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px 0;padding:10px 0 16px}
+  .footer-brand{grid-column:1/-1;margin:auto}
+  #footer button{flex-direction:column;gap:5px;font-size:13px;padding:4px;text-wrap:balance}
+  #footer [data-action=data]{border:0;border-left:1px solid #ffffff30;border-radius:0;padding:4px}
 }
 @media(max-width:560px){
   :root{--pad:15px;--gap:12px}
@@ -115,7 +121,6 @@
   .cat .tile{width:28px;height:28px;border-radius:8px}
   .share .bar{display:none}
   #popup{padding:19px}
-  #footer{font-size:12px}
   .popup-head h2{font-size:19px}
 }
 @media(max-width:400px){

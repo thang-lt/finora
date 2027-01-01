@@ -9,6 +9,7 @@
 *{box-sizing:border-box}
 .sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 body,h1,h2,p{margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body:has(dialog[open]){overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button,select,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -25,10 +26,10 @@ strong{font-weight:650}
 #top{background:white;border-bottom:1px solid var(--line)}
 .topbar,.logo,nav,nav a,.controls,.data-menu,.toolbar,.heading,.heading-title,.btn,.demo,
 .stat-label,.comparison,.achievement,.panel-head,.legend,.legend span,.metric,.picker,.link,.cat,.share,
-#footer,#footer span,.popup-head,.popup-foot,.year,.month-foot,.month-foot span,.option,.progress-text{
+.footer-bar,.footer-brand,.popup-head,.popup-foot,.year,.month-foot,.month-foot span,.option,.progress-text{
   display:flex;align-items:center
 }
-.topbar,.panel-head,.heading,#footer,.popup-head,.month-foot,.progress-text{justify-content:space-between}
+.topbar,.panel-head,.heading,.popup-head,.month-foot,.progress-text{justify-content:space-between}
 .topbar{height:76px;gap:20px}
 .logo{font-size:27px;letter-spacing:-1.25px;gap:8px;font-weight:750}
 nav{height:100%;gap:clamp(18px,2.5vw,42px)}
@@ -150,9 +151,19 @@ tbody tr:hover{background:#fbfaff}
 .share .bar{width:75px;height:6px}
 .spark{width:100px;height:30px}
 .name{max-width:300px;overflow-wrap:anywhere;white-space:normal}
-#footer{padding:23px 0 32px;font-size:13px;color:var(--muted);gap:12px}
-#footer span{gap:7px}
-#footer .link{font-size:13px}
+#main{margin-bottom:calc(var(--gap) * 1.5)}
+#footer{margin-top:auto;background:#103b32;color:#f5fff9;--accent:#85efc4}
+.footer-bar{gap:24px;padding:20px 0}
+.footer-brand{gap:12px;margin-right:auto}
+.footer-brand small{font-size:12px;color:#bdd7ce;border-left:1px solid #ffffff40;padding-left:12px}
+#footer .logo{font:750 22px/1 system-ui,sans-serif;letter-spacing:-1px;color:inherit;height:44px;gap:6px}
+#footer .logo svg{width:25px;height:25px;color:var(--accent)}
+#footer button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;font-weight:600}
+#footer button svg{color:var(--accent)}
+#footer [data-action=data]{border:1px solid #85efc45c;border-radius:12px;padding:0 16px}
+#footer [data-action=data]:hover{background:#ffffff12}
+#footer :is(a,button):hover{color:var(--accent)}
+#footer :focus-visible{outline-color:var(--accent)}
 .target .balance{margin:22px 0}
 .progress-text{margin-top:20px;color:#575971;gap:10px}
 .progress-text strong{color:var(--ink)}
@@ -222,7 +233,7 @@ tbody tr:hover{background:#fbfaff}
 .group-trend .plot{min-height:clamp(170px,30vh,255px);margin-block:38px 50px}
 .group-footer{border-top:1px solid var(--line);padding-top:17px;justify-content:flex-end}
 #account-strip,.identity,.manual-sync,.avatar{display:flex;align-items:center;gap:9px}
-#account-strip{justify-content:space-between;padding-block:10px;border-bottom:1px solid var(--line)}
+#account-strip{justify-content:space-between;padding-block:6px;border-bottom:1px solid var(--line)}
 #account-strip button{font-size:13px;font-weight:600;color:#175749;min-height:40px}
 #account-strip .identity{text-align:left;min-width:0}
 .identity span:last-child{min-width:0}
@@ -248,7 +259,7 @@ tbody tr:hover{background:#fbfaff}
 #popup summary{cursor:pointer;color:#175749;font-weight:600}
 #popup #import-choices select{padding:8px;border:1px solid var(--line);border-radius:8px;background:white}
 @media(max-width:540px){
-  #account-strip{padding-block:6px;gap:5px}
+  #account-strip{padding-block:4px;gap:5px}
   #account-strip .manual-sync{padding:7px 9px;font-size:12px;gap:5px}
   .identity{gap:6px}
   .avatar{width:27px;height:27px}

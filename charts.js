@@ -57,7 +57,14 @@
     const lines=segments(values,i=>x(i)*6,y)
     let tickLabels=ticks.map(v=>compact(v,3))
     if(new Set(tickLabels).size!==ticks.length) tickLabels=ticks.map(v=>PFM.number(v))
-    const labels=series.map((s,i)=>`<span class="xlabel ${count>6&&i%2===1&&i!==count-1?'minor':''}" style="left:${x(i)}%">T${+s.month.slice(-2)}</span>`).join('')
+    const crossesYear=series[0].month.slice(0,4)!==series.at(-1).month.slice(0,4)
+    const labels=series.map((s,i)=>{
+      const [year,month]=s.month.split('-')
+      const label=language==='en'?new Date(+year,+month-1,1).toLocaleString('en',{month:'short'}):'T'+Number(month)
+      const minor=count>6 && i!==count-1 && (i%2===1 || i===count-2)
+      const showYear=crossesYear && (i===0 || i===count-1)
+      return `<span class="xlabel ${minor?'minor':''}" style="left:${x(i)}%">${label}${showYear?' <small>'+year+'</small>':''}</span>`
+    }).join('')
     return `<div class="plot" style="--curve:${color};--label:${Math.max(43,Math.max(...tickLabels.map(s=>s.length))*7+8)}px">
       ${ticks.map((v,i)=>`<div class="grid-line" style="top:${y(v)}%"><span>${tickLabels[i]}</span></div>`).join('')}
       ${goal?`<div class="goal-line" style="top:${y(goal)}%" title="${t("Mục tiêu {0}", money(goal))}"></div>`:''}
@@ -78,12 +85,12 @@
   }
   function trend({data,month,count,hidden,metric='net',page,goalYear}){
     const metrics={net:t("Tài sản ròng"),assets:t("Tổng tài sản"),debt:t("Nợ phải trả")}
-    const year=goalYear||month.slice(0,4)
+    const year=page==='goals'&&goalYear?goalYear:month.slice(0,4)
     const series=page==='goals'?Model.series(data,year+'-12',12):Model.series(data,month,count)
     const values=series.map(s=>s[metric])
     const goal=metric==='net' && data.goals[year]
     return `<section class="panel trend"><div class="panel-head"><h2>${t("Biến động tài sản")}</h2>
-      <div class="period" role="group" aria-label="${t("Khoảng thời gian")}">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${t("{0} tháng", n)}">${n}${language==='en'?'M':'T'}</button>`).join('')}</div></div>
+      ${page==='goals'?'':`<div class="period" role="group" aria-label="${t("Khoảng thời gian")}">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${t("{0} tháng", n)}">${n}${language==='en'?'M':'T'}</button>`).join('')}</div>`}</div>
       <div class="legend">
       ${page==='goals'?`<span class="metric"><i></i>${t("Tài sản ròng")}</span>`:
         `<label class="metric"><i></i><select id="metric" aria-label="${t("Chỉ số biểu đồ")}">${Object.entries(metrics).map(([k,n])=>`<option value="${k}" ${metric===k?'selected':''}>${n}</option>`).join('')}</select>${icon('down',14)}</label>`}
