@@ -2463,7 +2463,7 @@ th{font-weight:550}
 </script>
   <script>
 (() => {
-  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
+  const {t,language} = globalThis.FinoraLocale ?? require('./locale.js')
   const {icon,money,compact,pct,categories,monthText}=PFM
   const {previous,totals,progress,change,shiftMonth}=Model
   const palette={bank:'#008360',stock:'#81bbae',gold:'#e8ad52',fund:'#758ac3',cash:'#d97b60',loan:'#b1b4a4',property:'#9a7aa9',other:'#417392',debt:'#bd503b'}
@@ -2473,7 +2473,7 @@ th{font-weight:550}
   function homeLink(){
     const offline=globalThis.location?.protocol==='file:'
     const label=offline?t("Tổng quan"):t("Trang chủ Finora")
-    return `<a class="logo" href="${offline?'#overview':'/'}" aria-label="${label}">${symbol}Finora</a>`
+    return `<a class="logo" href="${offline?'#overview':language==='en'?'/en/':'/'}" aria-label="${label}">${symbol}Finora</a>`
   }
   function header({page,hidden}){
     const links={overview:['grid',t("Tổng quan")],assets:['wallet',t("Tài sản")],history:['history',t("Lịch sử")],goals:['target',t("Mục tiêu")]}

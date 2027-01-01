@@ -20,8 +20,13 @@ function scenario(name,run,url='/app',account){
     // Mirror server.cjs locally. Never contact a live account or sync server.
     await p.route('**/*',route=>{
       const {origin,pathname}=new URL(route.request().url())
+      if (origin==='http://127.0.0.1:43817' && ['/', '/en/'].includes(pathname)) {
+        const source=require('node:fs').readFileSync('landing.html','utf8')
+        const body=require('../public-pages.cjs').renderLanding(source,pathname==='/en/')
+        return route.fulfill({contentType:'text/html; charset=utf-8',body})
+      }
       const file=({'/':'landing.html','/app':'index.html'})[pathname] || pathname.slice(1)
-      if(origin!=='http://127.0.0.1:43817'|| !/^[\w-]+\.(html|css|js|png)$/.test(file))
+      if(origin!=='http://127.0.0.1:43817'|| !/^[\w-]+\.(html|css|js|png|webp)$/.test(file))
         return route.fulfill({status:404})
       return route.fulfill({path:file})
     })
@@ -80,6 +85,30 @@ scenario('Header and footer logos return to the landing page',async p=>{
     }
   }
 })
+scenario('English search page connects to the English app and back',async p=>{
+  assert.match(await p.title(),/net worth/)
+  assert.match(await p.locator('meta[name="description"]').getAttribute('content'),/Track cash/)
+  await p.locator('a[href="/app"]').first().click()
+  await p.waitForSelector('#main button')
+  assert.equal(await p.getAttribute('html','lang'),'en')
+  await p.locator('.logo').first().click()
+  await p.waitForSelector('#features')
+  assert.equal(new URL(p.url()).pathname,'/en/')
+},'/en/')
+scenario('Landing artwork falls back to PNG when WebP is unavailable',async p=>{
+  const images=p.locator('.sculpture img')
+  const sources=()=>images.evaluateAll(async nodes=>Promise.all(nodes.map(async image=>{
+    await image.decode()
+    return new URL(image.currentSrc).pathname
+  })))
+  assert.deepEqual(await sources(),['/growth.webp','/growth.webp'])
+  await p.route('**/growth.webp',route=>route.fulfill({status:404}))
+  for(const path of ['/','/en/']){
+    await p.goto(path)
+    await p.waitForFunction(()=>document.querySelectorAll('.sculpture img[src$="growth.png"]').length===2)
+    assert.deepEqual(await sources(),['/growth.png','/growth.png'])
+  }
+},'/')
 scenario('Landing opens app',async p=>{
   await p.locator('a[href^="/app"]:visible').first().click()
   await p.waitForSelector('#main button')

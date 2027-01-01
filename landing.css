@@ -30,7 +30,7 @@ nav a:hover,.preview:hover,button:hover { color:var(--green) }
 .eyebrow:before { content:""; width:8px; height:8px; background:#0aac78; box-shadow:0 0 0 5px #0aac781a; border-radius:50%; margin-left:5px }
 h1,h2,strong { font-family:Arial,sans-serif; letter-spacing:-.05em; margin:0 }
 h1 { font-size:min(5.9vw,89px); line-height:1.12; margin:26px 0 22px }
-h1 em { color:var(--green); font-style:normal }
+h1 em { display:block; color:var(--green); font-style:normal }
 :lang(en) h1 { font-size:min(5.55vw,84px) }
 p { font-size:clamp(17px,1.38vw,21px); line-height:1.58; color:#50605b; max-width:26em; margin:0 }
 .actions { margin-top:36px; gap:30px }
@@ -64,7 +64,7 @@ p { font-size:clamp(17px,1.38vw,21px); line-height:1.58; color:#50605b; max-widt
 article { gap:17px; justify-content:center; padding:0 8px }
 article+article { border-left:1px solid #172b231f }
 article svg { background:#e1f5eb; width:54px; height:54px; padding:13px; border-radius:16px; color:var(--green); flex:none }
-h3 { font-size:19px; letter-spacing:-.5px; margin:0 0 4px }
+#features h2 { font-size:19px; letter-spacing:-.5px; margin:0 0 4px }
 article p { font-size:14px }
 #demo { display:grid; grid-template-columns:1fr 1fr; gap:8%; align-items:center; padding:100px 4% }
 h2 { font-size:clamp(40px,4vw,64px); line-height:1.1; margin:24px 0 }

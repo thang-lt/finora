@@ -6,8 +6,10 @@ import {fromNodeHeaders, toNodeHandler} from 'better-auth/node'
 import {createAuth} from './auth.mjs'
 import {createProfiles} from './profiles.mjs'
 
+import {servePublicPage} from './public-pages.cjs'
+
 const assets = new Set([
-  'landing.html','landing.css','landing.js','growth.png',
+  'landing.css','landing.js','growth.png',
   'index.html','Finora.html','style.css','responsive.css','editor.css','design.css','holdings.css',
   'locale.js','model.js','numeric-input.js','holdings.js','storage.js','shared.js','charts.js','overview.js',
   'editor.js','views.js','local.js','cloud.js','sync.js','sync-ui.js','import-ui.js','app.js'
@@ -48,8 +50,9 @@ export function createServer({db,auth,origin}) {
       res.end(JSON.stringify(body))
     }
     try {
+      if (await servePublicPage(req,res)) return
       const path = req.url.split('?')[0]
-      const file = path === '/' ? 'landing.html' : path === '/app' ? 'index.html' : path.slice(1)
+      const file = path === '/app' ? 'index.html' : path.slice(1)
       if (assets.has(file)) {
         if (!['GET','HEAD'].includes(req.method)) return reply(405)
         const bytes = await readFile(new URL(file,import.meta.url))
