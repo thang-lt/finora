@@ -48,7 +48,7 @@
   function rangePicker(id,count,label){
     return `<label class="picker"><select id="${id}" aria-label="${label}">${[3,6,12].map(n=>`<option value="${n}" ${n===count?'selected':''}>${t("{0} tháng", n)}</option>`).join('')}</select>${icon('down',15)}</label>`
   }
-  function linePlot({series,values,goal,title,hidden,color='#12765b',gradient='fade'}){
+  function linePlot({series,values,goal,title,hidden,color='#008360',gradient='fade'}){
     const count=series.length
     const valid=values.filter(n=>n!=null)
     if(!valid.length || hidden) return `<div class="placeholder">${hidden?t("Đã ẩn số liệu"):t("Chưa có dữ liệu trong khoảng này")}</div>`

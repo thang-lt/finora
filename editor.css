@@ -1,5 +1,5 @@
 .ed-modal, .ed-confirm {
-  --ed-primary: #6545ed;
+  --ed-primary: var(--green);
   --ed-border: #e7e7ef;
   --ed-muted: #646679;
   --ed-pad: 24px;
@@ -36,8 +36,8 @@ body:has(.ed-modal[open]) { overflow: hidden }
 .ed-header { padding: 18px var(--ed-pad) 12px }
 .ed-header h2, .ed-confirm h3 { margin: 0; font-size: 20px; letter-spacing: -.4px }
 .ed-badge {
-  color: #6041cb;
-  background: #f2efff;
+  color: var(--green-hover);
+  background: #effaf5;
   border-radius: 12px;
   font-size: 11px;
   font-weight: 600;
@@ -64,7 +64,7 @@ body:has(.ed-modal[open]) { overflow: hidden }
   outline-offset: 1px;
 }
 .ed-icon { width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0 }
-.ed-modal button:hover:enabled { color: var(--ed-primary); background: #f4f2ff }
+.ed-modal button:hover:enabled { color: var(--ed-primary); background: #effaf5 }
 .ed-modal .ed-remove:hover { color: #bd2a47; background: #fff0f3 }
 .ed-close { margin-left: auto }
 .ed-toolbar {
@@ -127,12 +127,12 @@ body:has(.ed-modal[open]) { overflow: hidden }
 .ed-row .ed-value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums }
 .ed-row input:focus, .ed-category select:focus {
   border-color: var(--ed-primary);
-  box-shadow: 0 0 0 3px #6545ed14;
+  box-shadow: 0 0 0 3px #00836014;
 }
 .ed-row input[aria-invalid] { border-color: #d72c4c }
 .ed-actions { padding: 12px 0; justify-content: space-between }
 .ed-actions button { height: 36px; font-size: 13px; border-radius: 8px; padding: 0 9px }
-.ed-actions .ed-add { color: var(--ed-primary); background: #f7f6ff }
+.ed-actions .ed-add { color: var(--ed-primary); background: #effaf5 }
 .ed-error:not(:empty) { color: #a71c36; background: #fff0f3; padding: 10px var(--ed-pad); font-size: 13px }
 .ed-totals {
   padding: 16px var(--ed-pad);
@@ -150,7 +150,7 @@ body:has(.ed-modal[open]) { overflow: hidden }
 .ed-footer .ed-start { color: var(--ed-primary); margin-right: auto; font-size: 13px; text-align: left }
 .ed-modal .ed-button { border-radius: 10px; border: 1px solid var(--ed-border); padding: 0 18px; height: 41px }
 .ed-modal .ed-primary { background: var(--ed-primary); border-color: var(--ed-primary); color: white }
-.ed-modal .ed-primary:hover:enabled { background: #5134d0; color: white }
+.ed-modal .ed-primary:hover:enabled { background: var(--green-hover); color: white }
 .ed-confirm { width: min(400px, 90vw); padding: var(--ed-pad) }
 .ed-confirm h3 { font-size: 18px }
 .ed-confirm p { margin: 7px 0 20px; color: var(--ed-muted) }
