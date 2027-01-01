@@ -11,14 +11,22 @@ export async function createAuth(db, env=process.env) {
       url.href !== url.origin + '/' || !(url.protocol === 'https:' ||
       (url.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(url.hostname))))
     throw new Error('BETTER_AUTH_URL must be an HTTPS origin or local development origin.')
-  const trustedOrigins = [url.origin]
-  if (env.APP_URL) {
+  const isValidTrustedOrigin = candidate => {
     try {
-      const appOrigin = new URL(env.APP_URL).origin
-      if (appOrigin.startsWith('https://') || /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(appOrigin)) {
-        if (!trustedOrigins.includes(appOrigin)) trustedOrigins.push(appOrigin)
-      }
-    } catch {}
+      const parsed = new URL(candidate)
+      return parsed.protocol === 'https:' ||
+        (parsed.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(parsed.hostname))
+    } catch {
+      return false
+    }
+  }
+  const trustedOrigins = [url.origin]
+  const extraOrigins = [env.APP_URL, ...(env.TRUSTED_ORIGINS || '').split(',')]
+  for (const raw of extraOrigins) {
+    const trimmed = raw?.trim()
+    if (!trimmed || !isValidTrustedOrigin(trimmed)) continue
+    const candidateOrigin = new URL(trimmed).origin
+    if (!trustedOrigins.includes(candidateOrigin)) trustedOrigins.push(candidateOrigin)
   }
   const options = {
     appName:'Finora',
