@@ -85,8 +85,12 @@
       const add=(id,name,category,value)=>items.push({id,name,category,value:value*1e6})
       add('save',t("Tiết kiệm Vietcombank"),'bank',values.bank-80)
       add('acc',t("Tài khoản Techcombank"),'bank',80)
-      add('stocks',t("Danh mục cổ phiếu"),'stock',values.stock)
-      items.at(-1).pricing={quantity:'5000',unit:'share',unitPrice:values.stock*200}
+      const hpg = Math.round(values.stock * .6)
+      const vic = values.stock - hpg
+      add('hpg','HPG','stock',hpg)
+      items.at(-1).pricing={quantity:'1000',unit:'share',unitPrice:hpg*1000}
+      add('vic','VIC','stock',vic)
+      items.at(-1).pricing={quantity:'1000',unit:'share',unitPrice:vic*1000}
       add('gold',t("Vàng tích lũy"),'gold',values.gold)
       items.at(-1).pricing={quantity:'20',unit:'chi',unitPrice:values.gold*50000}
       add('fund',t("Quỹ đầu tư"),'fund',values.fund)

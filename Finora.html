@@ -2261,8 +2261,12 @@ th{font-weight:550}
       const add=(id,name,category,value)=>items.push({id,name,category,value:value*1e6})
       add('save',t("Tiết kiệm Vietcombank"),'bank',values.bank-80)
       add('acc',t("Tài khoản Techcombank"),'bank',80)
-      add('stocks',t("Danh mục cổ phiếu"),'stock',values.stock)
-      items.at(-1).pricing={quantity:'5000',unit:'share',unitPrice:values.stock*200}
+      const hpg = Math.round(values.stock * .6)
+      const vic = values.stock - hpg
+      add('hpg','HPG','stock',hpg)
+      items.at(-1).pricing={quantity:'1000',unit:'share',unitPrice:hpg*1000}
+      add('vic','VIC','stock',vic)
+      items.at(-1).pricing={quantity:'1000',unit:'share',unitPrice:vic*1000}
       add('gold',t("Vàng tích lũy"),'gold',values.gold)
       items.at(-1).pricing={quantity:'20',unit:'chi',unitPrice:values.gold*50000}
       add('fund',t("Quỹ đầu tư"),'fund',values.fund)
@@ -3331,17 +3335,55 @@ th{font-weight:550}
     })
   }
 
+  function upgradeDemoStocks(data) {
+    if (!data.demo) return data
+    let changed = false
+    const snapshots = data.snapshots.map(snapshot => {
+      const {items} = snapshot
+      const legacy = items.find(item => item.id === 'stocks' && item.category === 'stock' &&
+        ['Danh mục cổ phiếu', 'Stock portfolio'].includes(item.name))
+      if (!legacy || items.some(item => item.id === 'hpg' || item.id === 'vic')) return snapshot
+
+      changed = true
+      const hpg = {...legacy, id:'hpg', name:'HPG'}
+      const stocks = [hpg]
+      if (legacy.pricing?.quantity === '5000' && legacy.pricing.unit === 'share') {
+        const {unitPrice} = legacy.pricing
+        hpg.value = 3000 * unitPrice
+        hpg.pricing = {...legacy.pricing, quantity:'3000'}
+        stocks.push({...hpg, id:'vic', name:'VIC', value:2000 * unitPrice,
+          pricing:{...legacy.pricing, quantity:'2000'}})
+      }
+      return {...snapshot, items:items.flatMap(item => item === legacy ? stocks : [item])}
+    })
+    return changed ? {...data, snapshots} : data
+  }
+
+  function loadDemo(raw, write) {
+    if (!raw) return PFM.sample()
+    const saved = codec.fromJSON(raw)
+    const upgraded = upgradeDemoStocks(saved)
+    if (upgraded !== saved) write(codec.toJSON(upgraded))
+    return upgraded
+  }
+
   async function demo(data) {
     if (data && !data.demo) throw new Error(t("Chỉ lưu dữ liệu mẫu ở đây."))
     const raw = data && codec.toJSON(data)
     if (!canSync) {
-      if (raw) localStorage.setItem(fileDemo, raw)
-      return codec.fromJSON(localStorage.getItem(fileDemo) || codec.toJSON(PFM.sample()))
+      if (raw) {
+        localStorage.setItem(fileDemo, raw)
+        return codec.fromJSON(raw)
+      }
+      return loadDemo(localStorage.getItem(fileDemo), demoRaw => localStorage.setItem(fileDemo, demoRaw))
     }
     return access('readwrite', (row, put) => {
       if (!row) throw new Error(changed)
-      if (raw) put({...row, demoRaw:raw})
-      return row.demoRaw && !raw ? codec.fromJSON(row.demoRaw) : data || PFM.sample()
+      if (raw) {
+        put({...row, demoRaw:raw})
+        return data
+      }
+      return loadDemo(row.demoRaw, demoRaw => put({...row, demoRaw}))
     })
   }
 

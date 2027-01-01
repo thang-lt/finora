@@ -125,6 +125,25 @@ idbTest('guest transfer checks both revisions and moves version history atomical
 
 for (const protocol of ['https:', 'file:']) {
   const run = protocol === 'file:' ? test : idbTest
+  run(protocol+' updates old sample stocks in each saved month', async () => {
+    const snapshots = ['2026-04', '2026-05', '2026-06'].map((month, index) => ({month, items:[
+      {id:'stocks', name:index === 0 ? 'Stock portfolio' : 'Danh mục cổ phiếu', category:'stock',
+        value:250000000, pricing:{quantity:'5000', unit:'share', unitPrice:50000}},
+      {id:'cash', name:'Cash', category:'cash', value:123}
+    ]}))
+    const sample = {...profile(30), demo:true, snapshots}
+    const db = fixture(JSON.stringify(sample),protocol)
+    const tab = db.tab()
+    await tab.open()
+    const upgraded = await tab.demo()
+    for (const snapshot of upgraded.snapshots) {
+      assert.deepEqual(Array.from(snapshot.items, item => item.name), ['HPG', 'VIC', 'Cash'])
+      assert.equal(snapshot.items.reduce((sum, item) => sum + item.value, 0), 250000123)
+    }
+    assert.equal(upgraded.goals[2026], 30)
+    assert.deepEqual(await tab.demo(), upgraded)
+  })
+
   run(protocol+' legacy demo remains accessible and separate after personal imports', async () => {
     const sample = {...profile(30),demo:true}
     const db = fixture(JSON.stringify(sample),protocol)
