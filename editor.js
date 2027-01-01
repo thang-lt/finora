@@ -1,9 +1,10 @@
 (() => {
   'use strict';
+  const {t,language} = globalThis.FinoraLocale ?? require('./locale.js')
 
   const firstMonth = '1900-01';
   const lastMonth = '9999-12';
-  const formatMonth = month => month.slice(5) + '/' + month.slice(0, 4);
+  const formatMonth = month => language==='en' ? PFM.monthText(month) : month.slice(5) + '/' + month.slice(0, 4);
   const validMonth = month => /^\d{4}-(0[1-9]|1[0-2])$/.test(month) &&
     month >= firstMonth && month <= lastMonth;
 
@@ -18,65 +19,64 @@
     const modal = document.createElement('dialog');
     modal.className = 'ed-modal';
     modal.setAttribute('aria-labelledby', 'ed-title');
-    modal.lang = 'vi';
     modal.innerHTML = `
       <form class="ed-form" novalidate autocomplete="off">
         <header class="ed-header">
-          <h2 id="ed-title">Cập nhật tài sản</h2>
-          ${data.demo ? '<span class="ed-badge">Dữ liệu mẫu</span>' : ''}
-          <button type="button" class="ed-icon ed-close" aria-label="Đóng">${icon('x')}</button>
+          <h2 id="ed-title">${t("Cập nhật tài sản")}</h2>
+          ${data.demo ? `<span class="ed-badge">${t("Dữ liệu mẫu")}</span>` : ''}
+          <button type="button" class="ed-icon ed-close" aria-label="${t("Đóng")}">${icon('x')}</button>
         </header>
         <div class="ed-toolbar">
           <div class="ed-period">
-            <button type="button" class="ed-icon ed-prev" aria-label="Tháng trước">${icon('chevron-left', 17)}</button>
-            <label class="ed-date" title="Chọn tháng cập nhật">
+            <button type="button" class="ed-icon ed-prev" aria-label="${t("Tháng trước")}">${icon('chevron-left', 17)}</button>
+            <label class="ed-date" title="${t("Chọn tháng cập nhật")}">
               <span class="ed-month-label" aria-hidden="true"></span>
-              <input type="month" class="ed-month" aria-label="Tháng cập nhật" placeholder="YYYY-MM" min="${firstMonth}" max="${lastMonth}" required>
+              <input type="month" class="ed-month" aria-label="${t("Tháng cập nhật")}" placeholder="YYYY-MM" min="${firstMonth}" max="${lastMonth}" required>
             </label>
-            <button type="button" class="ed-icon ed-next" aria-label="Tháng sau">${icon('chevron-right', 17)}</button>
+            <button type="button" class="ed-icon ed-next" aria-label="${t("Tháng sau")}">${icon('chevron-right', 17)}</button>
           </div>
           <span class="ed-hint" aria-live="polite"></span>
           <button type="button" class="ed-review" hidden></button>
         </div>
         <div class="ed-scroll">
           <div class="ed-labels" aria-hidden="true">
-            <span>Tên khoản</span><span>Nhóm</span><span>Số dư (₫)</span>
+            <span>${t("Tên khoản")}</span><span>${t("Nhóm")}</span><span>${t("Số dư (₫)")}</span>
           </div>
           <div class="ed-rows"></div>
           <div class="ed-actions">
-            <button type="button" class="ed-add">${icon('plus', 17)} Thêm khoản</button>
-            <button type="button" class="ed-undo" hidden>Hoàn tác xóa</button>
+            <button type="button" class="ed-add">${t("{0} Thêm khoản", icon('plus', 17))}</button>
+            <button type="button" class="ed-undo" hidden>${t("Hoàn tác xóa")}</button>
           </div>
         </div>
         <div class="ed-error" role="alert"></div>
         <div class="ed-totals">
-          <div>Tổng tài sản<strong class="ed-assets"></strong><small class="ed-assets-change"></small></div>
-          <div>Nợ phải trả<strong class="ed-debts"></strong><small class="ed-debts-change"></small></div>
-          <div>Tài sản ròng<strong class="ed-net"></strong><small class="ed-net-change"></small></div>
+          <div>${t("Tổng tài sản")}<strong class="ed-assets"></strong><small class="ed-assets-change"></small></div>
+          <div>${t("Nợ phải trả")}<strong class="ed-debts"></strong><small class="ed-debts-change"></small></div>
+          <div>${t("Tài sản ròng")}<strong class="ed-net"></strong><small class="ed-net-change"></small></div>
         </div>
         <footer class="ed-footer">
           <span class="ed-draft-status" role="status"></span>
-          ${data.demo && onStart ? '<button type="button" class="ed-start">Thoát chế độ mẫu</button>' : ''}
-          <button type="button" class="ed-button ed-cancel">Hủy</button>
-          <button type="submit" class="ed-button ed-primary ed-save">${icon('check', 18)} Lưu cập nhật</button>
+          ${data.demo && onStart ? `<button type="button" class="ed-start">${t("Thoát chế độ mẫu")}</button>` : ''}
+          <button type="button" class="ed-button ed-cancel">${t("Hủy")}</button>
+          <button type="submit" class="ed-button ed-primary ed-save">${t("{0} Lưu cập nhật", icon('check', 18))}</button>
         </footer>
       </form>
       <dialog class="ed-confirm" aria-labelledby="ed-question">
-        <h3 id="ed-question">Bỏ các thay đổi chưa lưu?</h3>
-        <p>Các chỉnh sửa của tháng này sẽ bị mất.</p>
+        <h3 id="ed-question">${t("Bỏ các thay đổi chưa lưu?")}</h3>
+        <p>${t("Các chỉnh sửa của tháng này sẽ bị mất.")}</p>
         <div class="ed-footer">
-          <button type="button" class="ed-button ed-stay" autofocus>Quay lại</button>
-          <button type="button" class="ed-button ed-keep">Giữ nháp</button>
-          <button type="button" class="ed-button ed-primary ed-proceed">Bỏ thay đổi</button>
+          <button type="button" class="ed-button ed-stay" autofocus>${t("Quay lại")}</button>
+          <button type="button" class="ed-button ed-keep">${t("Giữ nháp")}</button>
+          <button type="button" class="ed-button ed-primary ed-proceed">${t("Bỏ thay đổi")}</button>
         </div>
       </dialog>
       <dialog class="ed-confirm ed-draft" aria-labelledby="ed-draft-title">
         <h3 id="ed-draft-title"></h3>
         <p></p>
         <div class="ed-footer">
-          <button type="button" class="ed-button ed-exit">Đóng</button>
-          <button type="button" class="ed-button ed-discard">Xóa nháp</button>
-          <button type="button" class="ed-button ed-primary ed-resume" autofocus>Tiếp tục nhập</button>
+          <button type="button" class="ed-button ed-exit">${t("Đóng")}</button>
+          <button type="button" class="ed-button ed-discard">${t("Xóa nháp")}</button>
+          <button type="button" class="ed-button ed-primary ed-resume" autofocus>${t("Tiếp tục nhập")}</button>
         </div>
       </dialog>`;
 
@@ -99,18 +99,18 @@
       row.innerHTML = `
         <span class="ed-read-name"></span>
         <span class="ed-read-group"></span>
-        <input class="ed-name" type="text" aria-label="Tên khoản" maxlength="100" placeholder="Ví dụ: Sổ tiết kiệm">
+        <input class="ed-name" type="text" aria-label="${t("Tên khoản")}" maxlength="100" placeholder="${t("Ví dụ: Sổ tiết kiệm")}">
         <label class="ed-category">
           <span class="ed-symbol" aria-hidden="true"></span>
-          <select aria-label="Nhóm tài sản">
+          <select aria-label="${t("Nhóm tài sản")}">
             ${Object.entries(categories).map(([key, category]) =>
               `<option value="${key}">${escape(category.label)}</option>`).join('')}
           </select>
           <span class="ed-arrow" aria-hidden="true">${icon('chevron-right', 15)}</span>
         </label>
-        <input class="ed-value" type="text" inputmode="numeric" aria-label="Giá trị (đồng)" placeholder="0">
-        <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="Sửa tên và nhóm" title="Sửa tên và nhóm">${icon('pen', 16)}</button>
-        <button type="button" class="ed-icon ed-remove" title="Xóa khoản" aria-label="Xóa khoản">${icon('trash', 17)}</button></div>
+        <input class="ed-value" type="text" inputmode="numeric" aria-label="${t("Giá trị (đồng)")}" placeholder="0">
+        <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="${t("Sửa tên và nhóm")}" title="${t("Sửa tên và nhóm")}">${icon('pen', 16)}</button>
+        <button type="button" class="ed-icon ed-remove" title="${t("Xóa khoản")}" aria-label="${t("Xóa khoản")}">${icon('trash', 17)}</button></div>
         <div class="ed-comparison"></div>`;
       row.querySelector('.ed-name').value = item.name;
       row.querySelector('select').value = item.category;
@@ -124,12 +124,12 @@
       const name=row.querySelector('.ed-name').value.trim();
       const category=categories[row.querySelector('select').value];
       const expanded=row.classList.contains('expanded');
-      row.querySelector('.ed-value').setAttribute('aria-label',name?'Số dư '+name:'Giá trị (đồng)');
+      row.querySelector('.ed-value').setAttribute('aria-label',name?(t("Số dư")+" ")+name:t("Giá trị (đồng)"));
       row.querySelector('.ed-read-name').textContent=name;
       row.querySelector('.ed-read-group').innerHTML=icon(category.icon,16)+escape(category.label);
       const edit=row.querySelector('.ed-modify');
       edit.innerHTML=icon(expanded?'check':'pen',16);
-      edit.title=expanded?'Xong':'Sửa tên và nhóm';
+      edit.title=expanded?'Xong':t("Sửa tên và nhóm");
       edit.setAttribute('aria-label',edit.title+' '+name);
       edit.setAttribute('aria-expanded',String(expanded));
     }
@@ -176,7 +176,7 @@
       if (!draftKey) return;
       try {
         if (localStorage.getItem(draftKey) !== lastDraft) {
-          status.textContent = 'Nháp đã đổi ở tab khác.';
+          status.textContent = t("Nháp đã đổi ở tab khác.");
           return;
         }
         const entries = clear ? null : capture();
@@ -190,9 +190,9 @@
         localStorage.setItem(draftKey,raw);
         lastDraft = raw;
         draftSaved = true;
-        status.textContent = 'Đã lưu nháp trên máy';
+        status.textContent = t("Đã lưu nháp trên máy");
       } catch {
-        status.textContent = 'Không lưu được nháp. Hãy lưu cập nhật.';
+        status.textContent = t("Không lưu được nháp. Hãy lưu cập nhật.");
       }
     }
 
@@ -204,7 +204,7 @@
       try {
         lastDraft = localStorage.getItem(draftKey);
       } catch {
-        status.textContent = 'Không đọc được nháp trên máy.';
+        status.textContent = t("Không đọc được nháp trên máy.");
         return;
       }
       if (lastDraft === null) return;
@@ -223,10 +223,10 @@
           });
         }
       } catch { /* Invalid drafts cannot be applied. */ }
-      find('#ed-draft-title').textContent = 'Bản nháp tháng ' + formatMonth(month);
+      find('#ed-draft-title').textContent = (t("Bản nháp tháng")+" ") + formatMonth(month);
       prompt.querySelector('p').textContent = restored
-        ? 'Bản nháp chỉ có trên thiết bị này. Tiếp tục nhập hoặc xóa để mở số liệu gốc.'
-        : 'Số liệu gốc đã thay đổi hoặc bản nháp bị lỗi. Đóng để giữ nháp, hoặc xóa nháp để mở số liệu hiện tại.';
+        ? t("Bản nháp chỉ có trên thiết bị này. Tiếp tục nhập hoặc xóa để mở số liệu gốc.")
+        : t("Số liệu gốc đã thay đổi hoặc bản nháp bị lỗi. Đóng để giữ nháp, hoặc xóa nháp để mở số liệu hiện tại.");
       find('.ed-exit').onclick = () => { prompt.close(); modal.close(); };
       find('.ed-resume').disabled = !restored;
       find('.ed-resume').onclick = () => {
@@ -244,7 +244,7 @@
 
     function changeLabel(value, before) {
       if (!Number.isSafeInteger(value) || !Number.isSafeInteger(value-before)) return '—';
-      return value === before ? 'Không đổi' : (value > before ? '+' : '') + money(value-before);
+      return value === before ? t("Không đổi") : (value > before ? '+' : '') + money(value-before);
     }
 
     function updateTotals(persist=true) {
@@ -270,12 +270,12 @@
         row.classList.toggle('is-changed',changed);
         row.classList.toggle('is-unusual',flag);
         const note = row.querySelector('.ed-comparison');
-        const label = before === undefined ? (prior ? 'Khoản mới' : '') :
-          formatMonth(prior.month)+' · '+money(before)+'  →  '+changeLabel(item.value,before)+(flag?' · Kiểm tra biến động ≥ 50%':'');
+        const label = before === undefined ? (prior ? t("Khoản mới") : '') :
+          formatMonth(prior.month)+' · '+money(before)+'  →  '+changeLabel(item.value,before)+(flag?(" "+t("· Kiểm tra biến động ≥ 50%")):'');
         if (note.textContent !== label) note.textContent = label;
       });
       review.hidden = !unusual;
-      review.textContent = 'Kiểm tra '+unusual+' khoản';
+      review.textContent = (t("Kiểm tra")+" ")+unusual+(" "+t("khoản"));
       if (persist) writeDraft();
       find('.ed-add').disabled = items.length >= 500;
       find('.ed-undo').hidden = !removed.length || items.length >= 500;
@@ -286,15 +286,15 @@
     function loadMonth(next) {
       month = next;
       period.value = month;
-      find('.ed-month-label').textContent = 'Tháng ' + formatMonth(month);
+      find('.ed-month-label').textContent = language==='en' ? formatMonth(month) : 'Tháng ' + formatMonth(month);
       find('.ed-prev').disabled = month === firstMonth;
       find('.ed-next').disabled = month === lastMonth;
       prior = previous(data, month);
       balances = new Map(prior?.items.map(item=>[item.id,item.value]));
       source = data.snapshots.find(snapshot => snapshot.month === month) || prior || null;
       find('.ed-hint').textContent = source?.month === month ?
-        (prior ? `Đang sửa · So với tháng ${formatMonth(prior.month)}` : 'Đang sửa số liệu đã lưu.') :
-        source?.items.length ? `Đã sao chép từ tháng ${formatMonth(source.month)}.` : 'Nhập các khoản tài sản và nợ của bạn.';
+        (prior ? t("Đang sửa · So với tháng {0}", formatMonth(prior.month)) : t("Đang sửa số liệu đã lưu.")) :
+        source?.items.length ? t("Đã sao chép từ tháng {0}.", formatMonth(source.month)) : t("Nhập các khoản tài sản và nợ của bạn.");
       removed.length = 0;
       rows.replaceChildren(...(source?.items ?? [newItem()]).map(makeRow));
       baseline = JSON.stringify(capture());
@@ -307,8 +307,8 @@
       if (JSON.stringify(capture()) === baseline) return proceed();
       find('.ed-keep').hidden = !draftSaved;
       confirm.querySelector('p').textContent = draftSaved
-        ? 'Giữ bản nháp trên máy để nhập tiếp sau, hoặc bỏ các chỉnh sửa của tháng này.'
-        : 'Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.';
+        ? t("Giữ bản nháp trên máy để nhập tiếp sau, hoặc bỏ các chỉnh sửa của tháng này.")
+        : t("Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.");
       find('.ed-keep').onclick = () => {
         confirm.close();
         proceed();
@@ -323,7 +323,7 @@
 
     function changeMonth(next) {
       period.value = month;
-      if (!validMonth(next)) return report('Hãy chọn tháng hợp lệ, từ 01/1900 đến 12/9999.');
+      if (!validMonth(next)) return report(t("Hãy chọn tháng hợp lệ, từ 01/1900 đến 12/9999."));
       if (next !== month) askBeforeDiscard(() => loadMonth(next));
     }
 
@@ -403,7 +403,7 @@
         const row=edit.closest('.ed-row');
         const name=row.querySelector('.ed-name');
         if(row.classList.contains('expanded') && !name.value.trim()){
-          return report('Hãy nhập tên khoản.',name);
+          return report(t("Hãy nhập tên khoản."),name);
         }
         row.classList.toggle('expanded');
         refreshRow(row);
@@ -462,18 +462,18 @@
         if (!item.name || /[\x00-\x1f\x7f]/.test(item.name)) {
           row.classList.add('expanded');
           refreshRow(row);
-          return report('Hãy nhập tên khoản hợp lệ.', row.querySelector('.ed-name'));
+          return report(t("Hãy nhập tên khoản hợp lệ."), row.querySelector('.ed-name'));
         }
         if (!Number.isSafeInteger(item.value)) {
           if(item.pricing)return report(...Holdings.issue(row,item.pricing));
-          return report('Giá trị phải là số nguyên từ 0 đến 9.007.199.254.740.991 ₫. Nhập nợ bằng số dương.', row.querySelector('.ed-value'));
+          return report(t("Giá trị phải là số nguyên từ 0 đến 9.007.199.254.740.991 ₫. Nhập nợ bằng số dương."), row.querySelector('.ed-value'));
         }
       }
       if (!Number.isSafeInteger(assets) || !Number.isSafeInteger(debts)) {
-        return report('Tổng tài sản hoặc nợ vượt giới hạn 9.007.199.254.740.991 ₫.');
+        return report(t("Tổng tài sản hoặc nợ vượt giới hạn 9.007.199.254.740.991 ₫."));
       }
       if (data.snapshots.length >= 1200 && !data.snapshots.some(snapshot => snapshot.month === month)) {
-        return report('Bạn đã đạt giới hạn lưu trữ 1.200 tháng.');
+        return report(t("Bạn đã đạt giới hạn lưu trữ 1.200 tháng."));
       }
       const form = find('.ed-form');
       form.inert = true;
@@ -484,7 +484,7 @@
         writeDraft(true);
         modal.close();
       }
-      else if (!error.textContent) report('Chưa lưu được dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và thử lại.');
+      else if (!error.textContent) report(t("Chưa lưu được dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và thử lại."));
     };
 
     document.body.append(modal);

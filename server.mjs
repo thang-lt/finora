@@ -7,11 +7,12 @@ import {createAuth} from './auth.mjs'
 import {createProfiles} from './profiles.mjs'
 
 const assets = new Set([
+  'landing.html','landing.css','landing.js','growth.png',
   'index.html','Finora.html','style.css','responsive.css','editor.css','design.css','holdings.css',
-  'model.js','numeric-input.js','holdings.js','storage.js','shared.js','charts.js','overview.js',
+  'locale.js','model.js','numeric-input.js','holdings.js','storage.js','shared.js','charts.js','overview.js',
   'editor.js','views.js','local.js','cloud.js','sync.js','sync-ui.js','import-ui.js','app.js'
 ])
-const types = {html:'text/html',css:'text/css',js:'text/javascript'}
+const types = {html:'text/html',css:'text/css',js:'text/javascript',png:'image/png'}
 
 async function parseBody(req) {
   const max = 16 * 1024 * 1024
@@ -48,7 +49,7 @@ export function createServer({db,auth,origin}) {
     }
     try {
       const path = req.url.split('?')[0]
-      const file = path.slice(1) || 'index.html'
+      const file = path === '/' ? 'landing.html' : path === '/app' ? 'index.html' : path.slice(1)
       if (assets.has(file)) {
         if (!['GET','HEAD'].includes(req.method)) return reply(405)
         const bytes = await readFile(new URL(file,import.meta.url))

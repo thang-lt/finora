@@ -1,6 +1,7 @@
 // Compare each month and goal with the last state acknowledged by both sides.
 (() => {
   'use strict'
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
   const empty = () => ({version:1,demo:false,goals:{},snapshots:[]})
   const personal = data => data && !data.demo
   const populated = data => data.snapshots.length || Object.keys(data.goals).length
@@ -30,18 +31,18 @@
   }
 
   async function run({userId,remote,resolve}) {
-    if(!userId) throw new Error('Cần đăng nhập lại để đồng bộ.')
+    if(!userId) throw new Error(t("Cần đăng nhập lại để đồng bộ."))
     const db=globalThis.LocalPFM
     const {validate}=globalThis.StoragePFM
     const current=await db.read()
     const meta=await db.meta()
     if(meta.userId && meta.userId!==userId)
-      throw new Error('Dữ liệu trên máy đã liên kết với tài khoản khác.')
+      throw new Error(t("Dữ liệu trên máy đã liên kết với tài khoản khác."))
 
     const server=await remote.read()
-    if(server.data?.demo) throw new Error('Không thể đồng bộ dữ liệu mẫu.')
+    if(server.data?.demo) throw new Error(t("Không thể đồng bộ dữ liệu mẫu."))
     if(meta.base && !server.data)
-      throw new Error('Không tìm thấy hồ sơ đã đồng bộ. Hãy kiểm tra tài khoản trước khi tiếp tục.')
+      throw new Error(t("Không tìm thấy hồ sơ đã đồng bộ. Hãy kiểm tra tài khoản trước khi tiếp tục."))
     const cloud=server.data?validate(server.data):empty()
     const base=meta.base?validate(meta.base):empty()
     // A missing or demo profile has no personal edits. An explicitly saved
@@ -50,9 +51,9 @@
     const {merged,conflicts}=merge(base,local,cloud)
     const preview=conflicts.length || (!meta.base && populated(local) && populated(cloud) && !equal(local,cloud))
     const choice=preview ? await resolve({local,cloud,merged,conflicts}) : merged
-    if(!choice) throw new Error('Đã hủy hợp nhất dữ liệu.')
+    if(!choice) throw new Error(t("Đã hủy hợp nhất dữ liệu."))
     const data=validate(choice)
-    if(data.demo) throw new Error('Không thể đồng bộ dữ liệu mẫu.')
+    if(data.demo) throw new Error(t("Không thể đồng bộ dữ liệu mẫu."))
 
     // Persist the merge and its rollback point together before uploading.
     // Compare retries with the cloud state the user has just reviewed.

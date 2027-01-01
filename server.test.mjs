@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { once } from 'node:events'
+import { requestTo } from './e2e/http.mjs'
 import { randomBytes } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { betterAuth } from 'better-auth'
@@ -33,12 +33,9 @@ test('Finora HTTP API with SQLite and Better Auth', async t => {
     GOOGLE_CLIENT_SECRET:'test-secret'
   })
   const server = createServer({db, auth, origin})
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  t.after(() => new Promise(resolve => server.close(resolve)))
-  const address = 'http://127.0.0.1:' + server.address().port
-  const get = (path, headers) => fetch(address + path, {headers})
-  const post = (path, headers, body) => fetch(address + path, {
+  const request = requestTo(server, origin)
+  const get = (path, headers) => request(path, {headers})
+  const post = (path, headers, body) => request(path, {
     method:'POST', headers:{origin, 'content-type':'application/json', ...headers},
     body:JSON.stringify(body)
   })
@@ -57,7 +54,19 @@ test('Finora HTTP API with SQLite and Better Auth', async t => {
   const save = (headers, data, expectedRevision) => post('/api/profile', headers, {data, expectedRevision})
 
   await t.test('only public assets and public configuration are served', async () => {
-    assert.equal((await get('/')).status, 200)
+    for (const [path, asset] of [
+      ['/','/landing.html'], ['/app','/index.html'], ['/app?connect=google','/index.html']
+    ]) {
+      const response = await get(path)
+      assert.equal(response.status, 200, path)
+      assert.equal(await response.text(), await (await get(asset)).text(), path)
+    }
+    for (const file of ['landing.html','landing.css','landing.js','growth.png','locale.js']) {
+      const response = await get('/' + file)
+      assert.equal(response.status, 200)
+      if (file === 'growth.png') assert.match(response.headers.get('content-type'), /^image\/png/)
+      await response.arrayBuffer()
+    }
     assert.deepEqual(await (await get('/api/config')).json(), {configured:true})
     for (const path of ['/.env', '/auth.mjs', '/server.mjs', '/package.json', '/data/finora.sqlite']) {
       assert.equal((await get(path)).status, 404, path)
@@ -72,7 +81,7 @@ test('Finora HTTP API with SQLite and Better Auth', async t => {
 
   await t.test('Google sign-in starts with the configured callback, without contacting Google', async () => {
     const response = await post('/api/auth/sign-in/social', {}, {
-      provider:'google', callbackURL:origin + '/', disableRedirect:true
+      provider:'google', callbackURL:origin + '/app?connect=google', disableRedirect:true
     })
     assert.equal(response.status, 200)
     const url = new URL((await response.json()).url)
@@ -110,3 +119,4 @@ test('Finora HTTP API with SQLite and Better Auth', async t => {
     assert.equal((await get('/api/profile', alice)).status, 401)
   })
 })
+

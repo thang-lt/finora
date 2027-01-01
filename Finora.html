@@ -723,6 +723,11 @@ nav a[aria-current]{font-weight:650}
 nav a[aria-current]::after{height:2px}
 .controls{margin-left:auto;gap:12px}
 .controls .icon-btn,.data-menu{color:#354e44}
+.controls .app-language{font-size:13px;font-weight:700;min-width:36px}
+.goal-year-row{cursor:pointer}
+.goal-year-row:hover{background:#f5f8f5}
+.goal-year-row[aria-selected=true]{background:#eef6ef}
+.goal-year-button{font-weight:700}
 .demo,.demo:hover{border-radius:0;background:none;gap:11px;font-size:13px;color:#64746d;font-weight:400;padding:4px 16px 4px 0;border-right:1px solid var(--line)}
 .demo strong{display:flex;align-items:center;gap:4px;color:var(--purple)}
 .demo:hover strong,.link:hover{color:#034f3c;text-decoration:underline}
@@ -1073,7 +1078,484 @@ th{font-weight:550}
   <footer class="wrap" id="footer"></footer>
   <dialog id="popup"></dialog>
   <div id="toast" role="status"></div>
-  <noscript>Vui lòng bật JavaScript để dùng Finora.</noscript>
+  <noscript>Vui lòng bật JavaScript để dùng Finora. <span lang="en">Enable JavaScript to use Finora.</span></noscript>
+  <script>
+(() => {
+  const english = {
+    "{0} Dữ liệu chưa bị ghi đè.": "{0} Your data has not been overwritten.",
+    "Tải bản gốc": "Download original",
+    "Đã lưu tháng đầu tiên": "First month saved",
+    "Sao lưu JSON": "Back up as JSON",
+    "Đặt mục tiêu năm": "Set a goal for",
+    "Ẩn gợi ý": "Dismiss suggestion",
+    "Tìm theo tên khoản": "Search by item name",
+    "khoản": "items",
+    "Quản lý dữ liệu mẫu": "Manage sample data",
+    "Sao lưu dữ liệu": "Back up data",
+    "Đang đồng bộ. Hãy lưu lại sau giây lát.": "Sync in progress. Try saving again in a moment.",
+    "Hoàn tác": "Undo",
+    "Đóng": "Close",
+    "Hủy": "Cancel",
+    "Đã lưu": "Saved",
+    "vào dữ liệu mẫu": "to sample data",
+    "Tháng {0}\n        {1}": "Month {0}\n        {1}",
+    "Chọn tháng": "Choose month",
+    "Năm": "Year",
+    "Đã cập nhật": "Recorded",
+    "Tháng hiện tại": "Current month",
+    "Năm trước": "Previous year",
+    "Năm sau": "Next year",
+    "Mục tiêu năm": "Goal for",
+    "Nhập giá trị tài sản ròng bạn muốn đạt được vào cuối năm {0}.{1}": "Enter your target net worth for the end of {0}.{1}",
+    "Bạn đang dùng dữ liệu mẫu.": "You are using sample data.",
+    "Giá trị mục tiêu (₫)": "Target amount (VND)",
+    "Ví dụ 2.000.000.000": "Example: 2,000,000,000",
+    "{0} Lưu mục tiêu": "{0} Save goal",
+    "Hãy nhập số tiền nguyên dương hợp lệ.": "Enter a valid positive whole amount.",
+    "Đã lưu mục tiêu năm": "Saved the goal for",
+    "Hãy đợi đồng bộ hoàn tất.": "Wait for sync to finish.",
+    "Lịch sử phục hồi": "Recovery history",
+    "Các bản sao trên thiết bị này được giữ 30 ngày. Khôi phục sẽ thay toàn bộ hồ sơ hiện tại và lưu lại một bản trước khi thay.": "Backups on this device are kept for 30 days. Restoring replaces the current profile and saves a copy of it first.",
+    "Tất cả ({0})": "All ({0})",
+    "Thùng rác ({0})": "Trash ({0})",
+    "Chưa có tháng hoặc mục tiêu nào bị xóa trong 30 ngày qua.": "No months or goals were deleted in the past 30 days.",
+    "{0} · {1} tháng · {2} mục tiêu": "{0} · {1} months · {2} goals",
+    "Chưa có bản sao. Khi bạn thay đổi dữ liệu, bản cũ sẽ xuất hiện ở đây.": "No backups yet. Earlier versions will appear here as you make changes.",
+    "Không còn bản sao để hoàn tác.": "No backup is available for undo.",
+    "Khôi phục dữ liệu": "Restore data",
+    "{0} tháng · {1} mục tiêu.": "{0} months · {1} goals.",
+    "Tải bản JSON": "Download JSON",
+    "Khôi phục toàn bộ": "Restore entire profile",
+    "Thay đổi sẽ áp dụng cho tài khoản khi đồng bộ.": "This change will sync to your account.",
+    "Khôi phục": "Restore",
+    "mục tiêu": "goal",
+    "Có thể thêm lại {0} tháng và {1} mục tiêu còn thiếu mà vẫn giữ các kỳ hiện có.": "Restore {0} missing months and {1} missing goals while keeping existing records.",
+    "Chỉ thêm phần còn thiếu": "Add missing records only",
+    "Đã khôi phục mục đã xóa": "Deleted record restored",
+    "Đã thêm các kỳ còn thiếu": "Missing records added",
+    "Khôi phục toàn bộ?": "Restore the entire profile?",
+    "Hồ sơ hiện tại sẽ được thay bằng bản đã chọn. Finora lưu bản hiện tại trong lịch sử trước khi thay thế.": "The selected backup will replace your current profile. Finora saves a copy of the current profile first.",
+    "Đã khôi phục hồ sơ": "Profile restored",
+    "Quản lý dữ liệu": "Manage data",
+    "{0}Dữ liệu được lưu trên thiết bị. Hãy sao lưu trước khi xóa dữ liệu duyệt web hoặc chuyển thiết bị.": "{0}Data is stored on this device. Back it up before clearing browser data or switching devices.",
+    "Đang dùng dữ liệu mẫu.": "You are viewing sample data.",
+    "Tệp xuất chứa số liệu đầy đủ, kể cả khi chế độ ẩn đang bật. Hãy giữ tệp ở nơi riêng tư.": "Exports include all amounts, even when amounts are hidden on screen. Keep exported files private.",
+    "Thoát chế độ mẫu": "Exit sample mode",
+    "Trở về hồ sơ của bạn": "Return to your profile",
+    "Dùng làm dữ liệu cá nhân": "Use as personal data",
+    "Xem lại trước khi thay thế hồ sơ": "Review before replacing your profile",
+    "Hoàn tác và khôi phục trong 30 ngày": "Undo and restore changes within 30 days",
+    "Xem dữ liệu mẫu": "Explore sample data",
+    "Bản mẫu lưu riêng trên máy, không đồng bộ": "Sample data stays separate on this device",
+    "Đồng bộ thiết bị": "Sync across devices",
+    "Xuất JSON": "Export JSON",
+    "Sao lưu toàn bộ lịch sử và mục tiêu": "Back up your history and goals",
+    "Xuất CSV": "Export CSV",
+    "Mở bằng Excel hoặc ứng dụng bảng tính": "Open in Excel or another spreadsheet app",
+    "Nhập dữ liệu": "Import data",
+    "Khôi phục từ tệp JSON hoặc CSV của Finora": "Restore from a Finora JSON or CSV file",
+    "Tệp vượt quá 32 MB.": "The file exceeds 32 MB.",
+    "Chỉ hỗ trợ tệp JSON hoặc CSV.": "Choose a JSON or CSV file.",
+    "Không đọc được tệp. Hãy dùng mã hóa UTF-8.": "Could not read the file. Use UTF-8 encoding.",
+    "Phân bổ tài sản": "Asset allocation",
+    "Tỷ trọng từng nhóm bằng giá trị của nhóm chia cho tổng tài sản. Khoản cho vay được tính vào tài sản. Nợ phải trả chỉ được trừ khi tính tài sản ròng.": "Each category’s share is its value divided by total assets. Money you lend counts as an asset. Debt is subtracted when calculating net worth.",
+    "Bản mẫu đang xem": "Current sample",
+    "Xóa bản cập nhật?": "Delete this month’s update?",
+    "Toàn bộ khoản đã lưu trong {0} sẽ bị xóa. Các tháng khác được giữ nguyên.": "All items saved in {0} will be deleted. Other months will be kept.",
+    "Xóa tháng": "Delete month",
+    "Đã xóa bản cập nhật": "Monthly update deleted",
+    "Xóa mục tiêu?": "Delete this goal?",
+    "Xóa mục tiêu năm {0}? Các bản cập nhật tài sản được giữ nguyên.": "Delete the goal for {0}? Your saved asset updates will be kept.",
+    "Xóa mục tiêu": "Delete goal",
+    "Đã xóa mục tiêu": "Goal deleted",
+    "Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang.": "Data changed in another tab. Reload the page.",
+    "Dữ liệu đã thay đổi. Hãy tải lại trước khi sửa tiếp.": "Data has changed. Reload before editing.",
+    "Tổng quan": "Overview",
+    "Tổng quan tài sản": "Net worth overview",
+    "Tài sản": "Assets",
+    "Danh sách tài sản": "Asset list",
+    "Lịch sử": "History",
+    "Lịch sử cập nhật": "Update history",
+    "Mục tiêu": "Goals",
+    "Mục tiêu tài chính": "Financial goals",
+    "Mới": "New",
+    "Không đổi": "No change",
+    "Tăng": "Up",
+    "Giảm": "Down",
+    "Tháng này chưa có khoản nào.": "There are no items for this month.",
+    "Thay đổi lớn nhất so với {0}": "Largest change since {0}",
+    "tăng": "rose by",
+    "giảm": "fell by",
+    "Chi tiết tài sản": "Asset breakdown",
+    "Xem từng khoản {0}": "View items {0}",
+    "Nhóm tài sản": "Asset category",
+    "Giá trị": "Value",
+    "Tỷ trọng": "Share",
+    "Biến động": "Change",
+    "Xu hướng 6 tháng": "6-month trend",
+    "Xem biến động theo tháng": "View monthly changes",
+    "{0} khoản": "Items: {0}",
+    "Tất cả nhóm": "All categories",
+    "Tên khoản": "Item name",
+    "Nhóm": "Category",
+    "Sửa": "Edit",
+    "Chưa có khoản nào trong nhóm này.": "There are no items in this category.",
+    "{0} tháng đã lưu": "Saved months: {0}",
+    "{0} Chọn tháng": "{0} Choose month",
+    "Tháng": "Month",
+    "Tổng tài sản": "Total assets",
+    "Nợ phải trả": "Debt",
+    "Tài sản ròng": "Net worth",
+    "Thao tác": "Actions",
+    "Mục tiêu năm {0}": "Goal for {0}",
+    "Sửa mục tiêu": "Edit goal",
+    "Cập nhật tài sản trong tháng để xem tiến độ.": "Record a monthly balance to see your progress.",
+    "Đã đạt": "Progress",
+    "Đã đạt mục tiêu": "Goal reached",
+    "Vượt mục tiêu": "Above target",
+    "Còn thiếu": "Still needed",
+    "Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.": "Set your target net worth for the end of the year.",
+    "Đặt mục tiêu": "Set goal",
+    "Chỉnh sửa": "Edit",
+    "Mục tiêu theo năm": "Annual goals",
+    "Cập nhật gần nhất": "Last update",
+    "Tiến độ": "Progress",
+    "Điều hướng chính": "Main navigation",
+    "Dữ liệu": "Data",
+    "Hiện số liệu": "Show amounts",
+    "Ẩn số liệu": "Hide amounts",
+    "Sửa số dư": "Edit balances",
+    "Cập nhật tài sản": "Update balances",
+    "Tháng trước": "Previous month",
+    "Tháng sau": "Next month",
+    "Vượt": "Above target by",
+    "Đã ẩn số liệu": "Amounts hidden",
+    "Chưa cập nhật": "No update",
+    "Tháng đầu tiên được ghi nhận": "First recorded month",
+    "so với {0}": "vs. {0}",
+    "Mục tiêu {0} {1}": "Goal for {0} {1}",
+    "Mục tiêu {0}": "Goal: {0}",
+    "Xem tiến độ mục tiêu": "View goal progress",
+    "của {0} ₫": "of {0} ₫",
+    "Bắt đầu theo dõi tài sản": "Start tracking your net worth",
+    "Nhập số dư tiền mặt, tài khoản ngân hàng hoặc khoản nợ. Finora sẽ tính tài sản ròng và theo dõi thay đổi qua từng tháng.": "Add cash, a bank balance or a debt. Finora calculates your net worth and tracks it month by month.",
+    "{0} Thêm tài sản đầu tiên": "{0} Add your first asset",
+    "{0} Nhập tệp sao lưu": "{0} Import a backup",
+    "{0} Xem dữ liệu mẫu": "{0} Explore sample data",
+    "{0} chưa có số dư": "No balances for {0}",
+    "Về tháng đã lưu gần nhất": "Go to latest saved month",
+    "Bạn có thể dùng lại các khoản từ tháng {0} và chỉ sửa những số dư đã thay đổi.": "Reuse the items from {0} and update the balances that changed.",
+    "Thêm tiền mặt, tài khoản ngân hàng, khoản đầu tư hoặc khoản nợ đầu tiên.": "Add cash, a bank balance, an investment or a debt.",
+    "Dùng lại danh sách cũ": "Reuse previous items",
+    "Thêm khoản đầu tiên": "Add your first item",
+    "Chọn tháng cập nhật": "Choose a month to update",
+    "Tháng cập nhật": "Update month",
+    "Số dư (₫)": "Balance (VND)",
+    "{0} Thêm khoản": "{0} Add item",
+    "Hoàn tác xóa": "Undo deletion",
+    "{0} Lưu cập nhật": "{0} Save update",
+    "Bỏ các thay đổi chưa lưu?": "Discard unsaved changes?",
+    "Các chỉnh sửa của tháng này sẽ bị mất.": "Your edits for this month will be lost.",
+    "Quay lại": "Go back",
+    "Giữ nháp": "Keep draft",
+    "Bỏ thay đổi": "Discard changes",
+    "Xóa nháp": "Delete draft",
+    "Tiếp tục nhập": "Resume editing",
+    "Dữ liệu mẫu": "Sample data",
+    "Ví dụ: Sổ tiết kiệm": "Example: Savings account",
+    "Giá trị (đồng)": "Value (VND)",
+    "Sửa tên và nhóm": "Edit name and category",
+    "Xóa khoản": "Delete item",
+    "Số dư": "Balance",
+    "Nháp đã đổi ở tab khác.": "The draft changed in another tab.",
+    "Đã lưu nháp trên máy": "Draft saved on this device",
+    "Không lưu được nháp. Hãy lưu cập nhật.": "Could not save the draft. Save the update instead.",
+    "Không đọc được nháp trên máy.": "Could not read the draft on this device.",
+    "Bản nháp tháng": "Draft for",
+    "Bản nháp chỉ có trên thiết bị này. Tiếp tục nhập hoặc xóa để mở số liệu gốc.": "This draft is stored on this device. Resume editing or delete it to open the saved balances.",
+    "Số liệu gốc đã thay đổi hoặc bản nháp bị lỗi. Đóng để giữ nháp, hoặc xóa nháp để mở số liệu hiện tại.": "The saved balances changed or the draft could not be read. Close to keep the draft or delete it to open the current balances.",
+    "Khoản mới": "New item",
+    "· Kiểm tra biến động ≥ 50%": "· Review change of 50% or more",
+    "Kiểm tra": "Review",
+    "Đang sửa · So với tháng {0}": "Editing · Compared with {0}",
+    "Đang sửa số liệu đã lưu.": "Editing saved balances.",
+    "Đã sao chép từ tháng {0}.": "Copied from {0}.",
+    "Nhập các khoản tài sản và nợ của bạn.": "Enter your assets and debts.",
+    "Giữ bản nháp trên máy để nhập tiếp sau, hoặc bỏ các chỉnh sửa của tháng này.": "Keep a draft on this device to continue later, or discard this month’s edits.",
+    "Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.": "Could not save the draft. Discarding changes will remove this month’s edits.",
+    "Hãy chọn tháng hợp lệ, từ 01/1900 đến 12/9999.": "Choose a valid month between January 1900 and December 9999.",
+    "Hãy nhập tên khoản.": "Enter an item name.",
+    "Hãy nhập tên khoản hợp lệ.": "Enter a valid item name.",
+    "Giá trị phải là số nguyên từ 0 đến 9.007.199.254.740.991 ₫. Nhập nợ bằng số dương.": "Enter a whole amount from 0 to 9,007,199,254,740,991 VND. Enter debts as positive amounts.",
+    "Tổng tài sản hoặc nợ vượt giới hạn 9.007.199.254.740.991 ₫.": "Total assets or debt exceed 9,007,199,254,740,991 VND.",
+    "Bạn đã đạt giới hạn lưu trữ 1.200 tháng.": "You have reached the limit of 1,200 saved months.",
+    "Chưa lưu được dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và thử lại.": "Could not save your data. Check browser storage and try again.",
+    "{0} tháng": "{0} months",
+    "Chưa có dữ liệu trong khoảng này": "No data for this period",
+    "Cập nhật thêm một tháng để xem xu hướng.": "Record another month to see a trend.",
+    "Biến động tài sản": "Balance trends",
+    "Khoảng thời gian": "Time range",
+    "Chỉ số biểu đồ": "Chart metric",
+    "Mục tiêu{0}": "Goal{0}",
+    "Cách tính phân bổ": "How allocation is calculated",
+    "Theo tháng {0}": "By month {0}",
+    "Chưa có tài sản để phân bổ": "No assets to allocate",
+    "{0} · Xem biến động": "{0} · View trend",
+    "Phân bổ tài sản theo tháng": "Monthly asset allocation",
+    "Đơn vị phân bổ": "Allocation display",
+    "Thời gian phân bổ": "Allocation time range",
+    "Chưa có kỳ trước": "No previous month",
+    "{0} so với tháng {1}": "{0} vs. {1}",
+    "Xem các khoản trong nhóm {0}": "View items in {0}",
+    "Thời gian biến động nhóm": "Category trend time range",
+    "Ngân hàng": "Bank accounts",
+    "Cổ phiếu": "Stocks",
+    "Vàng": "Gold",
+    "Chứng chỉ quỹ": "Funds",
+    "Tiền mặt": "Cash",
+    "Bất động sản": "Real estate",
+    "Khác": "Other",
+    "nghìn tỷ": "T",
+    "tỷ": "B",
+    "Tháng {0}/{1}": "{0}/{1}",
+    "Tiết kiệm Vietcombank": "Vietcombank savings",
+    "Tài khoản Techcombank": "Techcombank account",
+    "Danh mục cổ phiếu": "Stock portfolio",
+    "Vàng tích lũy": "Gold holdings",
+    "Quỹ đầu tư": "Investment fund",
+    "Khoản cho vay cá nhân": "Personal loan receivable",
+    "Vay ngân hàng": "Bank loan",
+    "Số cổ phiếu phải là số nguyên không âm.": "Enter a whole number of shares, zero or greater.",
+    "Nhập số lượng vàng không âm, tối đa 6 chữ số thập phân, ví dụ 1,5.": "Enter a nonnegative gold quantity with up to 6 decimal places, for example 1.5.",
+    "Nhập đơn giá bằng đồng, không âm và không có phần lẻ.": "Enter a nonnegative whole unit price in VND.",
+    "Thành tiền vượt quá giới hạn cho phép. Hãy kiểm tra số lượng và đơn giá.": "The total exceeds the supported limit. Check the quantity and unit price.",
+    "Giá mỗi cổ phiếu (₫)": "Price per share (VND)",
+    "Giá mỗi": "Price per",
+    "Cách nhập giá trị": "Value entry method",
+    "Số lượng × đơn giá": "Quantity × unit price",
+    "Nhập tổng tiền": "Enter total value",
+    "Đơn giá (₫)": "Unit price (VND)",
+    "Số cổ phiếu": "Number of shares",
+    "Số lượng": "Quantity",
+    "Đơn vị": "Unit",
+    "Chỉ": "Chỉ (3.75 g)",
+    "Lượng": "Lượng (37.5 g)",
+    "Hãy chọn bản giữ lại cho từng kỳ khác nhau.": "Choose which version to keep for each conflicting period.",
+    "{0} tháng{1} · {2} khoản · {3} mục tiêu": "{0} months{1} · {2} items · {3} goals",
+    "tài khoản": "account",
+    "khách trên trình duyệt này": "guest on this browser",
+    "Các thay đổi sẽ áp dụng trên các thiết bị khác khi đồng bộ.": "Changes will appear on your other devices after syncing.",
+    "Hãy tải bản gốc trước khi thay thế hồ sơ bị lỗi.": "Download the original before replacing the unreadable profile.",
+    "Finora lưu bản cũ trong lịch sử phục hồi trên máy 30 ngày khi dữ liệu thay đổi.": "Finora keeps the previous version in local recovery history for 30 days when data changes.",
+    "Đã nhập dữ liệu": "Data imported",
+    "Nhập làm dữ liệu cá nhân?": "Import as personal data?",
+    "Các số liệu mẫu đã chọn sẽ được lưu vào hồ sơ {0}.{1}": "The selected sample balances will be saved to the {0} profile.{1}",
+    "Nhập làm dữ liệu cá nhân": "Import as personal data",
+    "{0} · {1} khoản": "{0} · Items: {1}",
+    "Tháng trống": "Empty month",
+    "Xem thêm {0} khoản": "Show {0} more items",
+    "Xem trước dữ liệu": "Preview data",
+    "Nhập vào hồ sơ {0}.{1}": "Import into the {0} profile.{1}",
+    "Mục tiêu năm ({0})": "Annual goals ({0})",
+    "Đây là dữ liệu mẫu. Chỉ nhập vào hồ sơ cá nhân nếu số liệu này thuộc về bạn.": "This file contains sample data. Import it into your personal profile only if these balances are yours.",
+    "Xem riêng trong chế độ mẫu": "Open separately in sample mode",
+    "Giữ nguyên hồ sơ cá nhân": "Keep your personal profile intact",
+    "{0} tháng mới · {1} mục tiêu mới · {2} kỳ khác số liệu": "{0} new months · {1} new goals · {2} conflicting periods",
+    "Hợp nhất dữ liệu": "Merge data",
+    "Thêm kỳ mới và chọn bản giữ lại khi khác số liệu": "Add new periods and choose which version to keep when values differ",
+    "Giữ nguyên mọi tháng và mục tiêu hiện có": "Keep all existing months and goals",
+    "Thay thế toàn bộ": "Replace entire profile",
+    "Xóa cả các kỳ không có trong tệp": "Remove periods absent from the file",
+    "Tệp sẽ thay thế bản mẫu trên thiết bị. Hồ sơ cá nhân được giữ nguyên.": "The file will replace the sample on this device. Your personal profile will be kept.",
+    "Mở bản mẫu": "Open sample",
+    "Thay thế toàn bộ hồ sơ?": "Replace the entire profile?",
+    "Thay toàn bộ hồ sơ {0} bằng": "Replace the entire {0} profile with",
+    "({0}). Các kỳ không có trong tệp sẽ bị xóa.{1} {2}": "({0}). Periods absent from the file will be removed.{1} {2}",
+    "Thay thế dữ liệu": "Replace data",
+    "Chọn bản giữ lại cho từng kỳ. Mỗi lựa chọn áp dụng cho toàn bộ tháng hoặc mục tiêu năm.": "Choose which version to keep for each period. Each choice applies to the entire month or annual goal.",
+    "Sau hợp nhất · {0} tháng · {1} mục tiêu.{2}": "After merging · {0} months · {1} goals.{2}",
+    "Xác nhận hợp nhất": "Confirm merge",
+    "Hiện tại": "Current",
+    "Trong tệp": "In file",
+    "Giữ bản": "Keep version",
+    "Chọn bản": "Choose version",
+    "{0} tháng, {1} mục tiêu": "{0} months, {1} goals",
+    "Không có": "None",
+    "Chưa đồng bộ": "Sync pending",
+    "Chỉ lưu trên máy": "Stored on this device",
+    "Chuyển hồ sơ khách": "Transfer guest profile",
+    "Xem trước hợp nhất": "Preview merge",
+    "{0} có {1}. {2} có {3}. Dự kiến giữ {4} nếu ưu tiên {5} khi trùng kỳ.": "{0} has {1}. {2} has {3}. The merge will keep {4} if conflicts favor {5}.",
+    "Hồ sơ khách": "Guest profile",
+    "Trên máy": "On this device",
+    "Hồ sơ tài khoản trên máy": "Local account profile",
+    "Tài khoản": "Account",
+    "bản khách": "the guest version",
+    "bản trên máy": "the local version",
+    "Chuyển dữ liệu và lịch sử của khách vào tài khoản": "Transfer guest data and history to",
+    ". Sau khi chuyển, hồ sơ khách sẽ trống. Finora sẽ đồng bộ sau khi lưu.": ". The transfer clears the guest profile. Finora will sync after saving.",
+    "Giữ bản cho {0}": "Choose version for {0}",
+    "Chọn bản giữ lại": "Choose which version to keep",
+    "Khách": "Guest",
+    "Tài khoản trên máy": "Local account",
+    "Đám mây": "Cloud",
+    "Xác nhận chuyển": "Confirm transfer",
+    "Hãy chọn bản giữ lại cho từng kỳ.": "Choose which version to keep for each period.",
+    "Không kết nối · Chờ đồng bộ": "Disconnected · Sync pending",
+    "Dữ liệu mẫu · Không đồng bộ": "Sample data · Sync off",
+    "Đã chuyển vào tài khoản · Chờ đồng bộ": "Transferred to account · Sync pending",
+    "Đang đồng bộ…": "Syncing…",
+    "Ngoại tuyến · Chờ đồng bộ": "Offline · Sync pending",
+    "Tài khoản đã thay đổi. Hãy xác nhận lại tài khoản đồng bộ.": "Your account has changed. Confirm which account to sync.",
+    "Chọn Đồng bộ ngay để xem và hợp nhất dữ liệu.": "Select Sync now to review and merge your data.",
+    "Đã đồng bộ lúc": "Last synced at",
+    "Chưa đồng bộ · Xem chi tiết": "Sync pending · View details",
+    "Bật đồng bộ": "Enable sync",
+    "Đăng nhập Google để đồng bộ hồ sơ tài khoản. Nếu có dữ liệu khách, bạn có thể chuyển vào tài khoản hoặc giữ riêng trên máy.": "Sign in with Google to sync your account. You can transfer existing guest data into your account or keep it separate on this device.",
+    "Tiếp tục với Google": "Continue with Google",
+    "Chế độ mẫu": "Sample mode",
+    "Bản mẫu lưu riêng trên máy. Hãy thoát chế độ mẫu để quản lý tài khoản hoặc vào Dữ liệu để chuyển bản mẫu thành hồ sơ cá nhân.": "Sample data is stored separately on this device. Exit sample mode to manage your account, or open Data to use the sample as your personal profile.",
+    "Hãy mở Finora trên web để đồng bộ. Xuất JSON từ bản này rồi nhập vào bản web để chuyển dữ liệu.": "Open Finora on the web to use sync. To move your data, export a JSON file here and import it in the web app.",
+    "Cần khôi phục dữ liệu trên máy trước.": "Restore your local data first.",
+    "Đang đồng bộ. Vui lòng đợi.": "Sync is in progress. Please wait.",
+    "Cần kết nối mạng để quản lý đồng bộ.": "Connect to the internet to manage sync.",
+    "Đang kiểm tra tài khoản…": "Checking account…",
+    "Máy chủ chưa bật đăng nhập Google. Bạn có thể chuyển dữ liệu bằng bản sao JSON.": "Google sign-in is unavailable on this server. You can move your data using a JSON backup.",
+    "Hồ sơ trên máy đã liên kết với tài khoản khác. Hãy đăng xuất và chọn đúng tài khoản.": "The local profile is linked to another account. Sign out and choose the correct account.",
+    "Bạn đang dùng hồ sơ riêng của tài khoản trên thiết bị này. Chọn Đồng bộ ngay để kết nối với máy chủ.": "You are using this account’s local profile. Select Sync now to connect to the server.",
+    "Đã đăng nhập ·": "Signed in ·",
+    "Đăng xuất sẽ ẩn hồ sơ tài khoản. Hãy đồng bộ trước để lưu các thay đổi lên máy chủ.": "Signing out hides the account profile. Sync first to save your changes to the server.",
+    "Không đọc được hồ sơ khách. Đăng xuất để tải bản gốc trong mục Dữ liệu.": "Could not read the guest profile. Sign out to download the original from Data.",
+    "Hồ sơ khách có": "The guest profile has",
+    ". Nếu giữ riêng, dữ liệu này vẫn hiện khi đăng xuất. Bản nháp chưa lưu ở lại hồ sơ khách.": ". If kept separate, this data remains available after sign-out. Unsaved drafts stay with the guest profile.",
+    "Chuyển dữ liệu khách vào tài khoản": "Transfer guest data to account",
+    "Tải bản trên máy trước khi hợp nhất": "Download local backup before merge",
+    "Tải bản đám mây trước khi hợp nhất": "Download cloud backup before merge",
+    "Đăng xuất": "Sign out",
+    "Giữ riêng và đồng bộ tài khoản": "Keep guest data separate and sync account",
+    "Đồng bộ ngay": "Sync now",
+    "Chưa xác minh phiên": "Session unverified",
+    "Chưa đăng nhập": "Signed out",
+    "Đăng nhập để đồng bộ": "Sign in to sync",
+    "Cách đồng bộ": "How to sync",
+    "Lưu trên thiết bị này": "Stored on this device",
+    "Không đăng nhập được Google. Vui lòng thử lại.": "Could not sign in with Google. Try again.",
+    "Cần đăng nhập lại để đồng bộ.": "Sign in again to sync.",
+    "Dữ liệu trên máy đã liên kết với tài khoản khác.": "Local data is linked to another account.",
+    "Không thể đồng bộ dữ liệu mẫu.": "Sample data cannot be synced.",
+    "Không tìm thấy hồ sơ đã đồng bộ. Hãy kiểm tra tài khoản trước khi tiếp tục.": "Could not find the synced profile. Check your account before continuing.",
+    "Đã hủy hợp nhất dữ liệu.": "Data merge canceled.",
+    "Không kết nối được máy chủ Finora. Hãy thử lại khi có mạng.": "Could not connect to the Finora server. Try again when online.",
+    "Dữ liệu đã thay đổi trên thiết bị khác. Hãy đồng bộ lại.": "Data changed on another device. Sync again.",
+    "Phiên đăng nhập đã thay đổi. Hãy kiểm tra tài khoản Google.": "Your session changed. Check your Google account.",
+    "Máy chủ từ chối yêu cầu (HTTP": "The server rejected the request (HTTP",
+    "Trang này chưa hỗ trợ đồng bộ Finora.": "This page does not support Finora sync.",
+    "Không thể xác minh phiên đăng nhập.": "Could not verify the sign-in session.",
+    "Địa chỉ đăng nhập Google không hợp lệ.": "The Google sign-in address is invalid.",
+    "Hồ sơ đồng bộ không hợp lệ.": "The synced profile is invalid.",
+    "Chưa xác nhận được phiên bản đã lưu.": "Could not confirm the saved version.",
+    "Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang trước khi lưu.": "Data changed in another tab. Reload before saving.",
+    "Không thể lưu dữ liệu.": "Could not save data.",
+    "Chỉ lưu dữ liệu mẫu ở đây.": "Only sample data can be saved here.",
+    "Bản sao đã hết hạn hoặc không thuộc hồ sơ này.": "The backup expired or belongs to a different profile.",
+    "Hãy lưu bản mẫu riêng.": "Save the sample separately.",
+    "Đồng bộ cần phiên bản web của Finora.": "Sync requires the web version of Finora.",
+    "Dữ liệu không đúng định dạng Finora phiên bản 1.": "This data does not match the Finora version 1 format.",
+    "Mục tiêu phải có năm hợp lệ và số tiền nguyên dương trong giới hạn cho phép.": "Each goal needs a valid year and a supported positive whole amount.",
+    "Chỉ hỗ trợ tối đa 1.200 tháng.": "A profile can contain up to 1,200 months.",
+    "Bản ghi tháng không hợp lệ.": "Invalid monthly record.",
+    "Trùng dữ liệu tháng": "Duplicate month:",
+    "Mỗi tháng chỉ hỗ trợ tối đa 500 khoản.": "Each month can contain up to 500 items.",
+    "Khoản thứ": "Item",
+    "của tháng": "in",
+    "sai cấu trúc.": "has an invalid format.",
+    "bị trùng mã hoặc sai mã.": "has a duplicate or invalid ID.",
+    "cần tên hợp lệ, tối đa 100 ký tự.": "needs a valid name of up to 100 characters.",
+    "sai nhóm.": "has an invalid category.",
+    "cần số tiền nguyên không âm trong giới hạn cho phép.": "needs a supported nonnegative whole amount.",
+    "Tổng tài sản hoặc nợ tháng": "Total assets or debt for",
+    "quá lớn.": "exceeds the supported limit.",
+    "sai thông tin định giá.": "has invalid pricing information.",
+    "có số lượng, đơn vị hoặc đơn giá không khớp với giá trị.": "has pricing details that do not match the total value.",
+    "Dữ liệu vượt giới hạn 5 triệu ký tự.": "The data exceeds the limit of 5 million characters.",
+    "Tệp JSON quá lớn hoặc không hợp lệ.": "The JSON file is too large or invalid.",
+    "Không đọc được JSON. Hãy kiểm tra tệp đã chọn.": "Could not read JSON. Check the selected file.",
+    "Trình duyệt đang chặn quyền đọc dữ liệu cục bộ.": "The browser is blocking access to local data.",
+    "Chưa lưu được dữ liệu. Kiểm tra dung lượng và quyền lưu trữ của trình duyệt.": "Could not save data. Check available space and browser storage permissions.",
+    "Tệp CSV quá lớn hoặc không hợp lệ.": "The CSV file is too large or invalid.",
+    "Tệp CSV có quá nhiều dòng.": "The CSV file has too many rows.",
+    "Cần tệp CSV xuất từ Finora, có tiêu đề và dòng thông tin dữ liệu.": "Choose a CSV exported by Finora with its header and metadata row.",
+    "Dòng CSV thứ": "CSV row",
+    "không hợp lệ hoặc bị trùng.": "is invalid or duplicated.",
+    "Trước khi xóa": "Before deletion",
+    "Trước khi khôi phục": "Before restore",
+    "Trước khi xóa tháng": "Before deleting month",
+    "Trước khi xóa mục tiêu": "Before deleting goal",
+    "Cho vay": "Money lent",
+    "cổ phiếu": "shares",
+    "Trước khi nhập tệp": "Before file import",
+    "Trước khi đồng bộ": "Before sync",
+    "Bản máy chủ trước khi đồng bộ": "Server version before sync",
+    "Hồ sơ khách trước khi chuyển": "Guest profile before transfer",
+    "Trước khi chỉnh sửa": "Before edit",
+    "Trước khi chuyển dữ liệu khách": "Before transferring guest data",
+    "Tài khoản và đồng bộ": "Account and sync",
+    "Mục tiêu của năm đã chọn": "Goal for selected year",
+    "Quản lý tài sản cá nhân": "Personal finance",
+    "Vui lòng bật JavaScript để dùng Finora.": "Enable JavaScript to use Finora.",
+    "Chuyển sang tiếng Việt": "Switch to Vietnamese",
+    "Switch to English": "Switch to English",
+    "tháng": "months",
+    " tháng": " months"
+  }
+  const storageKey = 'finora.landing.lang'
+  const browser = typeof document !== 'undefined'
+  let language = 'vi'
+  if (browser) {
+    const requested = new URL(location.href).searchParams.get('lang')
+    try {
+      if (localStorage.getItem(storageKey) === 'en') language = 'en'
+    } catch {}
+    if (requested === 'vi' || requested === 'en') language = requested
+    document.documentElement.lang = language
+  }
+
+  function t(source, ...values) {
+    const text = language === 'en' && Object.hasOwn(english, source) ? english[source] : source
+    return values.length ? text.replace(/\{(\d+)\}/g, (_, index) => String(values[index])) : text
+  }
+
+  function historyLabel(label) {
+    if (Object.hasOwn(english, label)) return t(label)
+    const match = /^(Trước khi xóa (?:tháng|mục tiêu)) (\d{4}(?:-\d{2})?)$/.exec(label)
+    return match ? t(match[1]) + ' ' + match[2] : label
+  }
+
+  function switchLanguage() {
+    const next = language === 'vi' ? 'en' : 'vi'
+    const url = new URL(location.href)
+    try {
+      localStorage.setItem(storageKey, next)
+      url.searchParams.delete('lang')
+    } catch {
+      url.searchParams.set('lang', next)
+    }
+    if (url.href === location.href) location.reload()
+    else location.replace(url.href)
+  }
+
+  if (browser) {
+    document.title = 'Finora · ' + t('Quản lý tài sản cá nhân')
+    document.querySelector('#account-strip').setAttribute('aria-label', t('Tài khoản và đồng bộ'))
+  }
+
+  const api = Object.freeze({t, language, locale: language === 'en' ? 'en-US' : 'vi-VN', historyLabel, switchLanguage})
+  globalThis.FinoraLocale = api
+  if (typeof module !== 'undefined') module.exports = api
+
+})()
+
+</script>
   <script>
 (() => {
   'use strict';
@@ -1175,7 +1657,7 @@ th{font-weight:550}
 
   function quantity(text, decimal = false) {
     const plain = compactSpaces(text);
-    const [whole, fraction] = decimal ? plain.split(/[.,]/) : [integerDigits(plain, false)];
+    const [whole, fraction] = decimal ? plain.split(/[.,]/) : [integerDigits(plain, globalThis.FinoraLocale?.language === 'en')];
     if (!/^\d+$/.test(whole) || !Number.isSafeInteger(Number(whole))) return '';
     if (decimal && !/^\d+(?:[.,]\d{1,6})?$/.test(plain)) return '';
     const normalizedWhole = String(Number(whole));
@@ -1206,11 +1688,14 @@ th{font-weight:550}
   <script>
 (() => {
   'use strict';
+  const {t,locale,language} = globalThis.FinoraLocale ?? require('./locale.js')
   const units = Object.freeze({share:'cổ phiếu', chi:'chỉ', luong:'lượng', gram:'gram'});
   const eligible = category => category==='stock'||category==='gold';
   const stockQty = /^\d{1,16}$/;
   const goldQty = /^\d{1,16}(?:\.\d{1,6})?$/;
-  const digits = new Intl.NumberFormat('vi-VN');
+  const digits = new Intl.NumberFormat(locale);
+  const shownUnit = unit => unit==='share' ? t('cổ phiếu') : units[unit];
+  const quantityText = quantity => language==='en' ? quantity : quantity.replace('.',',');
 
   // Store the decimal quantity as text. Round only once, to the nearest đồng.
   function calculate(category, quantity, unit, unitPrice) {
@@ -1224,8 +1709,9 @@ th{font-weight:550}
     return total>BigInt(Number.MAX_SAFE_INTEGER)?NaN:Number(total);
   }
   function description(p) {
-    const quantity=p.unit==='share'?digits.format(Number(p.quantity)):p.quantity.replace('.',',');
-    return quantity+' '+units[p.unit]+' × '+digits.format(p.unitPrice)+' ₫';
+    const quantity=p.unit==='share'?digits.format(Number(p.quantity)):quantityText(p.quantity);
+    const unit=p.unit==='share' && language==='en' && p.quantity==='1' ? 'share' : shownUnit(p.unit);
+    return quantity+' '+unit+' × '+digits.format(p.unitPrice)+' ₫';
   }
   function parseInputs(row) {
     const stock=row.querySelector('.ed-category select').value==='stock';
@@ -1236,16 +1722,16 @@ th{font-weight:550}
   function issue(row,p) {
     const stock=p.unit==='share';
     if (!(stock?stockQty:goldQty).test(p.quantity) || Number(p.quantity)>Number.MAX_SAFE_INTEGER)
-      return [stock?'Số cổ phiếu phải là số nguyên không âm.':'Nhập số lượng vàng không âm, tối đa 6 chữ số thập phân, ví dụ 1,5.',row.querySelector('.holding-qty')];
+      return [stock?t("Số cổ phiếu phải là số nguyên không âm."):t("Nhập số lượng vàng không âm, tối đa 6 chữ số thập phân, ví dụ 1,5."),row.querySelector('.holding-qty')];
     if (!Number.isSafeInteger(p.unitPrice))
-      return ['Nhập đơn giá bằng đồng, không âm và không có phần lẻ.',row.querySelector('.holding-price')];
-    return ['Thành tiền vượt quá giới hạn cho phép. Hãy kiểm tra số lượng và đơn giá.',row.querySelector('.holding-price')];
+      return [t("Nhập đơn giá bằng đồng, không âm và không có phần lẻ."),row.querySelector('.holding-price')];
+    return [t("Thành tiền vượt quá giới hạn cho phép. Hãy kiểm tra số lượng và đơn giá."),row.querySelector('.holding-price')];
   }
   function drawTotal(row) {
     const input=row.querySelector('.ed-value');
     const category=row.querySelector('.ed-category select').value;
     const {quantity,unit,unitPrice}=parseInputs(row);
-    row.querySelector('.holding-price-label').textContent=category==='stock'?'Giá mỗi cổ phiếu (₫)':'Giá mỗi '+units[unit]+' (₫)';
+    row.querySelector('.holding-price-label').textContent=category==='stock'?t("Giá mỗi cổ phiếu (₫)"):t("Giá mỗi")+" "+shownUnit(unit)+' (₫)';
     const value=calculate(category,quantity,unit,unitPrice);
     input.value=Number.isNaN(value)?'':digits.format(value);
     input.classList.toggle('ed-changed',String(value)!==row.dataset.initial);
@@ -1281,23 +1767,23 @@ th{font-weight:550}
     const block=document.createElement('div');
     block.className='holding';
     block.dataset.category=category;
-    block.innerHTML=`<div class="holding-mode" role="group" aria-label="Cách nhập giá trị">
-        <button type="button" data-mode="quantity">Số lượng × đơn giá</button>
-        <button type="button" data-mode="manual">Nhập tổng tiền</button>
+    block.innerHTML=`<div class="holding-mode" role="group" aria-label="${t("Cách nhập giá trị")}">
+        <button type="button" data-mode="quantity">${t("Số lượng × đơn giá")}</button>
+        <button type="button" data-mode="manual">${t("Nhập tổng tiền")}</button>
       </div>
       <div class="holding-fields">
-        <label>${stock?'Số cổ phiếu':'Số lượng'}
-          <input class="holding-qty" autocomplete="off" inputmode="${stock?'numeric':'decimal'}" maxlength="23" placeholder="${stock?'100':'1,5'}">
+        <label>${stock?t("Số cổ phiếu"):t("Số lượng")}
+          <input class="holding-qty" autocomplete="off" inputmode="${stock?'numeric':'decimal'}" maxlength="23" placeholder="${stock?'100':quantityText('1.5')}">
         </label>
-        ${stock?'':`<label>Đơn vị<select class="holding-unit"><option value="chi">Chỉ</option><option value="luong">Lượng</option><option value="gram">Gram</option></select></label>`}
+        ${stock?'':`<label>${t("Đơn vị")}<select class="holding-unit"><option value="chi">${t("Chỉ")}</option><option value="luong">${t("Lượng")}</option><option value="gram">Gram</option></select></label>`}
         <span class="holding-times" aria-hidden="true">×</span>
-        <label><span class="holding-price-label">Đơn giá (₫)</span>
-          <input class="holding-price" autocomplete="off" inputmode="numeric" maxlength="21" placeholder="${stock?'50.000':'10.000.000'}">
+        <label><span class="holding-price-label">${t("Đơn giá (₫)")}</span>
+          <input class="holding-price" autocomplete="off" inputmode="numeric" maxlength="21" placeholder="${digits.format(stock?50000:10000000)}">
         </label>
       </div>`;
     row.append(block);
     if(pricing){
-      block.querySelector('.holding-qty').value=pricing.quantity.replace('.',',');
+      block.querySelector('.holding-qty').value=quantityText(pricing.quantity);
       block.querySelector('.holding-price').value=String(pricing.unitPrice);
       if(!stock)block.querySelector('.holding-unit').value=pricing.unit;
     }
@@ -1319,6 +1805,7 @@ th{font-weight:550}
 // Persistence boundary. All file imports are parsed in memory before a caller can commit them.
 (() => {
   'use strict';
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
   const key = 'pfm.data.v1';
   const jsonLimit = 5 * 1024 * 1024;
   const pricing = globalThis.Holdings ?? require('./holdings.js');
@@ -1344,51 +1831,51 @@ th{font-weight:550}
   function validate(data) {
     check(record(data, ['version', 'demo', 'goals', 'snapshots']) && data.version === 1 &&
       typeof data.demo === 'boolean' && record(data.goals) && Array.isArray(data.snapshots),
-      'Dữ liệu không đúng định dạng Finora phiên bản 1.');
+      t("Dữ liệu không đúng định dạng Finora phiên bản 1."));
     const goals = {};
     for (const [year, amount] of Object.entries(data.goals)) {
       check(yearPattern.test(year) && Number.isSafeInteger(amount) && amount > 0,
-        'Mục tiêu phải có năm hợp lệ và số tiền nguyên dương trong giới hạn cho phép.');
+        t("Mục tiêu phải có năm hợp lệ và số tiền nguyên dương trong giới hạn cho phép."));
       goals[year] = amount;
     }
-    check(data.snapshots.length <= 1200, 'Chỉ hỗ trợ tối đa 1.200 tháng.');
+    check(data.snapshots.length <= 1200, t("Chỉ hỗ trợ tối đa 1.200 tháng."));
     const months = new Set();
     const snapshots = Array.from(data.snapshots, snapshot => {
       check(record(snapshot, ['month', 'items']) && typeof snapshot.month === 'string' &&
-        monthPattern.test(snapshot.month) && Array.isArray(snapshot.items), 'Bản ghi tháng không hợp lệ.');
+        monthPattern.test(snapshot.month) && Array.isArray(snapshot.items), t("Bản ghi tháng không hợp lệ."));
       const { month } = snapshot;
-      check(!months.has(month), 'Trùng dữ liệu tháng ' + month + '.');
+      check(!months.has(month), (t("Trùng dữ liệu tháng")+" ") + month + '.');
       months.add(month);
-      check(snapshot.items.length <= 500, 'Mỗi tháng chỉ hỗ trợ tối đa 500 khoản.');
+      check(snapshot.items.length <= 500, t("Mỗi tháng chỉ hỗ trợ tối đa 500 khoản."));
       const ids = new Set();
       const sums = { assets: 0, debts: 0 };
       const items = Array.from(snapshot.items, (item, index) => {
-        const label = 'Khoản thứ ' + (index + 1) + ' của tháng ' + month;
+        const label = (t("Khoản thứ")+" ") + (index + 1) + (" "+t("của tháng")+" ") + month;
         const fields = ['id', 'name', 'category', 'value'];
-        check(record(item), label + ' sai cấu trúc.');
+        check(record(item), label + (" "+t("sai cấu trúc.")));
         const priced = Object.hasOwn(item, 'pricing');
         const hasVariant = Object.hasOwn(item, 'variant');
         if (priced) fields.push('pricing');
         if (hasVariant) fields.push('variant');
-        check(record(item, fields), label + ' sai cấu trúc.');
+        check(record(item, fields), label + (" "+t("sai cấu trúc.")));
         const { id, name, category, value } = item;
         check(typeof id === 'string' && /^[\w.:-]{1,100}$/.test(id) && !ids.has(id),
-          label + ' bị trùng mã hoặc sai mã.');
+          label + (" "+t("bị trùng mã hoặc sai mã.")));
         ids.add(id);
         check(typeof name === 'string' && name.trim() && name.length <= 100 && !invalidText.test(name),
-          label + ' cần tên hợp lệ, tối đa 100 ký tự.');
-        check(typeof category === 'string' && Object.hasOwn(categories, category), label + ' sai nhóm.');
-        check(Number.isSafeInteger(value) && value >= 0, label + ' cần số tiền nguyên không âm trong giới hạn cho phép.');
+          label + (" "+t("cần tên hợp lệ, tối đa 100 ký tự.")));
+        check(typeof category === 'string' && Object.hasOwn(categories, category), label + (" "+t("sai nhóm.")));
+        check(Number.isSafeInteger(value) && value >= 0, label + (" "+t("cần số tiền nguyên không âm trong giới hạn cho phép.")));
         const group = category === 'debt' ? 'debts' : 'assets';
         sums[group] += value;
-        check(Number.isSafeInteger(sums[group]), 'Tổng tài sản hoặc nợ tháng ' + month + ' quá lớn.');
+        check(Number.isSafeInteger(sums[group]), (t("Tổng tài sản hoặc nợ tháng")+" ") + month + (" "+t("quá lớn.")));
         const clean = { id, name, category, value };
         // Accept the retired field in old backups, but never retain it.
         if (!priced) return clean;
-        check(record(item.pricing,['quantity','unit','unitPrice']), label + ' sai thông tin định giá.');
+        check(record(item.pricing,['quantity','unit','unitPrice']), label + (" "+t("sai thông tin định giá.")));
         const {quantity, unit, unitPrice} = item.pricing;
         check(pricing.calculate(category, quantity, unit, unitPrice) === value,
-          label + ' có số lượng, đơn vị hoặc đơn giá không khớp với giá trị.');
+          label + (" "+t("có số lượng, đơn vị hoặc đơn giá không khớp với giá trị.")));
         clean.pricing = { quantity, unit, unitPrice };
         return clean;
       });
@@ -1396,12 +1883,12 @@ th{font-weight:550}
     });
     snapshots.sort((a, b) => a.month.localeCompare(b.month));
     const clean = { version: 1, demo: data.demo, goals, snapshots };
-    check(JSON.stringify(clean).length <= jsonLimit, 'Dữ liệu vượt giới hạn 5 triệu ký tự.');
+    check(JSON.stringify(clean).length <= jsonLimit, t("Dữ liệu vượt giới hạn 5 triệu ký tự."));
     return clean;
   }
 
   function fromJSON(text) {
-    check(typeof text === 'string' && text.length <= jsonLimit + 1, 'Tệp JSON quá lớn hoặc không hợp lệ.');
+    check(typeof text === 'string' && text.length <= jsonLimit + 1, t("Tệp JSON quá lớn hoặc không hợp lệ."));
     let data;
     try {
       // Check the original numeric token when available, before fractional VND can round to an integer.
@@ -1410,7 +1897,7 @@ th{font-weight:550}
         return value;
       });
     } catch {
-      throw new Error('Không đọc được JSON. Hãy kiểm tra tệp đã chọn.');
+      throw new Error(t("Không đọc được JSON. Hãy kiểm tra tệp đã chọn."));
     }
     return validate(data);
   }
@@ -1422,7 +1909,7 @@ th{font-weight:550}
     try {
       raw = localStorage.getItem(key);
     } catch {
-      throw new Error('Trình duyệt đang chặn quyền đọc dữ liệu cục bộ.');
+      throw new Error(t("Trình duyệt đang chặn quyền đọc dữ liệu cục bộ."));
     }
     if (raw === null) return null;
     const data = fromJSON(raw);
@@ -1438,7 +1925,7 @@ th{font-weight:550}
     try {
       localStorage.setItem(key, raw);
     } catch {
-      throw new Error('Chưa lưu được dữ liệu. Kiểm tra dung lượng và quyền lưu trữ của trình duyệt.');
+      throw new Error(t("Chưa lưu được dữ liệu. Kiểm tra dung lượng và quyền lưu trữ của trình duyệt."));
     }
   }
 
@@ -1510,11 +1997,11 @@ th{font-weight:550}
   }
 
   function fromCSV(text) {
-    check(typeof text === 'string' && text.length <= jsonLimit * 2, 'Tệp CSV quá lớn hoặc không hợp lệ.');
+    check(typeof text === 'string' && text.length <= jsonLimit * 2, t("Tệp CSV quá lớn hoặc không hợp lệ."));
     const lines = text.replace(/^\uFEFF/, '').trimEnd().split(/\r\n?|\n/, 150001);
-    check(lines.length <= 150000, 'Tệp CSV có quá nhiều dòng.');
+    check(lines.length <= 150000, t("Tệp CSV có quá nhiều dòng."));
     const separator = lines[0].includes(';') ? ';' : ',';
-    const invalid = 'Cần tệp CSV xuất từ Finora, có tiêu đề và dòng thông tin dữ liệu.';
+    const invalid = t("Cần tệp CSV xuất từ Finora, có tiêu đề và dòng thông tin dữ liệu.");
     const columns = parseLine(lines[0],separator,invalid);
     const width = columns.length;
     const schema = schemas.get(width);
@@ -1526,7 +2013,7 @@ th{font-weight:550}
     const months = new Map();
     const categoryByName = new Map(Object.entries(categories).map(([k, v]) => [v, k]));
     for (let i = 2; i < lines.length; i++) {
-      const error = 'Dòng CSV thứ ' + (i + 1) + ' không hợp lệ hoặc bị trùng.';
+      const error = (t("Dòng CSV thứ")+" ") + (i + 1) + (" "+t("không hợp lệ hoặc bị trùng."));
       const [type, period, id, group, name, raw, qty, label, price, variant] = parseLine(lines[i], separator, error,width);
       const priced = !!(qty || label || price);
       check(!(priced || variant) || type==='Khoản', error);
@@ -1561,6 +2048,7 @@ th{font-weight:550}
 </script>
   <script>
 (() => {
+  const {t,locale,language} = globalThis.FinoraLocale ?? require('./locale.js')
   const paths = {
     grid:'<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
     wallet:'<path d="M20 9V7a1 1 0 0 0-1-1H5a2 2 0 0 1 0-4h12v4M3 4v15a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-4"/><rect x="14" y="10" width="8" height="6" rx="2"/><path d="M17 13h.1"/>',
@@ -1595,56 +2083,72 @@ th{font-weight:550}
     return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${paths[name] || ''}</svg>`
   }
   const categories = {
-    bank:{label:'Ngân hàng',icon:'bank',color:'#6848ef'},
-    stock:{label:'Cổ phiếu',icon:'stock',color:'#3897f8'},
-    gold:{label:'Vàng',icon:'gold',color:'#ffb339'},
-    fund:{label:'Chứng chỉ quỹ',icon:'fund',color:'#1bc2a1'},
-    cash:{label:'Tiền mặt',icon:'cash',color:'#f579a8'},
+    bank:{label:t("Ngân hàng"),icon:'bank',color:'#6848ef'},
+    stock:{label:t("Cổ phiếu"),icon:'stock',color:'#3897f8'},
+    gold:{label:t("Vàng"),icon:'gold',color:'#ffb339'},
+    fund:{label:t("Chứng chỉ quỹ"),icon:'fund',color:'#1bc2a1'},
+    cash:{label:t("Tiền mặt"),icon:'cash',color:'#f579a8'},
     loan:{label:'Cho vay',icon:'loan',color:'#99a5bb'},
-    property:{label:'Bất động sản',icon:'home',color:'#af78ff'},
-    other:{label:'Khác',icon:'layers',color:'#238298'},
-    debt:{label:'Nợ phải trả',icon:'card',color:'#f05a71'}
+    property:{label:t("Bất động sản"),icon:'home',color:'#af78ff'},
+    other:{label:t("Khác"),icon:'layers',color:'#238298'},
+    debt:{label:t("Nợ phải trả"),icon:'card',color:'#f05a71'}
   }
   const escape = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-  const number = n => n.toLocaleString('vi-VN',{maximumFractionDigits:2})
+  const number = n => n.toLocaleString(locale,{maximumFractionDigits:2})
   const money = n => number(n)+' ₫'
   function compact(n,precision=2){
-    const [div,unit] = [[1e12,' nghìn tỷ'],[1e9,' tỷ'],[1e6,' tr'],[1e3,' N'],[1,'']].find(([d])=>Math.abs(n)>=d) || [1,'']
-    return (n/div).toLocaleString('vi-VN',{maximumFractionDigits:precision})+unit
+    const scales = language==='en' ? [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']]
+      : [[1e12,' nghìn tỷ'],[1e9,' tỷ'],[1e6,' tr'],[1e3,' N']]
+    const [div,unit] = scales.find(([d])=>Math.abs(n)>=d) || [1,'']
+    return (n/div).toLocaleString(locale,{maximumFractionDigits:precision})+unit
   }
-  const pct = n => n==null?'—':n.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%'
-  const monthText = m => `Tháng ${Number(m.slice(5))}/${m.slice(0,4)}`
+  const pct = n => n==null?'—':n.toLocaleString(locale,{maximumFractionDigits:1})+'%'
+  const englishMonth = new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'})
+  const monthText = m => language==='en' ? englishMonth.format(new Date(m+'-01T00:00:00Z'))
+    : `Tháng ${Number(m.slice(5))}/${m.slice(0,4)}`
   const today = new Date()
   const now = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`
   function sample(){
-    // Monthly net balances and debts in millions of VND.
-    const balances = [825,895,870,962,1040,1010,1135,1210,1170,1290,1350,1480]
-    const debts = [295,280,270,265,250,242,234,222,230,220,210,200]
-    const stocks = [195,225,189,250,285,224,301,336,265,354,359,420]
-    const snapshots = balances.map((net,i)=>{
-      const debt = debts[i], month = Model.shiftMonth(now,i-11)
-      const values = {
-        bank:300+i*24+([10,15,21,5,12,18,10,24,35,20,30,24][i]),
-        stock:stocks[i], gold:125+10*i+[0,10,-5,8,-2,12,18,10,5,0,3,17][i],
-        fund:95+10*i+([5,8,0,10,12,3,5,10,0,7,9,5][i]),loan:i<5?120:84
+    const start='2024-01'
+    const end=now
+    const monthCount=(Number(end.slice(0,4))-2024)*12+Number(end.slice(5))-1
+    const valuesAt=month=>{
+      const index=(Number(month.slice(0,4))-2024)*12+Number(month.slice(5))-1
+      const variation=[0,4,-3,6,-2,5,-4,7,-1,4,-2,5][index%12]
+      const goldVariation=[0,2,-1,3,-2,1,0,2,-1,3,-2,1][index%12]
+      const debt=Math.max(150,465-Math.floor(index*5.2)+Math.round(Math.sin(index*.7)*9))
+      return {
+        bank:155+Math.round(index*13.7)+variation,
+        stock:78+Math.round(index*8.2)+[0,8,-6,10,4,-5,13,7,-3,11,6,16][index%12],
+        gold:46+Math.round(index*5.4)+goldVariation,
+        fund:31+Math.round(index*4.1)+[0,2,-1,4,-2,3,0,3,-1,4,-2,2][index%12],
+        cash:80+Math.round(index*3.2)+[0,4,1,-2,3,0,2,-1,4,1,-2,3][index%12],
+        loan:108-Math.min(30,Math.floor(index*.9)),
+        debt
       }
-      values.cash=net+debt-Object.values(values).reduce((s,n)=>s+n,0)
+    }
+    const snapshots=Array.from({length:monthCount+1},(_,i)=>{
+      const month=Model.shiftMonth(start,i)
+      const values=valuesAt(month)
       const items=[]
-      const add=(id,name,category,v)=>items.push({id,name,category,value:v*1e6})
-      add('save','Tiết kiệm Vietcombank','bank',values.bank-100)
-      add('acc','Tài khoản Techcombank','bank',100)
-      add('stocks','Danh mục cổ phiếu','stock',values.stock)
+      const add=(id,name,category,value)=>items.push({id,name,category,value:value*1e6})
+      add('save',t("Tiết kiệm Vietcombank"),'bank',values.bank-80)
+      add('acc',t("Tài khoản Techcombank"),'bank',80)
+      add('stocks',t("Danh mục cổ phiếu"),'stock',values.stock)
       items.at(-1).pricing={quantity:'5000',unit:'share',unitPrice:values.stock*200}
-      add('gold','Vàng tích lũy','gold',values.gold)
+      add('gold',t("Vàng tích lũy"),'gold',values.gold)
       items.at(-1).pricing={quantity:'20',unit:'chi',unitPrice:values.gold*50000}
-      add('fund','Quỹ đầu tư','fund',values.fund)
-      add('cash','Tiền mặt','cash',values.cash)
-      add('loan','Khoản cho vay cá nhân','loan',values.loan)
-      add('debt','Vay ngân hàng','debt',debt)
+      add('fund',t("Quỹ đầu tư"),'fund',values.fund)
+      add('cash',t("Tiền mặt"),'cash',values.cash)
+      add('loan',t("Khoản cho vay cá nhân"),'loan',values.loan)
+      add('debt',t("Vay ngân hàng"),'debt',values.debt)
       return {month,items}
     })
-    const goals = {[now.slice(0,4)]:1800000000}
-    if(snapshots[0].month.slice(0,4)!==now.slice(0,4)) goals[snapshots[0].month.slice(0,4)] = 1400000000
+    const goals={}
+    for(let year=2024;year<=Number(now.slice(0,4));year++){
+      const snapshot=snapshots.findLast(item=>item.month.startsWith(String(year)))
+      if(snapshot)goals[year]=Math.round(Model.totals(snapshot).net*(year===Number(now.slice(0,4))?1.2:1.08))
+    }
     return {version:1,demo:true,snapshots,goals}
   }
   globalThis.PFM={icon,categories,escape,number,money,compact,pct,monthText,now,sample}
@@ -1653,6 +2157,7 @@ th{font-weight:550}
 </script>
   <script>
 (() => {
+  const {t,language} = globalThis.FinoraLocale ?? require('./locale.js')
   const {icon,money,compact,monthText,pct,escape,categories} = PFM
   // Cubic segments flatten at local extrema, preserving the range of each pair.
   function path(points){
@@ -1699,12 +2204,12 @@ th{font-weight:550}
     return {ticks:Array.from({length:count+1},(_,i)=>max-i*step), y:v=>(max-v)/(max-min)*100}
   }
   function rangePicker(id,count,label){
-    return `<label class="picker"><select id="${id}" aria-label="${label}">${[3,6,12].map(n=>`<option value="${n}" ${n===count?'selected':''}>${n} tháng</option>`).join('')}</select>${icon('down',15)}</label>`
+    return `<label class="picker"><select id="${id}" aria-label="${label}">${[3,6,12].map(n=>`<option value="${n}" ${n===count?'selected':''}>${t("{0} tháng", n)}</option>`).join('')}</select>${icon('down',15)}</label>`
   }
   function linePlot({series,values,goal,title,hidden,color='#12765b',gradient='fade'}){
     const count=series.length
     const valid=values.filter(n=>n!=null)
-    if(!valid.length || hidden) return `<div class="placeholder">${hidden?'Đã ẩn số liệu':'Chưa có dữ liệu trong khoảng này'}</div>`
+    if(!valid.length || hidden) return `<div class="placeholder">${hidden?t("Đã ẩn số liệu"):t("Chưa có dữ liệu trong khoảng này")}</div>`
     const {ticks,y}=scale([...valid, ...(goal?[goal]:[]),...(!valid.length?[0]:[])])
     const x=i=>i*100/(count-1)
     const lines=segments(values,i=>x(i)*6,y)
@@ -1713,15 +2218,15 @@ th{font-weight:550}
     const labels=series.map((s,i)=>`<span class="xlabel ${count>6&&i%2===1&&i!==count-1?'minor':''}" style="left:${x(i)}%">T${+s.month.slice(-2)}</span>`).join('')
     return `<div class="plot" style="--curve:${color};--label:${Math.max(43,Math.max(...tickLabels.map(s=>s.length))*7+8)}px">
       ${ticks.map((v,i)=>`<div class="grid-line" style="top:${y(v)}%"><span>${tickLabels[i]}</span></div>`).join('')}
-      ${goal?`<div class="goal-line" style="top:${y(goal)}%" title="Mục tiêu ${money(goal)}"></div>`:''}
+      ${goal?`<div class="goal-line" style="top:${y(goal)}%" title="${t("Mục tiêu {0}", money(goal))}"></div>`:''}
       <svg class="area" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="${gradient}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".27"/><stop offset="100%" stop-color="${color}" stop-opacity=".015"/></linearGradient></defs>
         ${lines.map(line=>`<path d="${path(line)} L${line.at(-1)[0]} 100 H${line[0][0]}Z" fill="url(#${gradient})"/><path d="${path(line)}" stroke="${color}" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>`).join('')}
       </svg>
       ${labels}
-      ${valid.length===1?'<span class="one-month">Cập nhật thêm một tháng để xem xu hướng.</span>':''}
+      ${valid.length===1?`<span class="one-month">${t("Cập nhật thêm một tháng để xem xu hướng.")}</span>`:''}
       ${series.map((s,i)=>{
-        const v=values[i], value=v==null?'Chưa cập nhật':money(v)
+        const v=values[i], value=v==null?t("Chưa cập nhật"):money(v)
         return `<button class="hit ${i===count-1?'last':''}" style="left:${x(i)}%;--pos:${v==null?50:y(v)}%;width:${90/count}%" aria-label="${monthText(s.month)}, ${title}, ${value}">
           ${v!=null?'<i></i>':''}
           <span class="tip ${i<count*.3?'start':i>=count*.7?'end':''}">${monthText(s.month)}<strong>${value}</strong></span>
@@ -1729,16 +2234,18 @@ th{font-weight:550}
       }).join('')}
     </div>`
   }
-  function trend({data,month,count,hidden,metric='net',page}){
-    const metrics={net:'Tài sản ròng',assets:'Tổng tài sản',debt:'Nợ phải trả'}
-    const series=Model.series(data,month,count), values=series.map(s=>s[metric])
-    const goal=metric==='net' && data.goals[month.slice(0,4)]
-    return `<section class="panel trend"><div class="panel-head"><h2>Biến động tài sản</h2>
-      <div class="period" role="group" aria-label="Khoảng thời gian">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${n} tháng">${n}T</button>`).join('')}</div></div>
+  function trend({data,month,count,hidden,metric='net',page,goalYear}){
+    const metrics={net:t("Tài sản ròng"),assets:t("Tổng tài sản"),debt:t("Nợ phải trả")}
+    const year=goalYear||month.slice(0,4)
+    const series=page==='goals'?Model.series(data,year+'-12',12):Model.series(data,month,count)
+    const values=series.map(s=>s[metric])
+    const goal=metric==='net' && data.goals[year]
+    return `<section class="panel trend"><div class="panel-head"><h2>${t("Biến động tài sản")}</h2>
+      <div class="period" role="group" aria-label="${t("Khoảng thời gian")}">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${t("{0} tháng", n)}">${n}${language==='en'?'M':'T'}</button>`).join('')}</div></div>
       <div class="legend">
-      ${page==='goals'?'<span class="metric"><i></i>Tài sản ròng</span>':
-        `<label class="metric"><i></i><select id="metric" aria-label="Chỉ số biểu đồ">${Object.entries(metrics).map(([k,n])=>`<option value="${k}" ${metric===k?'selected':''}>${n}</option>`).join('')}</select>${icon('down',14)}</label>`}
-      ${goal?`<span><b></b>Mục tiêu${hidden?'':' '+compact(goal)+' ₫'}</span>`:''}</div>
+      ${page==='goals'?`<span class="metric"><i></i>${t("Tài sản ròng")}</span>`:
+        `<label class="metric"><i></i><select id="metric" aria-label="${t("Chỉ số biểu đồ")}">${Object.entries(metrics).map(([k,n])=>`<option value="${k}" ${metric===k?'selected':''}>${n}</option>`).join('')}</select>${icon('down',14)}</label>`}
+      ${goal?`<span><b></b>${t("Mục tiêu{0}", hidden?'':' '+compact(goal)+' ₫')}</span>`:''}</div>
       ${linePlot({series,values,goal,title:metrics[metric],hidden})}</section>`
   }
   const dot = color=>`<i class="dot" style="background:${color}"></i>`
@@ -1753,21 +2260,21 @@ th{font-weight:550}
       return ring
     }).join('')
     return `<section class="panel allocation">
-      <div class="panel-head"><h2>Phân bổ tài sản<button class="icon-btn" data-action="explain" aria-label="Cách tính phân bổ">${icon('info',16)}</button></h2><button class="link" data-action="monthly">Theo tháng ${icon('down',15)}</button></div>
-      ${hidden||!assets?`<div class="placeholder">${hidden?'Đã ẩn số liệu':'Chưa có tài sản để phân bổ'}</div>`:
+      <div class="panel-head"><h2>${t("Phân bổ tài sản")}<button class="icon-btn" data-action="explain" aria-label="${t("Cách tính phân bổ")}">${icon('info',16)}</button></h2><button class="link" data-action="monthly">${t("Theo tháng {0}", icon('down',15))}</button></div>
+      ${hidden||!assets?`<div class="placeholder">${hidden?t("Đã ẩn số liệu"):t("Chưa có tài sản để phân bổ")}</div>`:
         `<div class="distribution">
-          <div class="donut"><svg viewBox="0 0 200 200">${rings}</svg><div><span>Tổng tài sản</span><strong title="${money(assets)}">${compact(assets)} ₫</strong></div></div>
-          <div class="breakdown">${entries.map(([k,v])=>`<button data-action="groupChart" data-key="${k}" title="${money(v)} · Xem biến động">${dot(categories[k].color)}<span>${categories[k].label}</span><strong>${pct(v/assets*100)}</strong></button>`).join('')}</div>
+          <div class="donut"><svg viewBox="0 0 200 200">${rings}</svg><div><span>${t("Tổng tài sản")}</span><strong title="${money(assets)}">${compact(assets)} ₫</strong></div></div>
+          <div class="breakdown">${entries.map(([k,v])=>`<button data-action="groupChart" data-key="${k}" title="${t("{0} · Xem biến động", money(v))}">${dot(categories[k].color)}<span>${categories[k].label}</span><strong>${pct(v/assets*100)}</strong></button>`).join('')}</div>
         </div>`}
     </section>`
   }
   function monthly({data,month,hidden,allocationCount=12,byValue=false,selectedMonth=month}){
-    const header=`<div class="panel-head"><h2>Phân bổ tài sản theo tháng</h2>
-      <div class="monthly-tools"><div class="switch" role="group" aria-label="Đơn vị phân bổ">
-        <button data-action="units" data-key="share" aria-pressed="${!byValue}">Tỷ trọng</button>
-        <button data-action="units" data-key="value" aria-pressed="${byValue}">Giá trị</button>
-      </div>${rangePicker('allocation-range',allocationCount,'Thời gian phân bổ')}</div></div>`
-    if(hidden) return `<section class="panel monthly">${header}<div class="placeholder">Đã ẩn số liệu</div></section>`
+    const header=`<div class="panel-head"><h2>${t("Phân bổ tài sản theo tháng")}</h2>
+      <div class="monthly-tools"><div class="switch" role="group" aria-label="${t("Đơn vị phân bổ")}">
+        <button data-action="units" data-key="share" aria-pressed="${!byValue}">${t("Tỷ trọng")}</button>
+        <button data-action="units" data-key="value" aria-pressed="${byValue}">${t("Giá trị")}</button>
+      </div>${rangePicker('allocation-range',allocationCount,t("Thời gian phân bổ"))}</div></div>`
+    if(hidden) return `<section class="panel monthly">${header}<div class="placeholder">${t("Đã ẩn số liệu")}</div></section>`
     const series=Model.groupSeries(data,month,allocationCount)
     const keys=Object.keys(categories).filter(k=>k!=='debt'&&series.some(s=>s.groups?.[k]>0))
     const active=series.some(s=>s.month===selectedMonth)?selectedMonth:month
@@ -1776,7 +2283,7 @@ th{font-weight:550}
     const limit=byValue?Math.max(4,Math.ceil(peak/unit*2)*unit/2):100
     const ticks=[0,25,50,75,100].map(n=>`<div class="grid-line" style="top:${100-n}%"><span>${byValue?compact(n*limit/100,3):n+'%'}</span></div>`).join('')
     const bars=series.map(s=>{
-      const label=s.assets==null?'Chưa cập nhật':money(s.assets)
+      const label=s.assets==null?t("Chưa cập nhật"):money(s.assets)
       const stack=s.assets?keys.map(k=>{
         const value=s.groups[k], height=value/(byValue?limit:s.assets)*100
         return value?`<i style="height:${height}%;background:${categories[k].color}"></i>`:''
@@ -1785,10 +2292,10 @@ th{font-weight:550}
         <span class="stack">${stack}</span><span class="stack-label">T${+s.month.slice(-2)}</span></button>`
     }).join('')
     const panels=series.map(s=>`<div data-breakdown="${s.month}" ${s.month===active?'':'hidden'}>
-      <div class="month-total"><span>${monthText(s.month)}</span><strong>${s.assets==null?'Chưa cập nhật':money(s.assets)}</strong></div>
+      <div class="month-total"><span>${monthText(s.month)}</span><strong>${s.assets==null?t("Chưa cập nhật"):money(s.assets)}</strong></div>
       ${keys.map(k=>`<div class="month-item">${dot(categories[k].color)}<span>${categories[k].label}</span>
         <span>${s.groups?money(s.groups[k]):'—'}</span><strong>${s.assets?pct(s.groups[k]/s.assets*100):'—'}</strong></div>`).join('')}
-      ${!keys.length?'<div class="placeholder">Chưa có tài sản để phân bổ</div>':''}
+      ${!keys.length?`<div class="placeholder">${t("Chưa có tài sản để phân bổ")}</div>`:''}
     </div>`).join('')
     return `<section class="panel monthly">${header}
       <div class="monthly-content">
@@ -1801,19 +2308,19 @@ th{font-weight:550}
     const series=Model.groupSeries(data,month,count)
     const values=series.map(s=>s.groups?.[key]??null)
     const current=values.at(-1), prior=Model.previous(data,month)
-    let diff='Chưa có kỳ trước'
+    let diff=t("Chưa có kỳ trước")
     if(prior && current!==null){
       const change=current-Model.group(prior)[key]
       const period=prior.month.split('-').reverse().join('/')
-      diff=`${change===0?'Không đổi':(change>0?'Tăng ':'Giảm ')+money(Math.abs(change))} so với tháng ${period}`
+      diff=t("{0} so với tháng {1}", change===0?t("Không đổi"):(change>0?(t("Tăng")+" "):(t("Giảm")+" "))+money(Math.abs(change)), period)
     }
     return `<div class="group-trend">
       <div class="group-summary"><div><span>${monthText(month)}</span>
-        <strong class="balance">${hidden?'••••••':current==null?'Chưa cập nhật':money(current)}</strong></div>
-        ${rangePicker('group-range',count,'Thời gian biến động nhóm')}</div>
+        <strong class="balance">${hidden?'••••••':current==null?t("Chưa cập nhật"):money(current)}</strong></div>
+        ${rangePicker('group-range',count,t("Thời gian biến động nhóm"))}</div>
       ${hidden?'':`<div class="group-diff">${diff}</div>`}
       ${linePlot({series,values,title:label,hidden,color,gradient:'group-fade'})}
-      <div class="group-footer"><button class="link" data-action="category" data-key="${key}">Xem các khoản trong nhóm ${icon('arrow',17)}</button></div>
+      <div class="group-footer"><button class="link" data-action="category" data-key="${key}">${t("Xem các khoản trong nhóm {0}", icon('arrow',17))}</button></div>
     </div>`
   }
   globalThis.Charts={trend,allocation,spark,monthly,categoryTrend}
@@ -1822,30 +2329,34 @@ th{font-weight:550}
 </script>
   <script>
 (() => {
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
   const {icon,money,compact,pct,categories,monthText}=PFM
   const {previous,totals,progress,change,shiftMonth}=Model
   const palette={bank:'#196957',stock:'#81bbae',gold:'#e8ad52',fund:'#758ac3',cash:'#d97b60',loan:'#b1b4a4',property:'#9a7aa9',other:'#417392',debt:'#bd503b'}
   for(const [k,color] of Object.entries(palette)) categories[k].color=color
   const symbol=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#104b40"/><path fill="#f5fff9" d="M10 31V15a6 6 0 0 1 6-6h13l-5 5h-7a2 2 0 0 0-2 2v10z"/><path fill="#70dbad" d="M17 19h10l-5 5h-5z"/><path fill="#f6c76a" d="M26 16l6-6v6z"/></svg>`
-  const pageTitles={overview:'Tổng quan tài sản',assets:'Danh sách tài sản',goals:'Mục tiêu tài chính',history:'Lịch sử cập nhật'}
+  const pageTitles={overview:t("Tổng quan tài sản"),assets:t("Danh sách tài sản"),goals:t("Mục tiêu tài chính"),history:t("Lịch sử cập nhật")}
   function header({page,hidden}){
-    const links={overview:['grid','Tổng quan'],assets:['wallet','Tài sản'],history:['history','Lịch sử'],goals:['target','Mục tiêu']}
+    const links={overview:['grid',t("Tổng quan")],assets:['wallet',t("Tài sản")],history:['history',t("Lịch sử")],goals:['target',t("Mục tiêu")]}
     return `<div class="wrap topbar"><a class="logo" href="#overview">${symbol}Finora</a>
-      <nav aria-label="Điều hướng chính">${Object.entries(links).map(([k,[symbol,label]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(symbol,21)}${label}</a>`).join('')}</nav>
+      <nav aria-label="${t("Điều hướng chính")}">${Object.entries(links).map(([k,[symbol,label]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(symbol,21)}${label}</a>`).join('')}</nav>
       <div class="controls">
-        <button class="icon-btn" data-action="hide" aria-label="${hidden?'Hiện số liệu':'Ẩn số liệu'}" title="${hidden?'Hiện số liệu':'Ẩn số liệu'}">${icon(hidden?'hidden':'eye')}</button>
-        <button class="data-menu" aria-label="Dữ liệu" data-action="data">${icon('database',17)}<span>Dữ liệu</span>${icon('down',15)}</button>
+        <button type="button" class="icon-btn app-language" data-action="language"
+          aria-label="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}"
+          title="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}">${FinoraLocale.language==='en'?'EN':'VI'}</button>
+        <button class="icon-btn" data-action="hide" aria-label="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}" title="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}">${icon(hidden?'hidden':'eye')}</button>
+        <button class="data-menu" aria-label="${t("Dữ liệu")}" data-action="data">${icon('database',17)}<span>${t("Dữ liệu")}</span>${icon('down',15)}</button>
       </div></div>`
   }
   function heading({page,month,snapshot,data}){
-    const label=snapshot&&month<PFM.now?'Sửa số dư':'Cập nhật tài sản'
+    const label=snapshot&&month<PFM.now?t("Sửa số dư"):t("Cập nhật tài sản")
     const edit=page==='history'?data.snapshots.length>0:page!=='goals'&&snapshot
     return `<div class="heading"><h1>${pageTitles[page]}</h1>
       <div class="toolbar">
       ${page==='history'?'':`<div class="stepper">
-        <button data-action="jump" data-key="-1" aria-label="Tháng trước" ${month==='1900-01'?'disabled':''}>${icon('chevron-left',17)}</button>
+        <button data-action="jump" data-key="-1" aria-label="${t("Tháng trước")}" ${month==='1900-01'?'disabled':''}>${icon('chevron-left',17)}</button>
         <button data-action="month">${monthText(month)}${icon('down',15)}</button>
-        <button data-action="jump" data-key="1" aria-label="Tháng sau" ${month==='9999-12'?'disabled':''}>${icon('chevron-right',17)}</button>
+        <button data-action="jump" data-key="1" aria-label="${t("Tháng sau")}" ${month==='9999-12'?'disabled':''}>${icon('chevron-right',17)}</button>
       </div>`}
       ${edit?`<button class="btn primary" data-action="edit">${icon(snapshot?'pen':'plus',16)}${label}</button>`:''}
       </div></div>`
@@ -1874,14 +2385,14 @@ th{font-weight:550}
   const sumText=(v,hidden)=>hidden?'••••••':money(v)
   function movement(value,before,debt=false){
     const {amount,percent}=change(value,before)
-    if(amount===0)return '<span>Không đổi</span>'
+    if(amount===0)return `<span>${t("Không đổi")}</span>`
     return `<strong class="${(amount>0)!==debt?'gain':'loss'}">${amount>0?'+':'−'}${money(Math.abs(amount))}${percent==null?'':` <span>(${pct(Math.abs(percent))})</span>`}</strong>`
   }
   function summary({data,snapshot,month,hidden}){
     const prev=previous(data,month), curr=totals(snapshot),last=totals(prev)
     const year=month.slice(0,4), goal=data.goals[year], ratio=progress(curr.net,goal)
     const period=prev?.month.split('-').reverse().join('/')
-    const goalLabel=goal&&snapshot?curr.net===goal?'Đã đạt mục tiêu':(curr.net>goal?'Vượt ':'Còn thiếu ')+compact(Math.abs(goal-curr.net)).replace(/ tr$/,' triệu').replace(/ N$/,' nghìn')+' ₫':''
+    const goalLabel=goal&&snapshot?curr.net===goal?t("Đã đạt mục tiêu"):(curr.net>goal?(t("Vượt")+" "):(t("Còn thiếu")+" "))+compact(Math.abs(goal-curr.net)).replace(/ tr$/,' triệu').replace(/ N$/,' nghìn')+' ₫':''
     const detail=(key,label)=>`<div class="ledger-row">
       <span>${label}</span><div><strong>${sumText(curr[key],hidden)}</strong>
       ${!hidden&&prev&&snapshot?movement(curr[key],last[key],key==='debt'):''}</div>
@@ -1889,17 +2400,17 @@ th{font-weight:550}
     return `<div class="statement">
       <div class="panel ledger">
         <div class="networth">
-          <div class="ledger-title">Tài sản ròng</div>
+          <div class="ledger-title">${t("Tài sản ròng")}</div>
           <strong class="sum ${money(curr.net).length>16?'wide':''}">${sumText(curr.net,hidden)}</strong>
-          <div class="change-line">${hidden?'Đã ẩn số liệu':!snapshot?'Chưa cập nhật':!prev?'Tháng đầu tiên được ghi nhận':`${movement(curr.net,last.net)}<span>so với ${period}</span>`}</div>
+          <div class="change-line">${hidden?t("Đã ẩn số liệu"):!snapshot?t("Chưa cập nhật"):!prev?t("Tháng đầu tiên được ghi nhận"):`${movement(curr.net,last.net)}<span>${t("so với {0}", period)}</span>`}</div>
         </div>
-        <div class="ledger-side">${detail('assets','Tổng tài sản')}${detail('debt','Nợ phải trả')}</div>
+        <div class="ledger-side">${detail('assets',t("Tổng tài sản"))}${detail('debt',t("Nợ phải trả"))}</div>
       </div>
       <section class="panel milestone">
         ${hills()}
-        ${goal?`<button class="ledger-title" data-action="goal">Mục tiêu ${year} ${icon('pen',14)}</button>`:`<h2 class="ledger-title">Mục tiêu ${year}</h2>`}
-        ${!goal?'<button class="link" data-action="goal">Đặt mục tiêu năm '+icon('arrow',16)+'</button>':hidden?'<strong>••••••</strong>':`
-          <a href="#goals" title="Xem tiến độ mục tiêu"><strong>${pct(ratio)}</strong> <span>của ${compact(goal)} ₫</span></a>
+        ${goal?`<button class="ledger-title" data-action="goal">${t("Mục tiêu {0} {1}", year, icon('pen',14))}</button>`:`<h2 class="ledger-title">${t("Mục tiêu {0}", year)}</h2>`}
+        ${!goal?`<button class="link" data-action="goal">${t("Đặt mục tiêu năm")} `+icon('arrow',16)+'</button>':hidden?'<strong>••••••</strong>':`
+          <a href="#goals" title="${t("Xem tiến độ mục tiêu")}"><strong>${pct(ratio)}</strong> <span>${t("của {0} ₫", compact(goal))}</span></a>
           <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
           <span class="remaining" title="${money(Math.abs(goal-curr.net))}">${goalLabel}</span>`}
       </section>
@@ -1908,19 +2419,19 @@ th{font-weight:550}
   function empty({data,month,guest}){
     if(!data.snapshots.length)return `<section class="panel welcome">
       ${hills()}
-      <h2>Bắt đầu theo dõi tài sản</h2>
-      <p>Nhập số dư tiền mặt, tài khoản ngân hàng hoặc khoản nợ. Finora sẽ tính tài sản ròng và theo dõi thay đổi qua từng tháng.</p>
+      <h2>${t("Bắt đầu theo dõi tài sản")}</h2>
+      <p>${t("Nhập số dư tiền mặt, tài khoản ngân hàng hoặc khoản nợ. Finora sẽ tính tài sản ròng và theo dõi thay đổi qua từng tháng.")}</p>
       <div class="welcome-actions">
-        <button class="btn primary" data-action="edit">${icon('plus',18)} Thêm tài sản đầu tiên</button>
-        ${guest&&!data.demo?`<button class="btn" data-action="sample">${icon('layers',17)} Xem dữ liệu mẫu</button>`:''}
-        <button class="link" data-action="pickImport">${icon('upload',17)} Nhập tệp sao lưu</button>
+        <button class="btn primary" data-action="edit">${t("{0} Thêm tài sản đầu tiên", icon('plus',18))}</button>
+        ${guest&&!data.demo?`<button class="btn" data-action="sample">${t("{0} Xem dữ liệu mẫu", icon('layers',17))}</button>`:''}
+        <button class="link" data-action="pickImport">${t("{0} Nhập tệp sao lưu", icon('upload',17))}</button>
       </div>
     </section>`
     const prev=previous(data,month)
-    return `<section class="panel empty"><h2>${monthText(month)} chưa có số dư</h2>
-    <p>${prev?`Bạn có thể dùng lại các khoản từ tháng ${prev.month.split('-').reverse().join('/')} và chỉ sửa những số dư đã thay đổi.`:'Thêm tiền mặt, tài khoản ngân hàng, khoản đầu tư hoặc khoản nợ đầu tiên.'}</p>
-    <button class="btn primary" data-action="edit">${icon('plus',17)}${prev?'Dùng lại danh sách cũ':'Thêm khoản đầu tiên'}</button>
-    <button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">Về tháng đã lưu gần nhất</button></section>`
+    return `<section class="panel empty"><h2>${t("{0} chưa có số dư", monthText(month))}</h2>
+    <p>${prev?t("Bạn có thể dùng lại các khoản từ tháng {0} và chỉ sửa những số dư đã thay đổi.", prev.month.split('-').reverse().join('/')):t("Thêm tiền mặt, tài khoản ngân hàng, khoản đầu tư hoặc khoản nợ đầu tiên.")}</p>
+    <button class="btn primary" data-action="edit">${icon('plus',17)}${prev?t("Dùng lại danh sách cũ"):t("Thêm khoản đầu tiên")}</button>
+    <button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">${t("Về tháng đã lưu gần nhất")}</button></section>`
   }
   globalThis.Overview={header,heading,summary,empty}
 })()
@@ -1929,10 +2440,11 @@ th{font-weight:550}
   <script>
 (() => {
   'use strict';
+  const {t,language} = globalThis.FinoraLocale ?? require('./locale.js')
 
   const firstMonth = '1900-01';
   const lastMonth = '9999-12';
-  const formatMonth = month => month.slice(5) + '/' + month.slice(0, 4);
+  const formatMonth = month => language==='en' ? PFM.monthText(month) : month.slice(5) + '/' + month.slice(0, 4);
   const validMonth = month => /^\d{4}-(0[1-9]|1[0-2])$/.test(month) &&
     month >= firstMonth && month <= lastMonth;
 
@@ -1947,65 +2459,64 @@ th{font-weight:550}
     const modal = document.createElement('dialog');
     modal.className = 'ed-modal';
     modal.setAttribute('aria-labelledby', 'ed-title');
-    modal.lang = 'vi';
     modal.innerHTML = `
       <form class="ed-form" novalidate autocomplete="off">
         <header class="ed-header">
-          <h2 id="ed-title">Cập nhật tài sản</h2>
-          ${data.demo ? '<span class="ed-badge">Dữ liệu mẫu</span>' : ''}
-          <button type="button" class="ed-icon ed-close" aria-label="Đóng">${icon('x')}</button>
+          <h2 id="ed-title">${t("Cập nhật tài sản")}</h2>
+          ${data.demo ? `<span class="ed-badge">${t("Dữ liệu mẫu")}</span>` : ''}
+          <button type="button" class="ed-icon ed-close" aria-label="${t("Đóng")}">${icon('x')}</button>
         </header>
         <div class="ed-toolbar">
           <div class="ed-period">
-            <button type="button" class="ed-icon ed-prev" aria-label="Tháng trước">${icon('chevron-left', 17)}</button>
-            <label class="ed-date" title="Chọn tháng cập nhật">
+            <button type="button" class="ed-icon ed-prev" aria-label="${t("Tháng trước")}">${icon('chevron-left', 17)}</button>
+            <label class="ed-date" title="${t("Chọn tháng cập nhật")}">
               <span class="ed-month-label" aria-hidden="true"></span>
-              <input type="month" class="ed-month" aria-label="Tháng cập nhật" placeholder="YYYY-MM" min="${firstMonth}" max="${lastMonth}" required>
+              <input type="month" class="ed-month" aria-label="${t("Tháng cập nhật")}" placeholder="YYYY-MM" min="${firstMonth}" max="${lastMonth}" required>
             </label>
-            <button type="button" class="ed-icon ed-next" aria-label="Tháng sau">${icon('chevron-right', 17)}</button>
+            <button type="button" class="ed-icon ed-next" aria-label="${t("Tháng sau")}">${icon('chevron-right', 17)}</button>
           </div>
           <span class="ed-hint" aria-live="polite"></span>
           <button type="button" class="ed-review" hidden></button>
         </div>
         <div class="ed-scroll">
           <div class="ed-labels" aria-hidden="true">
-            <span>Tên khoản</span><span>Nhóm</span><span>Số dư (₫)</span>
+            <span>${t("Tên khoản")}</span><span>${t("Nhóm")}</span><span>${t("Số dư (₫)")}</span>
           </div>
           <div class="ed-rows"></div>
           <div class="ed-actions">
-            <button type="button" class="ed-add">${icon('plus', 17)} Thêm khoản</button>
-            <button type="button" class="ed-undo" hidden>Hoàn tác xóa</button>
+            <button type="button" class="ed-add">${t("{0} Thêm khoản", icon('plus', 17))}</button>
+            <button type="button" class="ed-undo" hidden>${t("Hoàn tác xóa")}</button>
           </div>
         </div>
         <div class="ed-error" role="alert"></div>
         <div class="ed-totals">
-          <div>Tổng tài sản<strong class="ed-assets"></strong><small class="ed-assets-change"></small></div>
-          <div>Nợ phải trả<strong class="ed-debts"></strong><small class="ed-debts-change"></small></div>
-          <div>Tài sản ròng<strong class="ed-net"></strong><small class="ed-net-change"></small></div>
+          <div>${t("Tổng tài sản")}<strong class="ed-assets"></strong><small class="ed-assets-change"></small></div>
+          <div>${t("Nợ phải trả")}<strong class="ed-debts"></strong><small class="ed-debts-change"></small></div>
+          <div>${t("Tài sản ròng")}<strong class="ed-net"></strong><small class="ed-net-change"></small></div>
         </div>
         <footer class="ed-footer">
           <span class="ed-draft-status" role="status"></span>
-          ${data.demo && onStart ? '<button type="button" class="ed-start">Thoát chế độ mẫu</button>' : ''}
-          <button type="button" class="ed-button ed-cancel">Hủy</button>
-          <button type="submit" class="ed-button ed-primary ed-save">${icon('check', 18)} Lưu cập nhật</button>
+          ${data.demo && onStart ? `<button type="button" class="ed-start">${t("Thoát chế độ mẫu")}</button>` : ''}
+          <button type="button" class="ed-button ed-cancel">${t("Hủy")}</button>
+          <button type="submit" class="ed-button ed-primary ed-save">${t("{0} Lưu cập nhật", icon('check', 18))}</button>
         </footer>
       </form>
       <dialog class="ed-confirm" aria-labelledby="ed-question">
-        <h3 id="ed-question">Bỏ các thay đổi chưa lưu?</h3>
-        <p>Các chỉnh sửa của tháng này sẽ bị mất.</p>
+        <h3 id="ed-question">${t("Bỏ các thay đổi chưa lưu?")}</h3>
+        <p>${t("Các chỉnh sửa của tháng này sẽ bị mất.")}</p>
         <div class="ed-footer">
-          <button type="button" class="ed-button ed-stay" autofocus>Quay lại</button>
-          <button type="button" class="ed-button ed-keep">Giữ nháp</button>
-          <button type="button" class="ed-button ed-primary ed-proceed">Bỏ thay đổi</button>
+          <button type="button" class="ed-button ed-stay" autofocus>${t("Quay lại")}</button>
+          <button type="button" class="ed-button ed-keep">${t("Giữ nháp")}</button>
+          <button type="button" class="ed-button ed-primary ed-proceed">${t("Bỏ thay đổi")}</button>
         </div>
       </dialog>
       <dialog class="ed-confirm ed-draft" aria-labelledby="ed-draft-title">
         <h3 id="ed-draft-title"></h3>
         <p></p>
         <div class="ed-footer">
-          <button type="button" class="ed-button ed-exit">Đóng</button>
-          <button type="button" class="ed-button ed-discard">Xóa nháp</button>
-          <button type="button" class="ed-button ed-primary ed-resume" autofocus>Tiếp tục nhập</button>
+          <button type="button" class="ed-button ed-exit">${t("Đóng")}</button>
+          <button type="button" class="ed-button ed-discard">${t("Xóa nháp")}</button>
+          <button type="button" class="ed-button ed-primary ed-resume" autofocus>${t("Tiếp tục nhập")}</button>
         </div>
       </dialog>`;
 
@@ -2028,18 +2539,18 @@ th{font-weight:550}
       row.innerHTML = `
         <span class="ed-read-name"></span>
         <span class="ed-read-group"></span>
-        <input class="ed-name" type="text" aria-label="Tên khoản" maxlength="100" placeholder="Ví dụ: Sổ tiết kiệm">
+        <input class="ed-name" type="text" aria-label="${t("Tên khoản")}" maxlength="100" placeholder="${t("Ví dụ: Sổ tiết kiệm")}">
         <label class="ed-category">
           <span class="ed-symbol" aria-hidden="true"></span>
-          <select aria-label="Nhóm tài sản">
+          <select aria-label="${t("Nhóm tài sản")}">
             ${Object.entries(categories).map(([key, category]) =>
               `<option value="${key}">${escape(category.label)}</option>`).join('')}
           </select>
           <span class="ed-arrow" aria-hidden="true">${icon('chevron-right', 15)}</span>
         </label>
-        <input class="ed-value" type="text" inputmode="numeric" aria-label="Giá trị (đồng)" placeholder="0">
-        <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="Sửa tên và nhóm" title="Sửa tên và nhóm">${icon('pen', 16)}</button>
-        <button type="button" class="ed-icon ed-remove" title="Xóa khoản" aria-label="Xóa khoản">${icon('trash', 17)}</button></div>
+        <input class="ed-value" type="text" inputmode="numeric" aria-label="${t("Giá trị (đồng)")}" placeholder="0">
+        <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="${t("Sửa tên và nhóm")}" title="${t("Sửa tên và nhóm")}">${icon('pen', 16)}</button>
+        <button type="button" class="ed-icon ed-remove" title="${t("Xóa khoản")}" aria-label="${t("Xóa khoản")}">${icon('trash', 17)}</button></div>
         <div class="ed-comparison"></div>`;
       row.querySelector('.ed-name').value = item.name;
       row.querySelector('select').value = item.category;
@@ -2053,12 +2564,12 @@ th{font-weight:550}
       const name=row.querySelector('.ed-name').value.trim();
       const category=categories[row.querySelector('select').value];
       const expanded=row.classList.contains('expanded');
-      row.querySelector('.ed-value').setAttribute('aria-label',name?'Số dư '+name:'Giá trị (đồng)');
+      row.querySelector('.ed-value').setAttribute('aria-label',name?(t("Số dư")+" ")+name:t("Giá trị (đồng)"));
       row.querySelector('.ed-read-name').textContent=name;
       row.querySelector('.ed-read-group').innerHTML=icon(category.icon,16)+escape(category.label);
       const edit=row.querySelector('.ed-modify');
       edit.innerHTML=icon(expanded?'check':'pen',16);
-      edit.title=expanded?'Xong':'Sửa tên và nhóm';
+      edit.title=expanded?'Xong':t("Sửa tên và nhóm");
       edit.setAttribute('aria-label',edit.title+' '+name);
       edit.setAttribute('aria-expanded',String(expanded));
     }
@@ -2105,7 +2616,7 @@ th{font-weight:550}
       if (!draftKey) return;
       try {
         if (localStorage.getItem(draftKey) !== lastDraft) {
-          status.textContent = 'Nháp đã đổi ở tab khác.';
+          status.textContent = t("Nháp đã đổi ở tab khác.");
           return;
         }
         const entries = clear ? null : capture();
@@ -2119,9 +2630,9 @@ th{font-weight:550}
         localStorage.setItem(draftKey,raw);
         lastDraft = raw;
         draftSaved = true;
-        status.textContent = 'Đã lưu nháp trên máy';
+        status.textContent = t("Đã lưu nháp trên máy");
       } catch {
-        status.textContent = 'Không lưu được nháp. Hãy lưu cập nhật.';
+        status.textContent = t("Không lưu được nháp. Hãy lưu cập nhật.");
       }
     }
 
@@ -2133,7 +2644,7 @@ th{font-weight:550}
       try {
         lastDraft = localStorage.getItem(draftKey);
       } catch {
-        status.textContent = 'Không đọc được nháp trên máy.';
+        status.textContent = t("Không đọc được nháp trên máy.");
         return;
       }
       if (lastDraft === null) return;
@@ -2152,10 +2663,10 @@ th{font-weight:550}
           });
         }
       } catch { /* Invalid drafts cannot be applied. */ }
-      find('#ed-draft-title').textContent = 'Bản nháp tháng ' + formatMonth(month);
+      find('#ed-draft-title').textContent = (t("Bản nháp tháng")+" ") + formatMonth(month);
       prompt.querySelector('p').textContent = restored
-        ? 'Bản nháp chỉ có trên thiết bị này. Tiếp tục nhập hoặc xóa để mở số liệu gốc.'
-        : 'Số liệu gốc đã thay đổi hoặc bản nháp bị lỗi. Đóng để giữ nháp, hoặc xóa nháp để mở số liệu hiện tại.';
+        ? t("Bản nháp chỉ có trên thiết bị này. Tiếp tục nhập hoặc xóa để mở số liệu gốc.")
+        : t("Số liệu gốc đã thay đổi hoặc bản nháp bị lỗi. Đóng để giữ nháp, hoặc xóa nháp để mở số liệu hiện tại.");
       find('.ed-exit').onclick = () => { prompt.close(); modal.close(); };
       find('.ed-resume').disabled = !restored;
       find('.ed-resume').onclick = () => {
@@ -2173,7 +2684,7 @@ th{font-weight:550}
 
     function changeLabel(value, before) {
       if (!Number.isSafeInteger(value) || !Number.isSafeInteger(value-before)) return '—';
-      return value === before ? 'Không đổi' : (value > before ? '+' : '') + money(value-before);
+      return value === before ? t("Không đổi") : (value > before ? '+' : '') + money(value-before);
     }
 
     function updateTotals(persist=true) {
@@ -2199,12 +2710,12 @@ th{font-weight:550}
         row.classList.toggle('is-changed',changed);
         row.classList.toggle('is-unusual',flag);
         const note = row.querySelector('.ed-comparison');
-        const label = before === undefined ? (prior ? 'Khoản mới' : '') :
-          formatMonth(prior.month)+' · '+money(before)+'  →  '+changeLabel(item.value,before)+(flag?' · Kiểm tra biến động ≥ 50%':'');
+        const label = before === undefined ? (prior ? t("Khoản mới") : '') :
+          formatMonth(prior.month)+' · '+money(before)+'  →  '+changeLabel(item.value,before)+(flag?(" "+t("· Kiểm tra biến động ≥ 50%")):'');
         if (note.textContent !== label) note.textContent = label;
       });
       review.hidden = !unusual;
-      review.textContent = 'Kiểm tra '+unusual+' khoản';
+      review.textContent = (t("Kiểm tra")+" ")+unusual+(" "+t("khoản"));
       if (persist) writeDraft();
       find('.ed-add').disabled = items.length >= 500;
       find('.ed-undo').hidden = !removed.length || items.length >= 500;
@@ -2215,15 +2726,15 @@ th{font-weight:550}
     function loadMonth(next) {
       month = next;
       period.value = month;
-      find('.ed-month-label').textContent = 'Tháng ' + formatMonth(month);
+      find('.ed-month-label').textContent = language==='en' ? formatMonth(month) : 'Tháng ' + formatMonth(month);
       find('.ed-prev').disabled = month === firstMonth;
       find('.ed-next').disabled = month === lastMonth;
       prior = previous(data, month);
       balances = new Map(prior?.items.map(item=>[item.id,item.value]));
       source = data.snapshots.find(snapshot => snapshot.month === month) || prior || null;
       find('.ed-hint').textContent = source?.month === month ?
-        (prior ? `Đang sửa · So với tháng ${formatMonth(prior.month)}` : 'Đang sửa số liệu đã lưu.') :
-        source?.items.length ? `Đã sao chép từ tháng ${formatMonth(source.month)}.` : 'Nhập các khoản tài sản và nợ của bạn.';
+        (prior ? t("Đang sửa · So với tháng {0}", formatMonth(prior.month)) : t("Đang sửa số liệu đã lưu.")) :
+        source?.items.length ? t("Đã sao chép từ tháng {0}.", formatMonth(source.month)) : t("Nhập các khoản tài sản và nợ của bạn.");
       removed.length = 0;
       rows.replaceChildren(...(source?.items ?? [newItem()]).map(makeRow));
       baseline = JSON.stringify(capture());
@@ -2236,8 +2747,8 @@ th{font-weight:550}
       if (JSON.stringify(capture()) === baseline) return proceed();
       find('.ed-keep').hidden = !draftSaved;
       confirm.querySelector('p').textContent = draftSaved
-        ? 'Giữ bản nháp trên máy để nhập tiếp sau, hoặc bỏ các chỉnh sửa của tháng này.'
-        : 'Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.';
+        ? t("Giữ bản nháp trên máy để nhập tiếp sau, hoặc bỏ các chỉnh sửa của tháng này.")
+        : t("Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.");
       find('.ed-keep').onclick = () => {
         confirm.close();
         proceed();
@@ -2252,7 +2763,7 @@ th{font-weight:550}
 
     function changeMonth(next) {
       period.value = month;
-      if (!validMonth(next)) return report('Hãy chọn tháng hợp lệ, từ 01/1900 đến 12/9999.');
+      if (!validMonth(next)) return report(t("Hãy chọn tháng hợp lệ, từ 01/1900 đến 12/9999."));
       if (next !== month) askBeforeDiscard(() => loadMonth(next));
     }
 
@@ -2332,7 +2843,7 @@ th{font-weight:550}
         const row=edit.closest('.ed-row');
         const name=row.querySelector('.ed-name');
         if(row.classList.contains('expanded') && !name.value.trim()){
-          return report('Hãy nhập tên khoản.',name);
+          return report(t("Hãy nhập tên khoản."),name);
         }
         row.classList.toggle('expanded');
         refreshRow(row);
@@ -2391,18 +2902,18 @@ th{font-weight:550}
         if (!item.name || /[\x00-\x1f\x7f]/.test(item.name)) {
           row.classList.add('expanded');
           refreshRow(row);
-          return report('Hãy nhập tên khoản hợp lệ.', row.querySelector('.ed-name'));
+          return report(t("Hãy nhập tên khoản hợp lệ."), row.querySelector('.ed-name'));
         }
         if (!Number.isSafeInteger(item.value)) {
           if(item.pricing)return report(...Holdings.issue(row,item.pricing));
-          return report('Giá trị phải là số nguyên từ 0 đến 9.007.199.254.740.991 ₫. Nhập nợ bằng số dương.', row.querySelector('.ed-value'));
+          return report(t("Giá trị phải là số nguyên từ 0 đến 9.007.199.254.740.991 ₫. Nhập nợ bằng số dương."), row.querySelector('.ed-value'));
         }
       }
       if (!Number.isSafeInteger(assets) || !Number.isSafeInteger(debts)) {
-        return report('Tổng tài sản hoặc nợ vượt giới hạn 9.007.199.254.740.991 ₫.');
+        return report(t("Tổng tài sản hoặc nợ vượt giới hạn 9.007.199.254.740.991 ₫."));
       }
       if (data.snapshots.length >= 1200 && !data.snapshots.some(snapshot => snapshot.month === month)) {
-        return report('Bạn đã đạt giới hạn lưu trữ 1.200 tháng.');
+        return report(t("Bạn đã đạt giới hạn lưu trữ 1.200 tháng."));
       }
       const form = find('.ed-form');
       form.inert = true;
@@ -2413,7 +2924,7 @@ th{font-weight:550}
         writeDraft(true);
         modal.close();
       }
-      else if (!error.textContent) report('Chưa lưu được dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và thử lại.');
+      else if (!error.textContent) report(t("Chưa lưu được dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và thử lại."));
     };
 
     document.body.append(modal);
@@ -2430,11 +2941,12 @@ th{font-weight:550}
 </script>
   <script>
 (() => {
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
   const {categories,escape,icon,money,pct,monthText,compact} = PFM
   const {previous,totals,group,progress,change,shiftMonth} = Model
   const pages = {
-    overview:['grid','Tổng quan','Tổng quan tài sản'],assets:['wallet','Tài sản','Danh sách tài sản'],
-    history:['history','Lịch sử','Lịch sử cập nhật'],goals:['target','Mục tiêu','Mục tiêu tài chính']
+    overview:['grid',t("Tổng quan"),t("Tổng quan tài sản")],assets:['wallet',t("Tài sản"),t("Danh sách tài sản")],
+    history:['history',t("Lịch sử"),t("Lịch sử cập nhật")],goals:['target',t("Mục tiêu"),t("Mục tiêu tài chính")]
   }
   const masked='••••••'
   const amount=(value,hide)=>hide?masked:money(value)
@@ -2444,8 +2956,8 @@ th{font-weight:550}
     const {amount,percent}=change(n,prior)
     if(amount===null) return '—'
     const type=amount===0?'flat':(amount>0)!==debt?'positive':'negative'
-    const value=percent==null?(amount?'Mới':'0%'):pct(Math.abs(percent))
-    const desc=amount===0?'Không đổi':(amount>0?'Tăng ':'Giảm ')+money(Math.abs(amount))
+    const value=percent==null?(amount?t("Mới"):'0%'):pct(Math.abs(percent))
+    const desc=amount===0?t("Không đổi"):(amount>0?(t("Tăng")+" "):(t("Giảm")+" "))+money(Math.abs(amount))
     return `<span class="delta ${type}" title="${desc}"><span class="sr-only">${desc} </span>${amount?icon(amount>0?'rise':'fall',14):''}${value}</span>`
   }
   const categoryName=k=>`<span class="cat"><span class="tile" style="color:${categories[k].color};background:${categories[k].color}18">${icon(categories[k].icon,18)}</span>${categories[k].label}</span>`
@@ -2453,19 +2965,19 @@ th{font-weight:550}
     const prev=previous(data,month), groups=group(snapshot), last=group(prev), total=totals(snapshot).assets
     const keys=Object.keys(categories).filter(k=>last[k] || snapshot.items.some(item=>item.category===k))
       .sort((a,b)=>a==='debt'?1:b==='debt'?-1:groups[b]-groups[a])
-    if(!keys.length) return '<div class="panel empty">Tháng này chưa có khoản nào.</div>'
+    if(!keys.length) return `<div class="panel empty">${t("Tháng này chưa có khoản nào.")}</div>`
     const largest=keys.reduce((best,k)=>Math.abs(groups[k]-last[k])>Math.abs(groups[best]-last[best])?k:best,keys[0])
     const diff=groups[largest]-last[largest]
-    const insight=!hidden && prev && diff?`<button class="driver" data-action="groupChart" data-key="${largest}"><span>Thay đổi lớn nhất so với ${prev.month.split('-').reverse().join('/')}</span><strong>${categories[largest].label} ${diff>0?'tăng':'giảm'} ${money(Math.abs(diff))}</strong>${icon('chevron-right',15)}</button>`:''
+    const insight=!hidden && prev && diff?`<button class="driver" data-action="groupChart" data-key="${largest}"><span>${t("Thay đổi lớn nhất so với {0}", prev.month.split('-').reverse().join('/'))}</span><strong>${categories[largest].label} ${diff>0?t("tăng"):t("giảm")} ${money(Math.abs(diff))}</strong>${icon('chevron-right',15)}</button>`:''
     const history=Model.groupSeries(data,month,6).map(s=>s.groups)
     return `<section class="panel table-panel">
-      <div class="panel-head"><h2>Chi tiết tài sản</h2><a class="link" href="#assets">Xem từng khoản ${icon('arrow',17)}</a></div>
+      <div class="panel-head"><h2>${t("Chi tiết tài sản")}</h2><a class="link" href="#assets">${t("Xem từng khoản {0}", icon('arrow',17))}</a></div>
       ${insight}
-      <div class="table-scroll"><table><thead><tr><th>Nhóm tài sản</th><th>Giá trị</th><th>Tỷ trọng</th><th>Biến động</th><th>Xu hướng 6 tháng</th><th></th></tr></thead>
+      <div class="table-scroll"><table><thead><tr><th>${t("Nhóm tài sản")}</th><th>${t("Giá trị")}</th><th>${t("Tỷ trọng")}</th><th>${t("Biến động")}</th><th>${t("Xu hướng 6 tháng")}</th><th></th></tr></thead>
       <tbody>${keys.map(k=>{
         const isDebt=k==='debt', value=groups[k], share=total?value/total*100:0
         return `<tr data-action="groupChart" data-key="${k}">
-          <td><button aria-haspopup="dialog" title="Xem biến động theo tháng">${categoryName(k)}</button></td>
+          <td><button aria-haspopup="dialog" title="${t("Xem biến động theo tháng")}">${categoryName(k)}</button></td>
           <td><strong>${amount(value,hidden)}</strong></td>
           <td>${isDebt||!total||hidden?'—':`<span class="share"><span class="bar"><i style="width:${share}%;background:${categories[k].color}"></i></span>${pct(share)}</span>`}</td>
           <td>${prev&&!hidden?`<span class="change-value">${value>last[k]?'+':''}${money(value-last[k])}</span>${delta(value,last[k],isDebt)}`:'—'}</td>
@@ -2478,48 +2990,52 @@ th{font-weight:550}
     const prev=previous(data,month)
     const old=new Map((prev?.items||[]).map(item=>[item.id,item.value]))
     const items=snapshot.items.filter(item=>!filter||item.category===filter)
-    return `<section class="panel table-panel"><div class="panel-head"><h2 id="asset-count" aria-live="polite">${items.length} khoản</h2>
-      <label class="picker"><select id="filter" aria-label="Nhóm tài sản"><option value="">Tất cả nhóm</option>
+    return `<section class="panel table-panel"><div class="panel-head"><h2 id="asset-count" aria-live="polite">${t("{0} khoản", items.length)}</h2>
+      <label class="picker"><select id="filter" aria-label="${t("Nhóm tài sản")}"><option value="">${t("Tất cả nhóm")}</option>
       ${Object.entries(categories).map(([k,c])=>`<option value="${k}" ${k===filter?'selected':''}>${c.label}</option>`).join('')}</select>${icon('down',15)}</label></div>
-      <div class="table-scroll"><table><thead><tr><th>Tên khoản</th><th>Nhóm</th><th>Giá trị</th><th>Biến động</th><th></th></tr></thead><tbody>
+      <div class="table-scroll"><table><thead><tr><th>${t("Tên khoản")}</th><th>${t("Nhóm")}</th><th>${t("Giá trị")}</th><th>${t("Biến động")}</th><th></th></tr></thead><tbody>
       ${items.map(item=>`<tr data-name="${escape(item.name)}"><td class="name">${escape(item.name)}${item.pricing&&!hidden?`<small class="pricing-note">${escape(Holdings.description(item.pricing))}</small>`:''}</td><td>${categoryName(item.category)}</td><td><strong>${amount(item.value,hidden)}</strong></td>
         <td>${hidden||!prev?'—':delta(item.value,old.get(item.id)??0,item.category==='debt')}</td>
-        <td>${action('editItem','Sửa '+escape(item.name),'pen',`data-key="${escape(item.id)}"`)}</td></tr>`).join('')}</tbody></table></div>
-      ${!items.length?'<p class="empty">Chưa có khoản nào trong nhóm này.</p>':''}</section>`
+        <td>${action('editItem',(t("Sửa")+" ")+escape(item.name),'pen',`data-key="${escape(item.id)}"`)}</td></tr>`).join('')}</tbody></table></div>
+      ${!items.length?`<p class="empty">${t("Chưa có khoản nào trong nhóm này.")}</p>`:''}</section>`
   }
   function history(ctx){
     const {data,hidden}=ctx
     if(!data.snapshots.length) return Overview.empty(ctx)
-    return `<section class="panel table-panel"><div class="panel-head"><h2>${data.snapshots.length} tháng đã lưu</h2>
-      <button class="link" data-action="month">${icon('calendar',17)} Chọn tháng</button></div>
-      <div class="table-scroll"><table><thead><tr><th>Tháng</th><th>Tổng tài sản</th><th>Nợ phải trả</th><th>Tài sản ròng</th><th>Biến động</th><th>Thao tác</th></tr></thead><tbody>
+    return `<section class="panel table-panel"><div class="panel-head"><h2>${t("{0} tháng đã lưu", data.snapshots.length)}</h2>
+      <button class="link" data-action="month">${t("{0} Chọn tháng", icon('calendar',17))}</button></div>
+      <div class="table-scroll"><table><thead><tr><th>${t("Tháng")}</th><th>${t("Tổng tài sản")}</th><th>${t("Nợ phải trả")}</th><th>${t("Tài sản ròng")}</th><th>${t("Biến động")}</th><th>${t("Thao tác")}</th></tr></thead><tbody>
       ${[...data.snapshots].reverse().map((s,i,all)=>{
         const {assets,debt,net}=totals(s)
         return `<tr><td><button class="link" data-action="open" data-key="${s.month}">${monthText(s.month)}</button></td>
           <td>${amount(assets,hidden)}</td><td>${amount(debt,hidden)}</td><td><strong>${amount(net,hidden)}</strong></td>
           <td>${hidden||!all[i+1]?'—':delta(net,totals(all[i+1]).net)}</td><td>
-          ${action('edit','Sửa','pen',`data-key="${s.month}"`)}${action('delete','Xóa tháng','trash',`data-key="${s.month}"`)}</td></tr>`
+          ${action('edit',t("Sửa"),'pen',`data-key="${s.month}"`)}${action('delete',t("Xóa tháng"),'trash',`data-key="${s.month}"`)}</td></tr>`
       }).join('')}</tbody></table></div></section>`
   }
   function goals(ctx){
     const {data,month,snapshot,hidden}=ctx
-    const year=month.slice(0,4), goal=data.goals[year], net=totals(snapshot).net
+    const year=ctx.goalYear||month.slice(0,4), goal=data.goals[year]
+    const yearSnapshot=data.snapshots.findLast(s=>s.month.startsWith(year))
+    const yearMonth=yearSnapshot?.month||year+'-12'
+    const net=yearSnapshot?totals(yearSnapshot).net:null
     const ratio=progress(net,goal)
-    const target=`<section class="panel target"><div class="panel-head"><h2>Mục tiêu năm ${year}</h2>${goal?action('goal','Sửa mục tiêu','pen'):''}</div>
+    const years=[...new Set([...Object.keys(data.goals),...data.snapshots.map(s=>s.month.slice(0,4))])].sort((a,b)=>b.localeCompare(a))
+    const target=`<section class="panel target"><div class="panel-head"><h2>${t("Mục tiêu năm {0}", year)}</h2>${goal?action('goal',t("Sửa mục tiêu"),'pen',`data-key="${year}"`):''}</div>
       ${goal?`<strong class="balance">${amount(goal,hidden)}</strong>
-      ${!snapshot?'<p>Cập nhật tài sản trong tháng để xem tiến độ.</p>':hidden?'':`<div class="progress-text"><span>Đã đạt</span><strong>${pct(ratio)}</strong></div>
+      ${!yearSnapshot?`<p>${t("Cập nhật tài sản trong tháng để xem tiến độ.")}</p>`:hidden?'':`<div class="progress-text"><span>${t("Tài sản ròng")} · ${monthText(yearMonth)}</span><strong>${money(net)}</strong></div><div class="progress-text"><span>${t("Đã đạt")}</span><strong>${pct(ratio)}</strong></div>
       <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
-      <div class="progress-text"><span>Tài sản ròng</span><strong>${money(net)}</strong></div>
-      <div class="progress-text">${net===goal?'<strong>Đã đạt mục tiêu</strong>':`<span>${net>goal?'Vượt mục tiêu':'Còn thiếu'}</span><strong>${money(Math.abs(goal-net))}</strong>`}</div>`}`:
-      '<p>Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.</p><button data-action="goal" class="btn primary">Đặt mục tiêu</button>'}
+      <div class="progress-text">${net===goal?`<strong>${t("Đã đạt mục tiêu")}</strong>`:`<span>${net>goal?t("Vượt mục tiêu"):t("Còn thiếu")}</span><strong>${money(Math.abs(goal-net))}</strong>`}</div>`}`:
+      `<p>${t("Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.")}</p><button data-action="goal" data-key="${year}" class="btn primary">${t("Đặt mục tiêu")}</button>`}
       </section>`
-    const rows=Object.keys(data.goals).reverse().map(y=>{
+    const rows=years.map(y=>{
       const last=data.snapshots.findLast(s=>s.month.startsWith(y))
-      return `<tr><td>${y}</td><td>${amount(data.goals[y],hidden)}</td><td>${last?monthText(last.month):'—'}</td>
-      <td>${hidden||!last?'—':pct(progress(totals(last).net,data.goals[y]))}</td>
-      <td>${action('goal','Chỉnh sửa','pen',`data-key="${y}"`)}${action('deleteGoal','Xóa mục tiêu','trash',`data-key="${y}"`)}</td></tr>`
+      const selected=y===year
+      return `<tr class="goal-year-row" data-action="goalYear" data-key="${y}" aria-selected="${selected}"><th scope="row"><button class="link goal-year-button" data-action="goalYear" data-key="${y}" aria-pressed="${selected}" aria-label="${t("Mục tiêu của năm đã chọn")} ${y}">${y}</button></th><td>${data.goals[y]?amount(data.goals[y],hidden):'—'}</td><td>${last?monthText(last.month):'—'}</td>
+      <td>${hidden||!last||!data.goals[y]?'—':pct(progress(totals(last).net,data.goals[y]))}</td>
+      <td>${data.goals[y]?action('goal',t("Chỉnh sửa"),'pen',`data-key="${y}"`):action('goal',t("Đặt mục tiêu"),'plus',`data-key="${y}"`)}${data.goals[y]?action('deleteGoal',t("Xóa mục tiêu"),'trash',`data-key="${y}"`):''}</td></tr>`
     })
-    return `<div class="panels">${Charts.trend({...ctx,metric:'net'})}${target}</div>${rows.length?`<section class="panel table-panel"><div class="panel-head"><h2>Mục tiêu theo năm</h2></div><div class="table-scroll"><table><thead><tr><th>Năm</th><th>Mục tiêu</th><th>Cập nhật gần nhất</th><th>Tiến độ</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`:''}`
+    return `<div class="panels">${Charts.trend({...ctx,metric:'net',goalYear:year})}${target}</div>${rows.length?`<section class="panel table-panel"><div class="panel-head"><h2>${t("Mục tiêu theo năm")}</h2></div><div class="table-scroll"><table><thead><tr><th>${t("Năm")}</th><th>${t("Mục tiêu")}</th><th>${t("Cập nhật gần nhất")}</th><th>${t("Tiến độ")}</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`:''}`
   }
   function overview(ctx){
     return !ctx.snapshot?Overview.empty(ctx):summary(ctx)+`<div class="panels">${Charts.trend(ctx)}${Charts.allocation(ctx)}</div>`+categoryTable(ctx)+Charts.monthly(ctx)
@@ -2532,9 +3048,10 @@ th{font-weight:550}
 // One active profile per tab. The guest slot is never an account fallback.
 (() => {
   'use strict'
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
   const codec = globalThis.StoragePFM
   const canSync = globalThis.location?.protocol !== 'file:'
-  const changed = 'Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang trước khi lưu.'
+  const changed = t("Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang trước khi lưu.")
   const lifetime = 30 * 86400000
   const account = id => 'account:' + id
   const fileHistory = codec.key + '.history'
@@ -2590,7 +3107,7 @@ th{font-weight:550}
       const request = store.get(slot)
       let result, failure
       transaction.oncomplete = () => resolve(result)
-      transaction.onabort = () => reject(failure || transaction.error || new Error('Không thể lưu dữ liệu.'))
+      transaction.onabort = () => reject(failure || transaction.error || new Error(t("Không thể lưu dữ liệu.")))
       request.onsuccess = () => {
         try {
           const row = request.result
@@ -2671,7 +3188,7 @@ th{font-weight:550}
   }
 
   async function demo(data) {
-    if (data && !data.demo) throw new Error('Chỉ lưu dữ liệu mẫu ở đây.')
+    if (data && !data.demo) throw new Error(t("Chỉ lưu dữ liệu mẫu ở đây."))
     const raw = data && codec.toJSON(data)
     if (!canSync) {
       if (raw) localStorage.setItem(fileDemo, raw)
@@ -2693,7 +3210,7 @@ th{font-weight:550}
     if (!canSync) return codec.fromJSON(fileVersions().find(item => item.id === id)?.raw)
     const request = await access('readonly', (row, put, store) => {
       if (!row?.history?.some(item => item.id === id && item.time > Date.now() - lifetime))
-        throw new Error('Bản sao đã hết hạn hoặc không thuộc hồ sơ này.')
+        throw new Error(t("Bản sao đã hết hạn hoặc không thuộc hồ sơ này."))
       return store.get(id)
     })
     return codec.fromJSON(request.result)
@@ -2701,9 +3218,9 @@ th{font-weight:550}
 
   async function write(data, expected, {meta, label = 'Trước khi đồng bộ', guestRevision, receipt, cloud} = {}) {
     const raw = codec.toJSON(data)
-    if (data.demo) throw new Error('Hãy lưu bản mẫu riêng.')
+    if (data.demo) throw new Error(t("Hãy lưu bản mẫu riêng."))
     if (!canSync) {
-      if (meta !== undefined) throw new Error('Đồng bộ cần phiên bản web của Finora.')
+      if (meta !== undefined) throw new Error(t("Đồng bộ cần phiên bản web của Finora."))
       if (expected !== null && (await read()).revision !== expected) throw new Error(changed)
       if (fileData && fileData !== raw) {
         const row = {history:fileVersions(), revision:fileRevision}
@@ -2775,6 +3292,7 @@ th{font-weight:550}
   <script>
 ﻿(() => {
   'use strict'
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
 
   async function request(path, body, userId) {
     const headers = { Accept: 'application/json' }
@@ -2788,16 +3306,16 @@ th{font-weight:550}
         body: body && JSON.stringify(body)
       })
     } catch {
-      throw new Error('Không kết nối được máy chủ Finora. Hãy thử lại khi có mạng.')
+      throw new Error(t("Không kết nối được máy chủ Finora. Hãy thử lại khi có mạng."))
     }
-    if (response.status === 409) throw new Error('Dữ liệu đã thay đổi trên thiết bị khác. Hãy đồng bộ lại.')
+    if (response.status === 409) throw new Error(t("Dữ liệu đã thay đổi trên thiết bị khác. Hãy đồng bộ lại."))
     if (response.status === 401 || response.status === 403)
-      throw new Error('Phiên đăng nhập đã thay đổi. Hãy kiểm tra tài khoản Google.')
+      throw new Error(t("Phiên đăng nhập đã thay đổi. Hãy kiểm tra tài khoản Google."))
     if (path === '/api/config' && response.status === 404) return {configured:false}
-    if (!response.ok) throw new Error('Máy chủ từ chối yêu cầu (HTTP ' + response.status + ').')
+    if (!response.ok) throw new Error((t("Máy chủ từ chối yêu cầu (HTTP")+" ") + response.status + ').')
     if (response.status === 204) return null
     if (!response.headers.get('content-type')?.includes('application/json'))
-      throw new Error('Trang này chưa hỗ trợ đồng bộ Finora.')
+      throw new Error(t("Trang này chưa hỗ trợ đồng bộ Finora."))
     return response.json()
   }
 
@@ -2805,7 +3323,7 @@ th{font-weight:550}
     const result = await request('/api/session')
     if (result === null) return null
     if (!result?.userId || typeof result.userId !== 'string' || typeof result.email !== 'string')
-      throw new Error('Không thể xác minh phiên đăng nhập.')
+      throw new Error(t("Không thể xác minh phiên đăng nhập."))
     return result
   }
 
@@ -2818,7 +3336,7 @@ th{font-weight:550}
       errorCallbackURL: location.origin + location.pathname + '?connect=failed'
     })
     const target = new URL(result.url)
-    if (target.origin !== 'https://accounts.google.com') throw new Error('Địa chỉ đăng nhập Google không hợp lệ.')
+    if (target.origin !== 'https://accounts.google.com') throw new Error(t("Địa chỉ đăng nhập Google không hợp lệ."))
     // Only resume an explicit sync request in the tab that initiated sign-in.
     try { sessionStorage.setItem('finora.connectAt', String(Date.now())) } catch {}
     location.assign(target.href)
@@ -2829,14 +3347,14 @@ th{font-weight:550}
       const row = await request('/api/profile', undefined, userId)
       if (row?.revision === 0 && row.data === null) return row
       if (!Number.isSafeInteger(row?.revision) || row.revision < 1 || row.data?.demo !== false)
-        throw new Error('Hồ sơ đồng bộ không hợp lệ.')
+        throw new Error(t("Hồ sơ đồng bộ không hợp lệ."))
       return {data:StoragePFM.validate(row.data), revision:row.revision}
     }
     async function write(data, expectedRevision) {
       const payload = StoragePFM.validate(data)
-      if (payload.demo) throw new Error('Không thể đồng bộ dữ liệu mẫu.')
+      if (payload.demo) throw new Error(t("Không thể đồng bộ dữ liệu mẫu."))
       const result = await request('/api/profile', {data:payload,expectedRevision}, userId)
-      if (result?.revision !== expectedRevision + 1) throw new Error('Chưa xác nhận được phiên bản đã lưu.')
+      if (result?.revision !== expectedRevision + 1) throw new Error(t("Chưa xác nhận được phiên bản đã lưu."))
       return result.revision
     }
     return {read,write}
@@ -2854,6 +3372,7 @@ th{font-weight:550}
 // Compare each month and goal with the last state acknowledged by both sides.
 (() => {
   'use strict'
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
   const empty = () => ({version:1,demo:false,goals:{},snapshots:[]})
   const personal = data => data && !data.demo
   const populated = data => data.snapshots.length || Object.keys(data.goals).length
@@ -2883,18 +3402,18 @@ th{font-weight:550}
   }
 
   async function run({userId,remote,resolve}) {
-    if(!userId) throw new Error('Cần đăng nhập lại để đồng bộ.')
+    if(!userId) throw new Error(t("Cần đăng nhập lại để đồng bộ."))
     const db=globalThis.LocalPFM
     const {validate}=globalThis.StoragePFM
     const current=await db.read()
     const meta=await db.meta()
     if(meta.userId && meta.userId!==userId)
-      throw new Error('Dữ liệu trên máy đã liên kết với tài khoản khác.')
+      throw new Error(t("Dữ liệu trên máy đã liên kết với tài khoản khác."))
 
     const server=await remote.read()
-    if(server.data?.demo) throw new Error('Không thể đồng bộ dữ liệu mẫu.')
+    if(server.data?.demo) throw new Error(t("Không thể đồng bộ dữ liệu mẫu."))
     if(meta.base && !server.data)
-      throw new Error('Không tìm thấy hồ sơ đã đồng bộ. Hãy kiểm tra tài khoản trước khi tiếp tục.')
+      throw new Error(t("Không tìm thấy hồ sơ đã đồng bộ. Hãy kiểm tra tài khoản trước khi tiếp tục."))
     const cloud=server.data?validate(server.data):empty()
     const base=meta.base?validate(meta.base):empty()
     // A missing or demo profile has no personal edits. An explicitly saved
@@ -2903,9 +3422,9 @@ th{font-weight:550}
     const {merged,conflicts}=merge(base,local,cloud)
     const preview=conflicts.length || (!meta.base && populated(local) && populated(cloud) && !equal(local,cloud))
     const choice=preview ? await resolve({local,cloud,merged,conflicts}) : merged
-    if(!choice) throw new Error('Đã hủy hợp nhất dữ liệu.')
+    if(!choice) throw new Error(t("Đã hủy hợp nhất dữ liệu."))
     const data=validate(choice)
-    if(data.demo) throw new Error('Không thể đồng bộ dữ liệu mẫu.')
+    if(data.demo) throw new Error(t("Không thể đồng bộ dữ liệu mẫu."))
 
     // Persist the merge and its rollback point together before uploading.
     // Compare retries with the cloud state the user has just reviewed.
@@ -2931,20 +3450,21 @@ th{font-weight:550}
   <script>
 ﻿(() => {
   'use strict'
+  const {t,locale} = globalThis.FinoraLocale ?? require('./locale.js')
   const {escape}=PFM
   const cloud=CloudPFM
   const local=LocalPFM
   const button=(id,label)=>`<button class="btn" id="${id}">${label}</button>`
-  const summary=data=>`${data.snapshots.length} tháng, ${Object.keys(data.goals).length} mục tiêu`
+  const summary=data=>t("{0} tháng, {1} mục tiêu", data.snapshots.length, Object.keys(data.goals).length)
   function describe(data,{kind,key}){
-    if(kind==='goal') return data.goals[key]?.toLocaleString('vi-VN') ?? 'Không có'
+    if(kind==='goal') return data.goals[key]?.toLocaleString(locale) ?? t("Không có")
     const month=data.snapshots.find(m=>m.month===key)
-    return month?month.items.map(i=>escape(i.name)+' '+escape(i.variant||'')+' · '+i.value.toLocaleString('vi-VN')+' ₫').join('<br>')||'Tháng trống':'Không có'
+    return month?month.items.map(i=>escape(i.name)+' '+escape(i.variant||'')+' · '+i.value.toLocaleString(locale)+' ₫').join('<br>')||t("Tháng trống"):t("Không có")
   }
   globalThis.createSyncUI=({session:identity,unavailable,popup,dialog,download,failure,blocked,update})=>{
     const find=id=>popup.querySelector('#'+id)
     let demoMode=false
-    let message=identity?'Chưa đồng bộ':'Chỉ lưu trên máy',busy=false,pending=false,detail=''
+    let message=identity?t("Chưa đồng bộ"):t("Chỉ lưu trên máy"),busy=false,pending=false,detail=''
 
     function status(text){
       message=text
@@ -2952,17 +3472,17 @@ th{font-weight:550}
     }
     function preview({local,cloud,merged,conflicts,transfer=false}){
       return new Promise(resolve=>{
-        dialog(transfer?'Chuyển hồ sơ khách':'Xem trước hợp nhất',`${transfer?'<p>Chuyển dữ liệu và lịch sử của khách vào tài khoản '+escape(identity.email)+'. Sau khi chuyển, hồ sơ khách sẽ trống. Finora sẽ đồng bộ sau khi lưu.</p>':''}<p>${transfer?'Hồ sơ khách':'Trên máy'} có ${summary(local)}. ${transfer?'Hồ sơ tài khoản trên máy':'Tài khoản'} có ${summary(cloud)}. Dự kiến giữ ${summary(merged)} nếu ưu tiên ${transfer?'bản khách':'bản trên máy'} khi trùng kỳ.</p>
-          ${conflicts.map((c,i)=>`<fieldset><legend>${c.kind==='month'?'Tháng':'Mục tiêu'} ${escape(c.key)}</legend>
-          <p>${transfer?'Khách':'Trên máy'}<br>${describe(local,c)}</p><p>${transfer?'Tài khoản trên máy':'Đám mây'}<br>${describe(cloud,c)}</p>
-          <select aria-label="Giữ bản cho ${escape(c.key)}" id="choice${i}"><option value="">Chọn bản giữ lại</option><option value="local">${transfer?'Khách':'Trên máy'}</option><option value="cloud">${transfer?'Tài khoản trên máy':'Đám mây'}</option></select></fieldset>`).join('')}
-          <div class="popup-foot">${button('apply',transfer?'Xác nhận chuyển':'Xác nhận hợp nhất')}</div>`)
+        dialog(transfer?t("Chuyển hồ sơ khách"):t("Xem trước hợp nhất"),`${transfer?`<p>${t("Chuyển dữ liệu và lịch sử của khách vào tài khoản")} `+escape(identity.email)+`${t(". Sau khi chuyển, hồ sơ khách sẽ trống. Finora sẽ đồng bộ sau khi lưu.")}</p>`:''}<p>${t("{0} có {1}. {2} có {3}. Dự kiến giữ {4} nếu ưu tiên {5} khi trùng kỳ.", transfer?t("Hồ sơ khách"):t("Trên máy"), summary(local), transfer?t("Hồ sơ tài khoản trên máy"):t("Tài khoản"), summary(cloud), summary(merged), transfer?t("bản khách"):t("bản trên máy"))}</p>
+          ${conflicts.map((c,i)=>`<fieldset><legend>${c.kind==='month'?t("Tháng"):t("Mục tiêu")} ${escape(c.key)}</legend>
+          <p>${transfer?t("Khách"):t("Trên máy")}<br>${describe(local,c)}</p><p>${transfer?t("Tài khoản trên máy"):t("Đám mây")}<br>${describe(cloud,c)}</p>
+          <select aria-label="${t("Giữ bản cho {0}", escape(c.key))}" id="choice${i}"><option value="">${t("Chọn bản giữ lại")}</option><option value="local">${transfer?t("Khách"):t("Trên máy")}</option><option value="cloud">${transfer?t("Tài khoản trên máy"):t("Đám mây")}</option></select></fieldset>`).join('')}
+          <div class="popup-foot">${button('apply',transfer?t("Xác nhận chuyển"):t("Xác nhận hợp nhất"))}</div>`)
         popup.addEventListener('close',()=>resolve(null),{once:true})
         find('apply').onclick=()=>{
           const result=structuredClone(merged)
           for(const [i,c] of conflicts.entries()){
             const choice=find('choice'+i).value
-            if(!choice)return failure('Hãy chọn bản giữ lại cho từng kỳ.')
+            if(!choice)return failure(t("Hãy chọn bản giữ lại cho từng kỳ."))
             const source=choice==='cloud'?cloud:local
             if(c.kind==='month'){
               result.snapshots=result.snapshots.filter(m=>m.month!==c.key).concat(source.snapshots.filter(m=>m.month===c.key))
@@ -2985,16 +3505,16 @@ th{font-weight:550}
       try{
         const current=await cloud.session()
         if(current?.userId!==identity?.userId)return reset()
-      }catch{if(identity)status('Không kết nối · Chờ đồng bộ');return}
+      }catch{if(identity)status(t("Không kết nối · Chờ đồng bộ"));return}
       run()
     }
     function demo(active){
       demoMode=active
       const button=document.querySelector('.manual-sync')
       if(!button.dataset.original)button.dataset.original=button.innerHTML
-      button.innerHTML=active?'Thoát chế độ mẫu':button.dataset.original
+      button.innerHTML=active?t("Thoát chế độ mẫu"):button.dataset.original
       button.dataset.action=active?'start':'synchronize'
-      status(active?'Dữ liệu mẫu · Không đồng bộ':identity?'Chưa đồng bộ':'Chỉ lưu trên máy')
+      status(active?t("Dữ liệu mẫu · Không đồng bộ"):identity?t("Chưa đồng bộ"):t("Chỉ lưu trên máy"))
       if(!active)run()
     }
 
@@ -3013,7 +3533,7 @@ th{font-weight:550}
         const revision=await local.moveGuest(clean,current.revision,guest.revision)
         update({data:clean,revision})
         channel?.postMessage('transfer')
-        status('Đã chuyển vào tài khoản · Chờ đồng bộ')
+        status(t("Đã chuyển vào tài khoản · Chờ đồng bộ"))
       }catch(e){return failure(e.message)}
       finally{busy=false}
       await run(identity.userId)
@@ -3029,7 +3549,7 @@ th{font-weight:550}
         }finally{button.disabled=false}
         return
       }
-      if(busy)return failure('Đang đồng bộ…')
+      if(busy)return failure(t("Đang đồng bộ…"))
       await run(identity.userId)
     }
     async function run(account){
@@ -3040,22 +3560,22 @@ th{font-weight:550}
       try{
         const linked=(await local.meta()).userId
         if(!manual&&!linked)return
-        if(!navigator.onLine)return status('Ngoại tuyến · Chờ đồng bộ')
+        if(!navigator.onLine)return status(t("Ngoại tuyến · Chờ đồng bộ"))
         const session=await cloud.session()
         if(!session||session.userId!==identity?.userId)return reset()
-        if(session.userId!==(account||linked))throw new Error('Tài khoản đã thay đổi. Hãy xác nhận lại tài khoản đồng bộ.')
-        status('Đang đồng bộ…')
+        if(session.userId!==(account||linked))throw new Error(t("Tài khoản đã thay đổi. Hãy xác nhận lại tài khoản đồng bộ."))
+        status(t("Đang đồng bộ…"))
         const result=await SyncPFM.run({userId:session.userId,remote:cloud.forUser(session.userId),
           resolve:options=>{
-            if(!manual||document.querySelector('dialog[open]'))throw new Error('Chọn Đồng bộ ngay để xem và hợp nhất dữ liệu.')
+            if(!manual||document.querySelector('dialog[open]'))throw new Error(t("Chọn Đồng bộ ngay để xem và hợp nhất dữ liệu."))
             return preview(options)
           }})
         if(result.data)update(result)
         detail=''
-        status('Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN'))
+        status(t("Đã đồng bộ lúc")+" "+new Date().toLocaleTimeString(locale))
       }catch(e){
         detail=e.message
-        status('Chưa đồng bộ · Xem chi tiết')
+        status(t("Chưa đồng bộ · Xem chi tiết"))
         try{
           const record=await local.read()
           if(record.data)update(record)
@@ -3067,8 +3587,8 @@ th{font-weight:550}
       }
     }
     function login(){
-      dialog('Bật đồng bộ',`<p>Đăng nhập Google để đồng bộ hồ sơ tài khoản. Nếu có dữ liệu khách, bạn có thể chuyển vào tài khoản hoặc giữ riêng trên máy.</p>
-        <div class="popup-foot"><button class="btn primary" id="connect">Tiếp tục với Google</button></div>`)
+      dialog(t("Bật đồng bộ"),`<p>${t("Đăng nhập Google để đồng bộ hồ sơ tài khoản. Nếu có dữ liệu khách, bạn có thể chuyển vào tài khoản hoặc giữ riêng trên máy.")}</p>
+        <div class="popup-foot"><button class="btn primary" id="connect">${t("Tiếp tục với Google")}</button></div>`)
       find('connect').onclick=async event=>{
         const button=event.currentTarget
         button.disabled=true
@@ -3078,17 +3598,17 @@ th{font-weight:550}
     }
     async function menu(afterLogin=false){
       try{
-        if(demoMode)return dialog('Chế độ mẫu','<p>Bản mẫu lưu riêng trên máy. Hãy thoát chế độ mẫu để quản lý tài khoản hoặc vào Dữ liệu để chuyển bản mẫu thành hồ sơ cá nhân.</p><button class="btn primary" data-action="start">Thoát chế độ mẫu</button>')
-        if(!local.canSync)return dialog('Đồng bộ thiết bị',
-          '<p>Hãy mở Finora trên web để đồng bộ. Xuất JSON từ bản này rồi nhập vào bản web để chuyển dữ liệu.</p>')
-        if(blocked())return failure('Cần khôi phục dữ liệu trên máy trước.')
-        if(busy)return failure('Đang đồng bộ. Vui lòng đợi.')
-        if(!navigator.onLine)return failure('Cần kết nối mạng để quản lý đồng bộ.')
-        dialog('Đồng bộ thiết bị','<p id="checking">Đang kiểm tra tài khoản…</p>')
+        if(demoMode)return dialog(t("Chế độ mẫu"),`<p>${t("Bản mẫu lưu riêng trên máy. Hãy thoát chế độ mẫu để quản lý tài khoản hoặc vào Dữ liệu để chuyển bản mẫu thành hồ sơ cá nhân.")}</p><button class="btn primary" data-action="start">${t("Thoát chế độ mẫu")}</button>`)
+        if(!local.canSync)return dialog(t("Đồng bộ thiết bị"),
+          `<p>${t("Hãy mở Finora trên web để đồng bộ. Xuất JSON từ bản này rồi nhập vào bản web để chuyển dữ liệu.")}</p>`)
+        if(blocked())return failure(t("Cần khôi phục dữ liệu trên máy trước."))
+        if(busy)return failure(t("Đang đồng bộ. Vui lòng đợi."))
+        if(!navigator.onLine)return failure(t("Cần kết nối mạng để quản lý đồng bộ."))
+        dialog(t("Đồng bộ thiết bị"),`<p id="checking">${t("Đang kiểm tra tài khoản…")}</p>`)
         const marker=find('checking')
         const configured=await cloud.configured()
         if(!marker.isConnected||!popup.open)return
-        if(!configured)return dialog('Đồng bộ thiết bị','<p>Máy chủ chưa bật đăng nhập Google. Bạn có thể chuyển dữ liệu bằng bản sao JSON.</p>')
+        if(!configured)return dialog(t("Đồng bộ thiết bị"),`<p>${t("Máy chủ chưa bật đăng nhập Google. Bạn có thể chuyển dữ liệu bằng bản sao JSON.")}</p>`)
         const session=await cloud.session()
         const meta=await local.meta()
         let guest=null
@@ -3104,14 +3624,14 @@ th{font-weight:550}
           return run(session.userId)
         }
         const backup=!mismatch&&meta.backup
-        const info=mismatch?'Hồ sơ trên máy đã liên kết với tài khoản khác. Hãy đăng xuất và chọn đúng tài khoản.':
-          meta.userId?detail||message:'Bạn đang dùng hồ sơ riêng của tài khoản trên thiết bị này. Chọn Đồng bộ ngay để kết nối với máy chủ.'
-        dialog('Đồng bộ thiết bị',`<p>Đã đăng nhập · <strong>${escape(session.email)}</strong></p><p>${escape(info)}</p>
-          <p>Đăng xuất sẽ ẩn hồ sơ tài khoản. Hãy đồng bộ trước để lưu các thay đổi lên máy chủ.</p>
-          ${guestError?'<p>Không đọc được hồ sơ khách. Đăng xuất để tải bản gốc trong mục Dữ liệu.</p>':''}
-          ${hasGuest?'<p>Hồ sơ khách có '+summary(guest.data)+'. Nếu giữ riêng, dữ liệu này vẫn hiện khi đăng xuất. Bản nháp chưa lưu ở lại hồ sơ khách.</p>'+button('move-guest','Chuyển dữ liệu khách vào tài khoản'):''}
-          ${backup?button('previous','Tải bản trên máy trước khi hợp nhất')+button('previous-cloud','Tải bản đám mây trước khi hợp nhất'):''}
-          <div class="popup-foot">${button('disconnect','Đăng xuất')}${mismatch?'':button('retry',hasGuest?'Giữ riêng và đồng bộ tài khoản':'Đồng bộ ngay')}</div>`)
+        const info=mismatch?t("Hồ sơ trên máy đã liên kết với tài khoản khác. Hãy đăng xuất và chọn đúng tài khoản."):
+          meta.userId?detail||message:t("Bạn đang dùng hồ sơ riêng của tài khoản trên thiết bị này. Chọn Đồng bộ ngay để kết nối với máy chủ.")
+        dialog(t("Đồng bộ thiết bị"),`<p>${t("Đã đăng nhập ·")} <strong>${escape(session.email)}</strong></p><p>${escape(info)}</p>
+          <p>${t("Đăng xuất sẽ ẩn hồ sơ tài khoản. Hãy đồng bộ trước để lưu các thay đổi lên máy chủ.")}</p>
+          ${guestError?`<p>${t("Không đọc được hồ sơ khách. Đăng xuất để tải bản gốc trong mục Dữ liệu.")}</p>`:''}
+          ${hasGuest?`<p>${t("Hồ sơ khách có")} `+summary(guest.data)+`${t(". Nếu giữ riêng, dữ liệu này vẫn hiện khi đăng xuất. Bản nháp chưa lưu ở lại hồ sơ khách.")}</p>`+button('move-guest',t("Chuyển dữ liệu khách vào tài khoản")):''}
+          ${backup?button('previous',t("Tải bản trên máy trước khi hợp nhất"))+button('previous-cloud',t("Tải bản đám mây trước khi hợp nhất")):''}
+          <div class="popup-foot">${button('disconnect',t("Đăng xuất"))}${mismatch?'':button('retry',hasGuest?t("Giữ riêng và đồng bộ tài khoản"):t("Đồng bộ ngay"))}</div>`)
         if(hasGuest)find('move-guest').onclick=()=>transfer(guest)
         if(backup){
           const exportCopy=data=>download(StoragePFM.toJSON(data),'Finora-backup.json','application/json')
@@ -3129,9 +3649,9 @@ th{font-weight:550}
     }
     function start(){
       const strip=document.querySelector('#account-strip')
-      strip.innerHTML=`<button class="identity" data-action="sync"><span class="avatar">${identity?escape(identity.email[0].toUpperCase()):PFM.icon('lock',16)}</span><span><strong>${identity?escape(identity.email):unavailable?'Chưa xác minh phiên':'Chưa đăng nhập'}</strong><small id="cloud-state" aria-live="polite">${escape(message)}</small></span></button>
-      <button class="manual-sync" data-action="synchronize"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-6v6h6M3 14a9 9 0 0 0 15 5l3-3m0 6v-6h-6"/></svg>${identity?'Đồng bộ ngay':local.canSync?'Đăng nhập để đồng bộ':'Cách đồng bộ'}</button>`
-      if(!local.canSync)return status('Lưu trên thiết bị này')
+      strip.innerHTML=`<button class="identity" data-action="sync"><span class="avatar">${identity?escape(identity.email[0].toUpperCase()):PFM.icon('lock',16)}</span><span><strong>${identity?escape(identity.email):unavailable?t("Chưa xác minh phiên"):t("Chưa đăng nhập")}</strong><small id="cloud-state" aria-live="polite">${escape(message)}</small></span></button>
+      <button class="manual-sync" data-action="synchronize"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-6v6h6M3 14a9 9 0 0 0 15 5l3-3m0 6v-6h-6"/></svg>${identity?t("Đồng bộ ngay"):local.canSync?t("Đăng nhập để đồng bộ"):t("Cách đồng bộ")}</button>`
+      if(!local.canSync)return status(t("Lưu trên thiết bị này"))
       window.addEventListener('online',refresh)
       window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
       document.addEventListener('visibilitychange',refresh)
@@ -3148,7 +3668,7 @@ th{font-weight:550}
         callback.searchParams.delete('error')
         callback.searchParams.delete('error_description')
         history.replaceState(history.state,'',callback.href)
-        if(connect==='failed')return failure('Không đăng nhập được Google. Vui lòng thử lại.')
+        if(connect==='failed')return failure(t("Không đăng nhập được Google. Vui lòng thử lại."))
         channel?.postMessage('login')
         return menu(requested)
       }
@@ -3163,6 +3683,7 @@ th{font-weight:550}
   <script>
 (() => {
   'use strict'
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
 
   // An import has no shared history. A missing key never means deletion.
   function planImport(data,next,loadError){
@@ -3180,7 +3701,7 @@ th{font-weight:550}
     const goals={...plan.merged.goals}
     plan.conflicts.forEach(({kind,key},i)=>{
       if(choices[i]==='current')return
-      if(choices[i]!=='file')throw new Error('Hãy chọn bản giữ lại cho từng kỳ khác nhau.')
+      if(choices[i]!=='file')throw new Error(t("Hãy chọn bản giữ lại cho từng kỳ khác nhau."))
       if(kind==='month')months.set(key,incoming.get(key))
       else goals[key]=next.goals[key]
     })
@@ -3198,7 +3719,7 @@ th{font-weight:550}
     const {snapshots,goals}=profile
     const period=snapshots.length>1?` (${snapshots[0].month} – ${snapshots.at(-1).month})`:''
     const count=snapshots.reduce((n,s)=>n+s.items.length,0)
-    return `${snapshots.length} tháng${period} · ${count} khoản · ${Object.keys(goals).length} mục tiêu`
+    return t("{0} tháng{1} · {2} khoản · {3} mục tiêu", snapshots.length, period, count, Object.keys(goals).length)
   }
 
   function showImport({next,name,data,session,loadError,dialog,save,showDemo,failure,latest,confirmAction}){
@@ -3206,64 +3727,64 @@ th{font-weight:550}
     const find=id=>document.getElementById(id)
     const plan=planImport(data,next,loadError)
     const last=next.snapshots.at(-1)
-    const target=session?'tài khoản '+escape(session.email):'khách trên trình duyệt này'
-    const warning=session?' Các thay đổi sẽ áp dụng trên các thiết bị khác khi đồng bộ.':''
-    const safety=loadError?'Hãy tải bản gốc trước khi thay thế hồ sơ bị lỗi.':
-      'Finora lưu bản cũ trong lịch sử phục hồi trên máy 30 ngày khi dữ liệu thay đổi.'
+    const target=session?(t("tài khoản")+" ")+escape(session.email):t("khách trên trình duyệt này")
+    const warning=session?(" "+t("Các thay đổi sẽ áp dụng trên các thiết bị khác khi đồng bộ.")):''
+    const safety=loadError?t("Hãy tải bản gốc trước khi thay thế hồ sơ bị lỗi."):
+      t("Finora lưu bản cũ trong lịch sử phục hồi trên máy 30 ngày khi dữ liệu thay đổi.")
     const option=(id,symbol,title,detail)=>`<button class="option" id="${id}"><span class="tile">${icon(symbol,18)}</span>
       <span><strong>${title}</strong><small>${detail}</small></span>${icon('chevron-right',16)}</button>`
     const first=plan&&!data.snapshots.length&&!Object.keys(data.goals).length
-    const commit=profile=>save({...profile,demo:false},latest(profile),'Đã nhập dữ liệu',true,!!loadError,'Trước khi nhập tệp')
+    const commit=profile=>save({...profile,demo:false},latest(profile),t("Đã nhập dữ liệu"),true,!!loadError,'Trước khi nhập tệp')
     function accept(profile){
       if(!next.demo)return commit(profile)
-      confirmAction('Nhập làm dữ liệu cá nhân?',`Các số liệu mẫu đã chọn sẽ được lưu vào hồ sơ ${target}.${warning}`,
-        'Nhập làm dữ liệu cá nhân',()=>commit(profile))
+      confirmAction(t("Nhập làm dữ liệu cá nhân?"),t("Các số liệu mẫu đã chọn sẽ được lưu vào hồ sơ {0}.{1}", target, warning),
+        t("Nhập làm dữ liệu cá nhân"),()=>commit(profile))
     }
 
     function preview(){
-      const lastItems=last?`<fieldset><legend>${monthText(last.month)} · ${last.items.length} khoản</legend>
-        ${last.items.slice(0,3).map(itemLine).join('')||'<small>Tháng trống</small>'}
-        ${last.items.length>3?`<details><summary>Xem thêm ${last.items.length-3} khoản</summary>${last.items.slice(3).map(itemLine).join('')}</details>`:''}</fieldset>`:''
+      const lastItems=last?`<fieldset><legend>${t("{0} · {1} khoản", monthText(last.month), last.items.length)}</legend>
+        ${last.items.slice(0,3).map(itemLine).join('')||`<small>${t("Tháng trống")}</small>`}
+        ${last.items.length>3?`<details><summary>${t("Xem thêm {0} khoản", last.items.length-3)}</summary>${last.items.slice(3).map(itemLine).join('')}</details>`:''}</fieldset>`:''
       const years=Object.keys(next.goals)
-      dialog('Xem trước dữ liệu',`<p><strong>${escape(name)}</strong><br>${summary(next)}</p>
+      dialog(t("Xem trước dữ liệu"),`<p><strong>${escape(name)}</strong><br>${summary(next)}</p>
         ${lastItems}
-        ${years.length?`<details><summary>Mục tiêu năm (${years.length})</summary>${years.map(y=>`<small>${y} · ${money(next.goals[y])}</small>`).join('')}</details>`:''}
-        ${next.demo?'<p>Đây là dữ liệu mẫu. Chỉ nhập vào hồ sơ cá nhân nếu số liệu này thuộc về bạn.</p>':''}
-        ${next.demo&&!loadError&&next!==data?option('preview-demo','layers','Xem riêng trong chế độ mẫu','Giữ nguyên hồ sơ cá nhân'):''}
-        <p>Nhập vào hồ sơ ${target}.${warning}</p>
-        ${plan&&!first?`<p>${plan.months} tháng mới · ${plan.goals} mục tiêu mới · ${plan.conflicts.length} kỳ khác số liệu</p>`:''}
-        ${plan?.conflicts.length?option('import-merge','layers','Hợp nhất dữ liệu','Thêm kỳ mới và chọn bản giữ lại khi khác số liệu'):''}
-        ${!first&&plan&&(plan.months||plan.goals)?option('import-missing','plus','Chỉ thêm phần còn thiếu','Giữ nguyên mọi tháng và mục tiêu hiện có'):''}
-        ${first?'':option('import-replace','upload','Thay thế toàn bộ','Xóa cả các kỳ không có trong tệp')}
-        ${first?'':'<small>'+safety+'</small>'}<div class="popup-foot"><button class="btn" data-action="close">Hủy</button>
-        ${first?'<button class="btn primary" id="import-first">'+(next.demo?'Nhập làm dữ liệu cá nhân':'Nhập dữ liệu')+'</button>':''}</div>`)
-      if(find('preview-demo'))find('preview-demo').onclick=()=>confirmAction('Xem riêng trong chế độ mẫu',
-        'Tệp sẽ thay thế bản mẫu trên thiết bị. Hồ sơ cá nhân được giữ nguyên.',
-        'Mở bản mẫu',()=>showDemo(next).catch(e=>failure(e.message)))
+        ${years.length?`<details><summary>${t("Mục tiêu năm ({0})", years.length)}</summary>${years.map(y=>`<small>${y} · ${money(next.goals[y])}</small>`).join('')}</details>`:''}
+        ${next.demo?`<p>${t("Đây là dữ liệu mẫu. Chỉ nhập vào hồ sơ cá nhân nếu số liệu này thuộc về bạn.")}</p>`:''}
+        ${next.demo&&!loadError&&next!==data?option('preview-demo','layers',t("Xem riêng trong chế độ mẫu"),t("Giữ nguyên hồ sơ cá nhân")):''}
+        <p>${t("Nhập vào hồ sơ {0}.{1}", target, warning)}</p>
+        ${plan&&!first?`<p>${t("{0} tháng mới · {1} mục tiêu mới · {2} kỳ khác số liệu", plan.months, plan.goals, plan.conflicts.length)}</p>`:''}
+        ${plan?.conflicts.length?option('import-merge','layers',t("Hợp nhất dữ liệu"),t("Thêm kỳ mới và chọn bản giữ lại khi khác số liệu")):''}
+        ${!first&&plan&&(plan.months||plan.goals)?option('import-missing','plus',t("Chỉ thêm phần còn thiếu"),t("Giữ nguyên mọi tháng và mục tiêu hiện có")):''}
+        ${first?'':option('import-replace','upload',t("Thay thế toàn bộ"),t("Xóa cả các kỳ không có trong tệp"))}
+        ${first?'':'<small>'+safety+'</small>'}<div class="popup-foot"><button class="btn" data-action="close">${t("Hủy")}</button>
+        ${first?'<button class="btn primary" id="import-first">'+(next.demo?t("Nhập làm dữ liệu cá nhân"):t("Nhập dữ liệu"))+'</button>':''}</div>`)
+      if(find('preview-demo'))find('preview-demo').onclick=()=>confirmAction(t("Xem riêng trong chế độ mẫu"),
+        t("Tệp sẽ thay thế bản mẫu trên thiết bị. Hồ sơ cá nhân được giữ nguyên."),
+        t("Mở bản mẫu"),()=>showDemo(next).catch(e=>failure(e.message)))
       if(find('import-merge'))find('import-merge').onclick=merge
       if(find('import-missing'))find('import-missing').onclick=()=>accept(plan.merged)
       if(first){find('import-first').onclick=()=>commit(next);return}
-      find('import-replace').onclick=()=>confirmAction('Thay thế toàn bộ hồ sơ?',
-        `Thay toàn bộ hồ sơ ${target} bằng <strong>${escape(name)}</strong> (${summary(next)}). Các kỳ không có trong tệp sẽ bị xóa.${warning} ${safety}`,
-        next.demo?'Nhập làm dữ liệu cá nhân':'Thay thế dữ liệu',()=>commit(next),true)
+      find('import-replace').onclick=()=>confirmAction(t("Thay thế toàn bộ hồ sơ?"),
+        `${t("Thay toàn bộ hồ sơ {0} bằng", target)} <strong>${escape(name)}</strong> ${t("({0}). Các kỳ không có trong tệp sẽ bị xóa.{1} {2}", summary(next), warning, safety)}`,
+        next.demo?t("Nhập làm dữ liệu cá nhân"):t("Thay thế dữ liệu"),()=>commit(next),true)
     }
 
     function merge(){
       const describe=(profile,{kind,key})=>{
         if(kind==='goal')return money(profile.goals[key])
         const {items}=profile.snapshots.find(s=>s.month===key)
-        return items.map(itemLine).join('')||'Tháng trống'
+        return items.map(itemLine).join('')||t("Tháng trống")
       }
-      dialog('Hợp nhất dữ liệu',`<p>Chọn bản giữ lại cho từng kỳ. Mỗi lựa chọn áp dụng cho toàn bộ tháng hoặc mục tiêu năm.</p>
+      dialog(t("Hợp nhất dữ liệu"),`<p>${t("Chọn bản giữ lại cho từng kỳ. Mỗi lựa chọn áp dụng cho toàn bộ tháng hoặc mục tiêu năm.")}</p>
         <form id="import-choices">${plan.conflicts.map((c,i)=>`<fieldset>
-          <legend>${c.kind==='month'?monthText(c.key):'Mục tiêu '+c.key}</legend>
-          <p>Hiện tại<br>${describe(data,c)}</p><p>Trong tệp<br>${describe(next,c)}</p>
-          <label>Giữ bản <select required id="import-choice-${i}"><option value="">Chọn bản</option>
-          <option value="current">Hiện tại</option><option value="file">Trong tệp</option></select></label>
+          <legend>${c.kind==='month'?monthText(c.key):(t("Mục tiêu")+" ")+c.key}</legend>
+          <p>${t("Hiện tại")}<br>${describe(data,c)}</p><p>${t("Trong tệp")}<br>${describe(next,c)}</p>
+          <label>${t("Giữ bản")} <select required id="import-choice-${i}"><option value="">${t("Chọn bản")}</option>
+          <option value="current">${t("Hiện tại")}</option><option value="file">${t("Trong tệp")}</option></select></label>
         </fieldset>`).join('')}
-        <p>Sau hợp nhất · ${plan.merged.snapshots.length} tháng · ${Object.keys(plan.merged.goals).length} mục tiêu.${warning}</p>
-        <div class="popup-foot"><button type="button" class="btn" id="import-back">Quay lại</button>
-        <button class="btn primary">Xác nhận hợp nhất</button></div></form>`)
+        <p>${t("Sau hợp nhất · {0} tháng · {1} mục tiêu.{2}", plan.merged.snapshots.length, Object.keys(plan.merged.goals).length, warning)}</p>
+        <div class="popup-foot"><button type="button" class="btn" id="import-back">${t("Quay lại")}</button>
+        <button class="btn primary">${t("Xác nhận hợp nhất")}</button></div></form>`)
       find('import-back').onclick=preview
       find('import-choices').onsubmit=event=>{
         event.preventDefault()
@@ -3282,6 +3803,7 @@ th{font-weight:550}
   <script>
 (async () => {
   'use strict'
+  const {t,locale,language,historyLabel} = FinoraLocale
   const {icon,escape,monthText,now} = PFM
   const {action}=Views
   const db=StoragePFM
@@ -3309,7 +3831,7 @@ th{font-weight:550}
   let hidden=false
   try{hidden=localStorage.getItem('finora.hidden')==='1'}catch{}
   const state={page:pageKey(),month:latest(data),count:12,metric:'net',filter:'',hidden,
-    allocationCount:12,byValue:false}
+    allocationCount:12,byValue:false,goalYear:latest(data).slice(0,4)}
   let timer
   function toast(msg){
     const box=$('#toast')
@@ -3326,16 +3848,16 @@ th{font-weight:550}
     const ctx={...state,snapshot,data,guest:!session&&!loadError}
     $('#main').dataset.page=state.page
     $('#top').innerHTML=Views.header(ctx)
-    $('#main').innerHTML=(loadError?`<p class="warning">${escape(loadError)} Dữ liệu chưa bị ghi đè. <button class="link" data-action="recover">Tải bản gốc</button></p>`:'')+
+    $('#main').innerHTML=(loadError?`<p class="warning">${t("{0} Dữ liệu chưa bị ghi đè.", escape(loadError))} <button class="link" data-action="recover">${t("Tải bản gốc")}</button></p>`:'')+
       Views.heading(ctx)+Views[state.page](ctx)
     if(guide&&!data.demo&&snapshot&&data.snapshots.length===1&&state.page==='overview'){
       const year=state.month.slice(0,4)
       const tips=document.createElement('section')
       tips.className='next-steps'
-      tips.innerHTML=`<strong>Đã lưu tháng đầu tiên</strong>
-        ${data.goals[year]?'':'<button class="link" data-action="goal">Đặt mục tiêu năm '+year+'</button>'}
-        <button class="link" data-action="json">Sao lưu JSON</button>
-        ${action('dismissGuide','Ẩn gợi ý','x')}`
+      tips.innerHTML=`<strong>${t("Đã lưu tháng đầu tiên")}</strong>
+        ${data.goals[year]?'':`<button class="link" data-action="goal">${t("Đặt mục tiêu năm")} `+year+'</button>'}
+        <button class="link" data-action="json">${t("Sao lưu JSON")}</button>
+        ${action('dismissGuide',t("Ẩn gợi ý"),'x')}`
       $('#main .statement').after(tips)
     }
     // Label stacked cells on narrow screens using the same text as the desktop header.
@@ -3344,7 +3866,7 @@ th{font-weight:550}
       const input=document.createElement('input')
       input.type='search'
       input.id='asset-search'
-      input.placeholder='Tìm theo tên khoản'
+      input.placeholder=t("Tìm theo tên khoản")
       input.setAttribute('aria-label',input.placeholder)
       const normalize=value=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d')
       input.oninput=()=>{
@@ -3354,7 +3876,7 @@ th{font-weight:550}
           row.hidden=!normalize(row.dataset.name).includes(query)
           if(!row.hidden)count++
         }
-        $('#asset-count').textContent=count+' khoản'
+        $('#asset-count').textContent=t("{0} khoản",count)
       }
       table.parentElement.before(input)
     }
@@ -3365,7 +3887,7 @@ th{font-weight:550}
       }
     }
     $('#footer').innerHTML=`<span>Finora 1.2</span>
-      <button class="link" data-action="data">${data.demo?'Quản lý dữ liệu mẫu':'Sao lưu dữ liệu'}</button>`
+      <button class="link" data-action="data">${data.demo?t("Quản lý dữ liệu mẫu"):t("Sao lưu dữ liệu")}</button>`
   }
   function navigate(page,filter=''){
     state.page=page
@@ -3385,7 +3907,7 @@ th{font-weight:550}
     const receipt={}
     try{
       if(loadError&&!recover) throw new Error(loadError)
-      if(sync.busy())throw new Error('Đang đồng bộ. Hãy lưu lại sau giây lát.')
+      if(sync.busy())throw new Error(t("Đang đồng bộ. Hãy lưu lại sau giây lát."))
       const clean=db.validate(next)
       if(clean.demo)await LocalPFM.demo(clean)
       else version=await LocalPFM.save(clean,version,label,receipt)
@@ -3403,7 +3925,7 @@ th{font-weight:550}
       else sync.changed()
       if(receipt.id&&label?.startsWith('Trước khi xóa')){
         const undo=document.createElement('button')
-        undo.textContent='Hoàn tác'
+        undo.textContent=t("Hoàn tác")
         undo.dataset.action='undo'
         undo.dataset.key=receipt.id
         $('#toast').append(undo)
@@ -3413,12 +3935,12 @@ th{font-weight:550}
   }
   function dialog(title,body){
     popup.setAttribute('aria-labelledby','dialog-title')
-    popup.innerHTML=`<div class="popup-head"><h2 id="dialog-title">${title}</h2>${action('close','Đóng','x')}</div>
+    popup.innerHTML=`<div class="popup-head"><h2 id="dialog-title">${title}</h2>${action('close',t("Đóng"),'x')}</div>
       ${body}<div role="alert" class="error"></div>`
     if(!popup.open) popup.showModal()
   }
   function confirmAction(title,body,label,onConfirm,danger=false){
-    dialog(title,`<p>${body}</p><div class="popup-foot"><button class="btn" data-action="close">Hủy</button>
+    dialog(title,`<p>${body}</p><div class="popup-foot"><button class="btn" data-action="close">${t("Hủy")}</button>
       <button class="btn ${danger?'danger':'primary'}" id="confirm">${label}</button></div>`)
     $('#confirm').onclick=onConfirm
   }
@@ -3426,20 +3948,22 @@ th{font-weight:550}
     const draftScope=data.demo?'demo:'+profileScope:profileScope
     openEditor({data,month,focusItem,draftScope,revision:version,onStart:start,onSave:snapshot=>{
       const snapshots=data.snapshots.filter(s=>s.month!==snapshot.month).concat(snapshot)
-      return save({...data,snapshots},snapshot.month,'Đã lưu '+monthText(snapshot.month).toLowerCase()+(data.demo?' vào dữ liệu mẫu':''))
+      const label=language==='en'?monthText(snapshot.month):monthText(snapshot.month).toLowerCase()
+      return save({...data,snapshots},snapshot.month,t("Đã lưu")+" "+label+(data.demo?" "+t("vào dữ liệu mẫu"):''))
     }})
   }
   function selectMonth(year){
     const buttons=Array.from({length:12},(_,i)=>{
       const key=year+'-'+String(i+1).padStart(2,'0')
-      return `<button class="btn ${key===state.month?'selected':''}" data-action="select" data-key="${key}">Tháng ${i+1}
+      const label=language==='en'?monthText(key).split(' ')[0]:'Tháng '+(i+1)
+      return `<button class="btn ${key===state.month?'selected':''}" data-action="select" data-key="${key}">${label}
         ${data.snapshots.some(s=>s.month===key)?'<i></i>':''}</button>`
     })
-    dialog('Chọn tháng',`<div class="year">${action('priorYear','Năm trước','chevron-left',`data-key="${year}"`)}
-      <input id="year" type="number" min="1900" max="9999" value="${year}" aria-label="Năm">
-      ${action('nextYear','Năm sau','chevron-right',`data-key="${year}"`)}</div>
-      <div class="months">${buttons.join('')}</div><div class="month-foot"><span><i></i>Đã cập nhật</span>
-      <button class="link" data-action="select" data-key="${now}">Tháng hiện tại</button></div>`)
+    dialog(t("Chọn tháng"),`<div class="year">${action('priorYear',t("Năm trước"),'chevron-left',`data-key="${year}"`)}
+      <input id="year" type="number" min="1900" max="9999" value="${year}" aria-label="${t("Năm")}">
+      ${action('nextYear',t("Năm sau"),'chevron-right',`data-key="${year}"`)}</div>
+      <div class="months">${buttons.join('')}</div><div class="month-foot"><span><i></i>${t("Đã cập nhật")}</span>
+      <button class="link" data-action="select" data-key="${now}">${t("Tháng hiện tại")}</button></div>`)
     $('#year').onchange=e=>{
       const value=e.target.value
       if(/^\d{4}$/.test(value)&&+value>=1900) selectMonth(value)
@@ -3447,19 +3971,19 @@ th{font-weight:550}
     }
   }
   function goal(year){
-    dialog('Mục tiêu năm '+year,`<form id="goal-form">
-      <p>Nhập giá trị tài sản ròng bạn muốn đạt được vào cuối năm ${year}.${data.demo?' Bạn đang dùng dữ liệu mẫu.':''}</p>
-      <label for="amount">Giá trị mục tiêu (₫)</label>
-      <input id="amount" inputmode="numeric" autocomplete="off" placeholder="Ví dụ 2.000.000.000" required value="${data.goals[year]??''}">
-      <div class="popup-foot"><button type="button" class="btn" data-action="close">Hủy</button><button class="btn primary">${icon('check',18)} Lưu mục tiêu</button></div></form>`)
+    dialog((t("Mục tiêu năm")+" ")+year,`<form id="goal-form">
+      <p>${t("Nhập giá trị tài sản ròng bạn muốn đạt được vào cuối năm {0}.{1}", year, data.demo?(" "+t("Bạn đang dùng dữ liệu mẫu.")):'')}</p>
+      <label for="amount">${t("Giá trị mục tiêu (₫)")}</label>
+      <input id="amount" inputmode="numeric" autocomplete="off" placeholder="${t("Ví dụ 2.000.000.000")}" required value="${data.goals[year]??''}">
+      <div class="popup-foot"><button type="button" class="btn" data-action="close">${t("Hủy")}</button><button class="btn primary">${t("{0} Lưu mục tiêu", icon('check',18))}</button></div></form>`)
     const input=$('#amount')
     input.select()
     $('#goal-form').onsubmit=e=>{
       e.preventDefault()
       if(NumericInput.isComposing(input))return
       const value=NumericInput.amount(input.value)
-      if(!Number.isSafeInteger(value)||value<=0) return failure('Hãy nhập số tiền nguyên dương hợp lệ.')
-      save({...data,goals:{...data.goals,[year]:value}},state.month,'Đã lưu mục tiêu năm '+year)
+      if(!Number.isSafeInteger(value)||value<=0) return failure(t("Hãy nhập số tiền nguyên dương hợp lệ."))
+      save({...data,goals:{...data.goals,[year]:value}},state.month,(t("Đã lưu mục tiêu năm")+" ")+year)
     }
   }
   function display(next){
@@ -3471,7 +3995,7 @@ th{font-weight:550}
   }
 
   async function showDemo(next){
-    if(loadError||sync.busy())return failure(loadError||'Hãy đợi đồng bộ hoàn tất.')
+    if(loadError||sync.busy())return failure(loadError||t("Hãy đợi đồng bộ hoàn tất."))
     const sample=await LocalPFM.demo(next)
     display(sample)
     sync.demo(true)
@@ -3491,12 +4015,12 @@ th{font-weight:550}
   async function versions(){
     const list=await LocalPFM.history()
     const deleted=list.filter(item=>item.label.startsWith('Trước khi xóa'))
-    dialog('Lịch sử phục hồi',`<p>Các bản sao trên thiết bị này được giữ 30 ngày. Khôi phục sẽ thay toàn bộ hồ sơ hiện tại và lưu lại một bản trước khi thay.</p>
-      <div class="version-filter"><button class="btn" id="all-versions" aria-pressed="true">Tất cả (${list.length})</button>
-      <button class="btn" id="trash" aria-pressed="false">Thùng rác (${deleted.length})</button></div>
-      <p id="empty-trash" hidden>Chưa có tháng hoặc mục tiêu nào bị xóa trong 30 ngày qua.</p>
+    dialog(t("Lịch sử phục hồi"),`<p>${t("Các bản sao trên thiết bị này được giữ 30 ngày. Khôi phục sẽ thay toàn bộ hồ sơ hiện tại và lưu lại một bản trước khi thay.")}</p>
+      <div class="version-filter"><button class="btn" id="all-versions" aria-pressed="true">${t("Tất cả ({0})", list.length)}</button>
+      <button class="btn" id="trash" aria-pressed="false">${t("Thùng rác ({0})", deleted.length)}</button></div>
+      <p id="empty-trash" hidden>${t("Chưa có tháng hoặc mục tiêu nào bị xóa trong 30 ngày qua.")}</p>
       ${list.length?list.map((item,i)=>`<button class="option" data-version="${i}"><span class="tile">${icon('history',17)}</span>
-        <span><strong>${escape(item.label)}</strong><small>${new Date(item.time).toLocaleString('vi-VN')} · ${item.months} tháng · ${item.goals} mục tiêu</small></span>${icon('chevron-right',16)}</button>`).join(''):'<p>Chưa có bản sao. Khi bạn thay đổi dữ liệu, bản cũ sẽ xuất hiện ở đây.</p>'}`)
+        <span><strong>${escape(historyLabel(item.label))}</strong><small>${t("{0} · {1} tháng · {2} mục tiêu", new Date(item.time).toLocaleString(locale), item.months, item.goals)}</small></span>${icon('chevron-right',16)}</button>`).join(''):`<p>${t("Chưa có bản sao. Khi bạn thay đổi dữ liệu, bản cũ sẽ xuất hiện ở đây.")}</p>`}`)
     function filter(deletions){
       $('#all-versions').setAttribute('aria-pressed',String(!deletions))
       $('#trash').setAttribute('aria-pressed',String(deletions))
@@ -3513,7 +4037,7 @@ th{font-weight:550}
   }
 
   async function review(entry){
-    if(!entry)return failure('Không còn bản sao để hoàn tác.')
+    if(!entry)return failure(t("Không còn bản sao để hoàn tác."))
     const prior=await LocalPFM.restore(entry.id)
     const missing=prior.snapshots.filter(s=>!data.snapshots.some(item=>item.month===s.month))
     const goals=Object.keys(prior.goals).filter(year=>!Object.hasOwn(data.goals,year))
@@ -3521,26 +4045,26 @@ th{font-weight:550}
     const removedMonth=prior.snapshots.find(s=>entry.label==='Trước khi xóa tháng '+s.month)
     const removedYear=Object.keys(prior.goals).find(y=>entry.label==='Trước khi xóa mục tiêu '+y)
     const single=removedMonth&&missing.includes(removedMonth)||removedYear&&goals.includes(removedYear)
-    dialog('Khôi phục dữ liệu',`<p>${escape(entry.label)} · ${new Date(entry.time).toLocaleString('vi-VN')}<br>${entry.months} tháng · ${entry.goals} mục tiêu.</p>
-      ${session?'<p>Thay đổi sẽ áp dụng cho tài khoản khi đồng bộ.</p>':''}
-      <button id="download-version" class="btn">Tải bản JSON</button>
-      ${single?'<button id="recover-one" class="btn primary">Khôi phục '+(removedMonth?monthText(removedMonth.month):'mục tiêu '+removedYear)+'</button>':''}
-      ${!single&&(missing.length||goals.length)?`<p>Có thể thêm lại ${missing.length} tháng và ${goals.length} mục tiêu còn thiếu mà vẫn giữ các kỳ hiện có.</p><button id="recover-missing" class="btn primary">Chỉ thêm phần còn thiếu</button>`:''}
-      <div class="popup-foot"><button class="btn" data-action="close">Hủy</button><button class="btn danger" id="restore-all">Khôi phục toàn bộ</button></div>`)
+    dialog(t("Khôi phục dữ liệu"),`<p>${escape(historyLabel(entry.label))} · ${new Date(entry.time).toLocaleString(locale)}<br>${t("{0} tháng · {1} mục tiêu.", entry.months, entry.goals)}</p>
+      ${session?`<p>${t("Thay đổi sẽ áp dụng cho tài khoản khi đồng bộ.")}</p>`:''}
+      <button id="download-version" class="btn">${t("Tải bản JSON")}</button>
+      ${single?`<button id="recover-one" class="btn primary">${t("Khôi phục")} `+(removedMonth?monthText(removedMonth.month):(t("mục tiêu")+" ")+removedYear)+'</button>':''}
+      ${!single&&(missing.length||goals.length)?`<p>${t("Có thể thêm lại {0} tháng và {1} mục tiêu còn thiếu mà vẫn giữ các kỳ hiện có.", missing.length, goals.length)}</p><button id="recover-missing" class="btn primary">${t("Chỉ thêm phần còn thiếu")}</button>`:''}
+      <div class="popup-foot"><button class="btn" data-action="close">${t("Hủy")}</button><button class="btn danger" id="restore-all">${t("Khôi phục toàn bộ")}</button></div>`)
     $('#download-version').onclick=()=>download(db.toJSON(prior),'Finora-'+entry.time+'.json','application/json')
     if(single)$('#recover-one').onclick=()=>{
       const next=removedMonth?{...data,snapshots:[...data.snapshots,removedMonth]}:
         {...data,goals:{...data.goals,[removedYear]:prior.goals[removedYear]}}
       next.snapshots=[...next.snapshots].sort((a,b)=>a.month.localeCompare(b.month))
-      restore(next,'Đã khôi phục mục đã xóa')
+      restore(next,t("Đã khôi phục mục đã xóa"))
     }
     if($('#recover-missing'))$('#recover-missing').onclick=()=>{
       const next={...data,snapshots:[...data.snapshots,...missing].sort((a,b)=>a.month.localeCompare(b.month)),goals:{...prior.goals,...data.goals}}
-      restore(next,'Đã thêm các kỳ còn thiếu')
+      restore(next,t("Đã thêm các kỳ còn thiếu"))
     }
-    $('#restore-all').onclick=()=>confirmAction('Khôi phục toàn bộ?',
-      'Hồ sơ hiện tại sẽ được thay bằng bản đã chọn. Finora lưu bản hiện tại trong lịch sử trước khi thay thế.',
-      'Khôi phục',()=>restore(prior,'Đã khôi phục hồ sơ'),true)
+    $('#restore-all').onclick=()=>confirmAction(t("Khôi phục toàn bộ?"),
+      t("Hồ sơ hiện tại sẽ được thay bằng bản đã chọn. Finora lưu bản hiện tại trong lịch sử trước khi thay thế."),
+      t("Khôi phục"),()=>restore(prior,t("Đã khôi phục hồ sơ")),true)
   }
   function download(text,name,mime){
     const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}))
@@ -3553,17 +4077,17 @@ th{font-weight:550}
   function dataMenu(){
     const option=(key,symbol,title,desc)=>`<button class="option" data-action="${key}"><span class="tile">${icon(symbol)}</span>
       <span><strong>${title}</strong><small>${desc}</small></span>${icon('chevron-right',16)}</button>`
-    dialog('Quản lý dữ liệu',`<p>${data.demo?'Đang dùng dữ liệu mẫu. ':''}Dữ liệu được lưu trên thiết bị. Hãy sao lưu trước khi xóa dữ liệu duyệt web hoặc chuyển thiết bị.</p>
-      ${data.demo?option('start','arrow','Thoát chế độ mẫu','Trở về hồ sơ của bạn')+
-        option('personal','plus','Dùng làm dữ liệu cá nhân','Xem lại trước khi thay thế hồ sơ'):
-        !loadError?option('versions','history','Lịch sử phục hồi','Hoàn tác và khôi phục trong 30 ngày')+
-        option('sample','layers','Xem dữ liệu mẫu','Bản mẫu lưu riêng trên máy, không đồng bộ'):''}
-      ${data.demo?'':option('sync','lock','Đồng bộ thiết bị',sync.status())}
-      ${option('json','download','Xuất JSON','Sao lưu toàn bộ lịch sử và mục tiêu')}
-      ${option('csv','download','Xuất CSV','Mở bằng Excel hoặc ứng dụng bảng tính')}
-      ${option('import','upload','Nhập dữ liệu','Khôi phục từ tệp JSON hoặc CSV của Finora')}
+    dialog(t("Quản lý dữ liệu"),`<p>${t("{0}Dữ liệu được lưu trên thiết bị. Hãy sao lưu trước khi xóa dữ liệu duyệt web hoặc chuyển thiết bị.", data.demo?(t("Đang dùng dữ liệu mẫu.")+" "):'')}</p>
+      ${data.demo?option('start','arrow',t("Thoát chế độ mẫu"),t("Trở về hồ sơ của bạn"))+
+        option('personal','plus',t("Dùng làm dữ liệu cá nhân"),t("Xem lại trước khi thay thế hồ sơ")):
+        !loadError?option('versions','history',t("Lịch sử phục hồi"),t("Hoàn tác và khôi phục trong 30 ngày"))+
+        option('sample','layers',t("Xem dữ liệu mẫu"),t("Bản mẫu lưu riêng trên máy, không đồng bộ")):''}
+      ${data.demo?'':option('sync','lock',t("Đồng bộ thiết bị"),sync.status())}
+      ${option('json','download',t("Xuất JSON"),t("Sao lưu toàn bộ lịch sử và mục tiêu"))}
+      ${option('csv','download',t("Xuất CSV"),t("Mở bằng Excel hoặc ứng dụng bảng tính"))}
+      ${option('import','upload',t("Nhập dữ liệu"),t("Khôi phục từ tệp JSON hoặc CSV của Finora"))}
       <input hidden type="file" id="file" accept=".json,.csv,application/json,text/csv">
-      <small>Tệp xuất chứa số liệu đầy đủ, kể cả khi chế độ ẩn đang bật. Hãy giữ tệp ở nơi riêng tư.</small>`)
+      <small>${t("Tệp xuất chứa số liệu đầy đủ, kể cả khi chế độ ẩn đang bật. Hãy giữ tệp ở nơi riêng tư.")}</small>`)
     bindFile($('#file'))
   }
   function pickImport(){
@@ -3581,15 +4105,15 @@ th{font-weight:550}
       const input=event.target,file=input.files[0]
       if(!file) return
       try{
-        if(file.size>32*1024*1024)throw new Error('Tệp vượt quá 32 MB.')
-        if(!/\.(json|csv)$/i.test(file.name))throw new Error('Chỉ hỗ trợ tệp JSON hoặc CSV.')
+        if(file.size>32*1024*1024)throw new Error(t("Tệp vượt quá 32 MB."))
+        if(!/\.(json|csv)$/i.test(file.name))throw new Error(t("Chỉ hỗ trợ tệp JSON hoặc CSV."))
         const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
         const next=/\.csv$/i.test(file.name)?db.fromCSV(content):db.fromJSON(content)
         if(!input.isConnected||(!direct&&!popup.open))return
         importProfile(next,file.name)
       }catch(error){
         input.value=''
-        failure(error instanceof TypeError?'Không đọc được tệp. Hãy dùng mã hóa UTF-8.':error.message)
+        failure(error instanceof TypeError?t("Không đọc được tệp. Hãy dùng mã hóa UTF-8."):error.message)
       }finally{if(direct)input.remove()}
     }
   }
@@ -3626,7 +4150,7 @@ th{font-weight:550}
       try{localStorage.setItem('finora.hidden',state.hidden?'1':'0')}catch{}
       render()
     },
-    explain:()=>dialog('Phân bổ tài sản','<p>Tỷ trọng từng nhóm bằng giá trị của nhóm chia cho tổng tài sản. Khoản cho vay được tính vào tài sản. Nợ phải trả chỉ được trừ khi tính tài sản ròng.</p>'),
+    explain:()=>dialog(t("Phân bổ tài sản"),`<p>${t("Tỷ trọng từng nhóm bằng giá trị của nhóm chia cho tổng tài sản. Khoản cho vay được tính vào tài sản. Nợ phải trả chỉ được trừ khi tính tài sản ròng.")}</p>`),
     edit:key=>edit(key||state.month), start, data:dataMenu,pickImport,
     editItem:key=>edit(state.month,key),
     jump:key=>{
@@ -3641,7 +4165,8 @@ th{font-weight:550}
       render()
       document.querySelector('.period [aria-pressed="true"]')?.focus({preventScroll:true})
     },
-    sample:()=>showDemo(),versions,personal:()=>importProfile(data,'Bản mẫu đang xem'),
+    language:()=>FinoraLocale.switchLanguage(),
+    sample:()=>showDemo(),versions,personal:()=>importProfile(data,t("Bản mẫu đang xem")),
     undo:async id=>review((await LocalPFM.history()).find(entry=>entry.id===id)),
     month:()=>selectMonth(+state.month.slice(0,4)),
     priorYear:y=>selectMonth(Math.max(1900,y-1)),nextYear:y=>selectMonth(Math.min(9999,+y+1)),
@@ -3655,14 +4180,15 @@ th{font-weight:550}
       $('.switch [aria-pressed="true"]').focus({preventScroll:true})
     },
     goal:key=>goal(key||state.month.slice(0,4)),
-    delete:key=>confirmAction('Xóa bản cập nhật?',`Toàn bộ khoản đã lưu trong ${monthText(key).toLowerCase()} sẽ bị xóa. Các tháng khác được giữ nguyên.`,'Xóa tháng',()=>{
+    goalYear:key=>{state.goalYear=key;render();$('.goal-year-button[aria-pressed="true"]')?.focus({preventScroll:true})},
+    delete:key=>confirmAction(t("Xóa bản cập nhật?"),t("Toàn bộ khoản đã lưu trong {0} sẽ bị xóa. Các tháng khác được giữ nguyên.", monthText(key)),t("Xóa tháng"),()=>{
       const next={...data,snapshots:data.snapshots.filter(s=>s.month!==key)}
-      save(next,state.month===key?latest(next):state.month,'Đã xóa bản cập nhật',false,false,'Trước khi xóa tháng '+key)
+      save(next,state.month===key?latest(next):state.month,t("Đã xóa bản cập nhật"),false,false,'Trước khi xóa tháng '+key)
     },true),
-    deleteGoal:y=>confirmAction('Xóa mục tiêu?',`Xóa mục tiêu năm ${y}? Các bản cập nhật tài sản được giữ nguyên.`,'Xóa mục tiêu',()=>{
+    deleteGoal:y=>confirmAction(t("Xóa mục tiêu?"),t("Xóa mục tiêu năm {0}? Các bản cập nhật tài sản được giữ nguyên.", y),t("Xóa mục tiêu"),()=>{
       const goals={...data.goals}
       delete goals[y]
-      save({...data,goals},state.month,'Đã xóa mục tiêu',false,false,'Trước khi xóa mục tiêu '+y)
+      save({...data,goals},state.month,t("Đã xóa mục tiêu"),false,false,'Trước khi xóa mục tiêu '+y)
     },true),
     json:()=>download(db.toJSON(data),'Finora-'+now+'.json','application/json'),
     csv:()=>download(db.toCSV(data),'Finora-'+now+'.csv','text/csv'),
@@ -3695,14 +4221,14 @@ th{font-weight:550}
   })
   window.addEventListener('storage',e=>{
     if(e.key==='finora.hidden'){state.hidden=e.newValue==='1';render()}
-    if(e.key===db.key||e.key===null)failure('Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang.')
+    if(e.key===db.key||e.key===null)failure(t("Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang."))
   })
   const sync=createSyncUI({session,unavailable,popup,dialog,download,failure,
     blocked:()=>!!loadError||data.demo,
     update:record=>{
       if(data.demo||record.revision===version)return
       if(document.querySelector('dialog[open]')&&db.toJSON(data)!==db.toJSON(record.data)){
-        failure('Dữ liệu đã thay đổi. Hãy tải lại trước khi sửa tiếp.')
+        failure(t("Dữ liệu đã thay đổi. Hãy tải lại trước khi sửa tiếp."))
         return
       }
       const followLatest=state.month===latest(data)

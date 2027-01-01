@@ -1,28 +1,32 @@
 (() => {
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
   const {icon,money,compact,pct,categories,monthText}=PFM
   const {previous,totals,progress,change,shiftMonth}=Model
   const palette={bank:'#196957',stock:'#81bbae',gold:'#e8ad52',fund:'#758ac3',cash:'#d97b60',loan:'#b1b4a4',property:'#9a7aa9',other:'#417392',debt:'#bd503b'}
   for(const [k,color] of Object.entries(palette)) categories[k].color=color
   const symbol=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#104b40"/><path fill="#f5fff9" d="M10 31V15a6 6 0 0 1 6-6h13l-5 5h-7a2 2 0 0 0-2 2v10z"/><path fill="#70dbad" d="M17 19h10l-5 5h-5z"/><path fill="#f6c76a" d="M26 16l6-6v6z"/></svg>`
-  const pageTitles={overview:'Tổng quan tài sản',assets:'Danh sách tài sản',goals:'Mục tiêu tài chính',history:'Lịch sử cập nhật'}
+  const pageTitles={overview:t("Tổng quan tài sản"),assets:t("Danh sách tài sản"),goals:t("Mục tiêu tài chính"),history:t("Lịch sử cập nhật")}
   function header({page,hidden}){
-    const links={overview:['grid','Tổng quan'],assets:['wallet','Tài sản'],history:['history','Lịch sử'],goals:['target','Mục tiêu']}
+    const links={overview:['grid',t("Tổng quan")],assets:['wallet',t("Tài sản")],history:['history',t("Lịch sử")],goals:['target',t("Mục tiêu")]}
     return `<div class="wrap topbar"><a class="logo" href="#overview">${symbol}Finora</a>
-      <nav aria-label="Điều hướng chính">${Object.entries(links).map(([k,[symbol,label]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(symbol,21)}${label}</a>`).join('')}</nav>
+      <nav aria-label="${t("Điều hướng chính")}">${Object.entries(links).map(([k,[symbol,label]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(symbol,21)}${label}</a>`).join('')}</nav>
       <div class="controls">
-        <button class="icon-btn" data-action="hide" aria-label="${hidden?'Hiện số liệu':'Ẩn số liệu'}" title="${hidden?'Hiện số liệu':'Ẩn số liệu'}">${icon(hidden?'hidden':'eye')}</button>
-        <button class="data-menu" aria-label="Dữ liệu" data-action="data">${icon('database',17)}<span>Dữ liệu</span>${icon('down',15)}</button>
+        <button type="button" class="icon-btn app-language" data-action="language"
+          aria-label="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}"
+          title="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}">${FinoraLocale.language==='en'?'EN':'VI'}</button>
+        <button class="icon-btn" data-action="hide" aria-label="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}" title="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}">${icon(hidden?'hidden':'eye')}</button>
+        <button class="data-menu" aria-label="${t("Dữ liệu")}" data-action="data">${icon('database',17)}<span>${t("Dữ liệu")}</span>${icon('down',15)}</button>
       </div></div>`
   }
   function heading({page,month,snapshot,data}){
-    const label=snapshot&&month<PFM.now?'Sửa số dư':'Cập nhật tài sản'
+    const label=snapshot&&month<PFM.now?t("Sửa số dư"):t("Cập nhật tài sản")
     const edit=page==='history'?data.snapshots.length>0:page!=='goals'&&snapshot
     return `<div class="heading"><h1>${pageTitles[page]}</h1>
       <div class="toolbar">
       ${page==='history'?'':`<div class="stepper">
-        <button data-action="jump" data-key="-1" aria-label="Tháng trước" ${month==='1900-01'?'disabled':''}>${icon('chevron-left',17)}</button>
+        <button data-action="jump" data-key="-1" aria-label="${t("Tháng trước")}" ${month==='1900-01'?'disabled':''}>${icon('chevron-left',17)}</button>
         <button data-action="month">${monthText(month)}${icon('down',15)}</button>
-        <button data-action="jump" data-key="1" aria-label="Tháng sau" ${month==='9999-12'?'disabled':''}>${icon('chevron-right',17)}</button>
+        <button data-action="jump" data-key="1" aria-label="${t("Tháng sau")}" ${month==='9999-12'?'disabled':''}>${icon('chevron-right',17)}</button>
       </div>`}
       ${edit?`<button class="btn primary" data-action="edit">${icon(snapshot?'pen':'plus',16)}${label}</button>`:''}
       </div></div>`
@@ -51,14 +55,14 @@
   const sumText=(v,hidden)=>hidden?'••••••':money(v)
   function movement(value,before,debt=false){
     const {amount,percent}=change(value,before)
-    if(amount===0)return '<span>Không đổi</span>'
+    if(amount===0)return `<span>${t("Không đổi")}</span>`
     return `<strong class="${(amount>0)!==debt?'gain':'loss'}">${amount>0?'+':'−'}${money(Math.abs(amount))}${percent==null?'':` <span>(${pct(Math.abs(percent))})</span>`}</strong>`
   }
   function summary({data,snapshot,month,hidden}){
     const prev=previous(data,month), curr=totals(snapshot),last=totals(prev)
     const year=month.slice(0,4), goal=data.goals[year], ratio=progress(curr.net,goal)
     const period=prev?.month.split('-').reverse().join('/')
-    const goalLabel=goal&&snapshot?curr.net===goal?'Đã đạt mục tiêu':(curr.net>goal?'Vượt ':'Còn thiếu ')+compact(Math.abs(goal-curr.net)).replace(/ tr$/,' triệu').replace(/ N$/,' nghìn')+' ₫':''
+    const goalLabel=goal&&snapshot?curr.net===goal?t("Đã đạt mục tiêu"):(curr.net>goal?(t("Vượt")+" "):(t("Còn thiếu")+" "))+compact(Math.abs(goal-curr.net)).replace(/ tr$/,' triệu').replace(/ N$/,' nghìn')+' ₫':''
     const detail=(key,label)=>`<div class="ledger-row">
       <span>${label}</span><div><strong>${sumText(curr[key],hidden)}</strong>
       ${!hidden&&prev&&snapshot?movement(curr[key],last[key],key==='debt'):''}</div>
@@ -66,17 +70,17 @@
     return `<div class="statement">
       <div class="panel ledger">
         <div class="networth">
-          <div class="ledger-title">Tài sản ròng</div>
+          <div class="ledger-title">${t("Tài sản ròng")}</div>
           <strong class="sum ${money(curr.net).length>16?'wide':''}">${sumText(curr.net,hidden)}</strong>
-          <div class="change-line">${hidden?'Đã ẩn số liệu':!snapshot?'Chưa cập nhật':!prev?'Tháng đầu tiên được ghi nhận':`${movement(curr.net,last.net)}<span>so với ${period}</span>`}</div>
+          <div class="change-line">${hidden?t("Đã ẩn số liệu"):!snapshot?t("Chưa cập nhật"):!prev?t("Tháng đầu tiên được ghi nhận"):`${movement(curr.net,last.net)}<span>${t("so với {0}", period)}</span>`}</div>
         </div>
-        <div class="ledger-side">${detail('assets','Tổng tài sản')}${detail('debt','Nợ phải trả')}</div>
+        <div class="ledger-side">${detail('assets',t("Tổng tài sản"))}${detail('debt',t("Nợ phải trả"))}</div>
       </div>
       <section class="panel milestone">
         ${hills()}
-        ${goal?`<button class="ledger-title" data-action="goal">Mục tiêu ${year} ${icon('pen',14)}</button>`:`<h2 class="ledger-title">Mục tiêu ${year}</h2>`}
-        ${!goal?'<button class="link" data-action="goal">Đặt mục tiêu năm '+icon('arrow',16)+'</button>':hidden?'<strong>••••••</strong>':`
-          <a href="#goals" title="Xem tiến độ mục tiêu"><strong>${pct(ratio)}</strong> <span>của ${compact(goal)} ₫</span></a>
+        ${goal?`<button class="ledger-title" data-action="goal">${t("Mục tiêu {0} {1}", year, icon('pen',14))}</button>`:`<h2 class="ledger-title">${t("Mục tiêu {0}", year)}</h2>`}
+        ${!goal?`<button class="link" data-action="goal">${t("Đặt mục tiêu năm")} `+icon('arrow',16)+'</button>':hidden?'<strong>••••••</strong>':`
+          <a href="#goals" title="${t("Xem tiến độ mục tiêu")}"><strong>${pct(ratio)}</strong> <span>${t("của {0} ₫", compact(goal))}</span></a>
           <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
           <span class="remaining" title="${money(Math.abs(goal-curr.net))}">${goalLabel}</span>`}
       </section>
@@ -85,19 +89,19 @@
   function empty({data,month,guest}){
     if(!data.snapshots.length)return `<section class="panel welcome">
       ${hills()}
-      <h2>Bắt đầu theo dõi tài sản</h2>
-      <p>Nhập số dư tiền mặt, tài khoản ngân hàng hoặc khoản nợ. Finora sẽ tính tài sản ròng và theo dõi thay đổi qua từng tháng.</p>
+      <h2>${t("Bắt đầu theo dõi tài sản")}</h2>
+      <p>${t("Nhập số dư tiền mặt, tài khoản ngân hàng hoặc khoản nợ. Finora sẽ tính tài sản ròng và theo dõi thay đổi qua từng tháng.")}</p>
       <div class="welcome-actions">
-        <button class="btn primary" data-action="edit">${icon('plus',18)} Thêm tài sản đầu tiên</button>
-        ${guest&&!data.demo?`<button class="btn" data-action="sample">${icon('layers',17)} Xem dữ liệu mẫu</button>`:''}
-        <button class="link" data-action="pickImport">${icon('upload',17)} Nhập tệp sao lưu</button>
+        <button class="btn primary" data-action="edit">${t("{0} Thêm tài sản đầu tiên", icon('plus',18))}</button>
+        ${guest&&!data.demo?`<button class="btn" data-action="sample">${t("{0} Xem dữ liệu mẫu", icon('layers',17))}</button>`:''}
+        <button class="link" data-action="pickImport">${t("{0} Nhập tệp sao lưu", icon('upload',17))}</button>
       </div>
     </section>`
     const prev=previous(data,month)
-    return `<section class="panel empty"><h2>${monthText(month)} chưa có số dư</h2>
-    <p>${prev?`Bạn có thể dùng lại các khoản từ tháng ${prev.month.split('-').reverse().join('/')} và chỉ sửa những số dư đã thay đổi.`:'Thêm tiền mặt, tài khoản ngân hàng, khoản đầu tư hoặc khoản nợ đầu tiên.'}</p>
-    <button class="btn primary" data-action="edit">${icon('plus',17)}${prev?'Dùng lại danh sách cũ':'Thêm khoản đầu tiên'}</button>
-    <button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">Về tháng đã lưu gần nhất</button></section>`
+    return `<section class="panel empty"><h2>${t("{0} chưa có số dư", monthText(month))}</h2>
+    <p>${prev?t("Bạn có thể dùng lại các khoản từ tháng {0} và chỉ sửa những số dư đã thay đổi.", prev.month.split('-').reverse().join('/')):t("Thêm tiền mặt, tài khoản ngân hàng, khoản đầu tư hoặc khoản nợ đầu tiên.")}</p>
+    <button class="btn primary" data-action="edit">${icon('plus',17)}${prev?t("Dùng lại danh sách cũ"):t("Thêm khoản đầu tiên")}</button>
+    <button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">${t("Về tháng đã lưu gần nhất")}</button></section>`
   }
   globalThis.Overview={header,heading,summary,empty}
 })()

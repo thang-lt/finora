@@ -1,6 +1,8 @@
 # Finora
 
-Finora là ứng dụng tiếng Việt để theo dõi tài sản cá nhân theo tháng. Ghi số dư bằng VND, xem tài sản ròng và theo dõi tiến độ mục tiêu cuối năm.
+Finora là ứng dụng theo dõi tài sản cá nhân theo tháng bằng tiếng Việt và tiếng Anh. Ghi số dư bằng VND, xem tài sản ròng và theo dõi tiến độ mục tiêu cuối năm. Dùng nút VI/EN trên thanh đầu trang để đổi ngôn ngữ.
+
+Mở [trang giới thiệu song ngữ](landing.html) trực tiếp hoặc truy cập đường dẫn `/` trên máy chủ. Xem [nguồn hình ảnh](credits.md).
 
 ## Tính năng
 
@@ -20,7 +22,7 @@ npm ci
 npm start
 ```
 
-Mở <http://127.0.0.1:4173>. Ứng dụng mặc định có thể dùng cục bộ khi chưa cấu hình Google. Cách bật đồng bộ và triển khai có trong [hướng dẫn máy chủ](SERVER.md).
+Mở [trang giới thiệu](http://127.0.0.1:4173/) hoặc [vào thẳng ứng dụng](http://127.0.0.1:4173/app). Ứng dụng mặc định có thể dùng cục bộ khi chưa cấu hình Google. Cách bật đồng bộ và triển khai có trong [hướng dẫn máy chủ](SERVER.md).
 
 ## Dữ liệu và sao lưu
 
@@ -34,3 +36,18 @@ Dữ liệu cục bộ gắn với trình duyệt và địa chỉ đang dùng. 
 ## Giấy phép
 
 [MIT](LICENSE)
+
+## Playwright UI tests
+
+Use Node 24.2+, npm ci and installed Chrome. Run npm run test:e2e from the repo root.
+For Edge in PowerShell set $env:FINORA_BROWSER = 'msedge' first.
+For a focused run use node --test --test-name-pattern="gold|stock" e2e/finora.spec.cjs.
+Each case uses an isolated browser context. Playwright Core serves local source files
+through route interception. No server, credentials or real profile are needed.
+Run npm test separately for business rules, storage, sync and HTTP tests.
+HTTP tests use paired in-memory streams with the real Node HTTP server.
+Account scenarios use temporary SQLite and Better Auth test sessions. Google
+navigation is intercepted before contacting the provider. Chrome IME events
+simulate Telex composition without running an operating system keyboard driver.
+Run both suites with npm run test:all.
+

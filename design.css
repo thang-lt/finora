@@ -10,6 +10,11 @@ nav a[aria-current]{font-weight:650}
 nav a[aria-current]::after{height:2px}
 .controls{margin-left:auto;gap:12px}
 .controls .icon-btn,.data-menu{color:#354e44}
+.controls .app-language{font-size:13px;font-weight:700;min-width:36px}
+.goal-year-row{cursor:pointer}
+.goal-year-row:hover{background:#f5f8f5}
+.goal-year-row[aria-selected=true]{background:#eef6ef}
+.goal-year-button{font-weight:700}
 .demo,.demo:hover{border-radius:0;background:none;gap:11px;font-size:13px;color:#64746d;font-weight:400;padding:4px 16px 4px 0;border-right:1px solid var(--line)}
 .demo strong{display:flex;align-items:center;gap:4px;color:var(--purple)}
 .demo:hover strong,.link:hover{color:#034f3c;text-decoration:underline}

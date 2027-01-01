@@ -20,7 +20,7 @@ function fixture(raw, protocol = 'https:') {
   }
   function tab() {
     const context = vm.createContext({ Date:{now:()=>Date.now()+days*86400000}, indexedDB, localStorage, location: { protocol } })
-    for (const name of ['holdings.js', 'storage.js', 'local.js']) {
+    for (const name of ['locale.js', 'holdings.js', 'storage.js', 'local.js']) {
       vm.runInContext(fs.readFileSync(path.join(__dirname, name), 'utf8'), context)
     }
     return context.LocalPFM

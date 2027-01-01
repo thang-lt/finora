@@ -7,9 +7,18 @@ function ctx(data,options={}){
   return {month:PFM.now,snapshot:data.snapshots.at(-1),count:12,data,...options}
 }
 test('demo sums and both export formats agree',()=>{
-  assert.equal(demo.snapshots.length,12)
+  assert.equal(demo.snapshots.length,37)
+  assert.deepEqual(
+    demo.snapshots.filter(snapshot=>snapshot.month.startsWith('2024-')).map(snapshot=>snapshot.month),
+    Array.from({length:12},(_,index)=>`2024-${String(index+1).padStart(2,'0')}`)
+  )
+  assert.deepEqual(
+    demo.snapshots.filter(snapshot=>snapshot.month.startsWith('2025-')).map(snapshot=>snapshot.month),
+    Array.from({length:12},(_,index)=>`2025-${String(index+1).padStart(2,'0')}`)
+  )
   const s=demo.snapshots.at(-1)
-  assert.deepEqual(Model.totals(s),{net:1480000000,assets:1680000000,debt:200000000})
+  assert.deepEqual(Model.totals(s),{net:1434000000,assets:1713000000,debt:279000000})
+  assert.equal(demo.snapshots.at(-1).month,PFM.now)
   assert.deepEqual(StoragePFM.fromCSV(StoragePFM.toCSV(demo)),demo)
   assert.deepEqual(StoragePFM.fromJSON(StoragePFM.toJSON(demo)),demo)
 })
@@ -54,8 +63,17 @@ test('a goal met exactly has no zero surplus and respects privacy',()=>{
   assert.doesNotMatch(page,/Vượt mục tiêu|Còn thiếu/)
   assert.doesNotMatch(Views.goals(ctx(data,{page:'goals',hidden:true})),/Đã đạt mục tiêu/)
 })
+test('selecting an annual goal shows that calendar year on the chart and its saved progress',()=>{
+  const page=Views.goals({...ctx(demo,{page:'goals'}),goalYear:'2024'})
+  assert.match(page,/data-key="2024" aria-pressed="true"/)
+  assert.match(page,/data-key="2025" aria-pressed="false"/)
+  assert.ok(page.includes('Mục tiêu '+PFM.compact(demo.goals['2024'])+' ₫'))
+  assert.match(page,/Tháng 12\/2024/)
+  assert.match(page,/data-key="2024"[^>]*aria-pressed="true"/)
+  assert.doesNotMatch(page,/data-key="2024"[^>]*aria-pressed="false"/)
+})
 test('missing months break the graph and chart selectors are distinct',()=>{
-  const data={...demo,snapshots:demo.snapshots.filter((s,i)=>i!==8)}
+  const data={...demo,snapshots:demo.snapshots.slice(-12).filter((s,i)=>i!==8)}
   const graph=Charts.trend(ctx(data))
   assert.equal(graph.split('fill="url(#fade)"').length-1,2)
   assert.match(graph,/Chưa cập nhật/)
@@ -82,7 +100,8 @@ test('allocation respects selected period, mode and month',()=>{
   assert.equal(chart.match(/class="stack-column"/g).length,6)
   assert.ok(chart.includes(`data-month="${selectedMonth}" aria-pressed="true"`))
   assert.match(chart,/stack-plot currency/)
-  assert.match(chart,/588\.000\.000 ₫/)
+  const selected=demo.snapshots.find(snapshot=>snapshot.month===selectedMonth)
+  assert.ok(chart.includes(PFM.money(Model.totals(selected).assets)))
   assert.match(chart,/35%/)
   assert.doesNotMatch(chart,/Nợ phải trả/)
 })
@@ -99,7 +118,7 @@ test('every group row opens its own trend including debt, with no annual goal li
   }
 })
 test('group trends leave gaps and both charts honor privacy mode',()=>{
-  const data={...demo,snapshots:demo.snapshots.filter((s,i)=>i!==8)}
+  const data={...demo,snapshots:demo.snapshots.slice(-12).filter((s,i)=>i!==8)}
   const chart=Charts.categoryTrend(ctx(data),'bank',12)
   assert.equal(chart.split('fill="url(#group-fade)"').length-1,2)
   const hidden=ctx(data,{hidden:true})

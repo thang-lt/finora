@@ -27,7 +27,7 @@
 
   function quantity(text, decimal = false) {
     const plain = compactSpaces(text);
-    const [whole, fraction] = decimal ? plain.split(/[.,]/) : [integerDigits(plain, false)];
+    const [whole, fraction] = decimal ? plain.split(/[.,]/) : [integerDigits(plain, globalThis.FinoraLocale?.language === 'en')];
     if (!/^\d+$/.test(whole) || !Number.isSafeInteger(Number(whole))) return '';
     if (decimal && !/^\d+(?:[.,]\d{1,6})?$/.test(plain)) return '';
     const normalizedWhole = String(Number(whole));

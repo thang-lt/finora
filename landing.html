@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finora · Quản lý tài sản cá nhân</title>
+  <meta name="description" content="Theo dõi tài sản ròng bằng VND, so sánh số dư từng tháng và đặt mục tiêu cuối năm cùng Finora. Dùng thử ngay, không cần tài khoản.">
+  <meta name="theme-color" content="#fafbf7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23008360' d='M1 32 10 6Q11 3 14 3H36L32 11H18L11 32ZM15 26 19 15H31L27 22H21L19 26Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="landing.css">
+  <script defer src="landing.js"></script>
+</head>
+<body id="top">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 36 36"><path fill="currentColor" stroke="none" d="M1 32 10 6Q11 3 14 3H36L32 11H18L11 32ZM15 26 19 15H31L27 22H21L19 26Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24"><path d="M3 8V6q0-2 2-2l13-2v5M3 7h16q2 0 2 2v10q0 2-2 2H5q-2 0-2-2ZM21 12h-5a2 2 0 0 0 0 4h5"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l5-6 3 3 6-8m-5 0h5v5"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+</svg>
+<header class="wrap">
+  <a class="brand" href="#top"><svg><use href="#mark"/></svg>Finora</a>
+  <nav id="nav">
+    <a href="#features" data-en="Features">Tính năng</a>
+    <a href="#demo" data-en="How it works">Cách hoạt động</a>
+    <a href="#faq" data-en="FAQ">Câu hỏi thường gặp</a>
+  </nav>
+  <button id="language" aria-label="Switch to English"><svg><use href="#globe"/></svg><b>VI</b></button>
+  <a class="pill dark" href="Finora.html"><span data-en="Open app">Mở ứng dụng</span><svg><use href="#arrow"/></svg></a>
+  <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
+</header>
+<main>
+  <section class="hero wrap">
+    <div class="intro">
+      <div class="eyebrow" data-en="Personal finance">Quản lý tài chính cá nhân</div>
+      <h1><span data-en="Know your worth.">Rõ tài chính.</span><br><em data-en="Own your future.">Vững tương lai.</em></h1>
+      <p data-en="Track your assets and debts in one place. See how your net worth changes each month.">Theo dõi tài sản và nợ ở một nơi. Xem tài sản ròng của bạn thay đổi thế nào qua từng tháng.</p>
+      <div class="actions">
+        <a class="pill" href="Finora.html"><span data-en="Start for free">Bắt đầu miễn phí</span><svg><use href="#arrow"/></svg></a>
+        <a class="preview" href="#demo"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><path fill="currentColor" stroke="none" d="M13 10.5v11l9-5.5Z"/></svg><span data-en="View demo">Xem demo</span></a>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="orbit"></div>
+      <div class="sculpture">
+        <img class="bars" src="growth.png" alt="">
+        <img class="coin" src="growth.png" alt="">
+      </div>
+      <i class="star"></i><i class="star small"></i>
+      <div class="balance">
+        <div class="caption"><svg><use href="#wallet"/></svg><span data-en="Net worth">Tài sản ròng</span></div>
+        <strong data-en="₫248,500,000">248.500.000 ₫</strong>
+        <div class="delta"><span data-en="↗ 12.5%">↗ 12,5%</span>
+          <svg viewBox="0 0 120 42">
+            <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#1fd49a" stop-opacity=".4"/><stop offset="1" stop-color="#1fd49a" stop-opacity="0"/></linearGradient></defs>
+            <path id="line" d="M1 36 Q8 36 14 29T28 26T42 23T55 17T68 20T83 13T96 10T116 3" stroke-width="2.5"/>
+            <path d="M1 36 Q8 36 14 29T28 26T42 23T55 17T68 20T83 13T96 10T116 3V42H1Z" fill="url(#fade)" stroke="none"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <button id="motion" aria-pressed="false">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M5 3v10m6-10v10" stroke-width="2.5"/><path class="play" stroke="none" fill="currentColor" d="M4 2v12l10-6z"/></svg>
+    </button>
+  </section>
+  <section id="features" class="wrap">
+    <article><svg><use href="#wallet"/></svg><div><h3 data-en="All your assets">Tổng hợp tài sản</h3><p data-en="Cash, savings, gold and stocks.">Tiền mặt, tiết kiệm, vàng và cổ phiếu.</p></div></article>
+    <article><svg><use href="#chart"/></svg><div><h3 data-en="Monthly trends">Theo dõi biến động</h3><p data-en="Compare your net worth over time.">So sánh tài sản ròng qua từng tháng.</p></div></article>
+    <article><svg><use href="#target"/></svg><div><h3 data-en="Yearly goals">Đặt mục tiêu</h3><p data-en="See how far you have left to go.">Biết còn bao xa đến đích cuối năm.</p></div></article>
+  </section>
+  <section id="demo" class="wrap">
+    <div>
+      <div class="eyebrow" data-en="Interactive demo">Trải nghiệm thử</div>
+      <h2 id="graph-title" data-en="See what changed this month.">Tháng này, bạn đã tiến bao xa?</h2>
+      <p data-en="Update your balances each month. Finora subtracts your debts and compares your net worth with your year-end goal.">Cập nhật số dư mỗi tháng. Finora trừ đi các khoản nợ rồi so sánh tài sản ròng với mục tiêu cuối năm của bạn.</p>
+      <div class="hint"><svg><use href="#chart"/></svg><span data-en="Select a bar to explore six months of sample data.">Chọn từng cột để xem 6 tháng dữ liệu mẫu.</span></div>
+    </div>
+    <div class="panel">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="row"><span data-en="Net worth">Tài sản ròng</span><span id="period"></span></div>
+        <strong id="amount"></strong>
+        <span id="change"></span>
+      </div>
+      <div class="graph" role="group" aria-labelledby="graph-title"></div>
+      <div class="meter"><div></div></div>
+      <div class="row"><span data-en="Goal · ₫300 million">Mục tiêu · 300 triệu ₫</span><output id="percent"></output></div>
+    </div>
+  </section>
+  <section id="faq" class="wrap">
+    <h2 data-en="FAQs">Câu hỏi thường gặp</h2>
+    <details><summary data-en="Do I need an account?">Tôi có cần tạo tài khoản không?</summary><p data-en="No. Open Finora and add your first asset, or explore the sample data. The app supports Vietnamese and English, with balances in VND.">Bạn có thể mở Finora và thêm tài sản đầu tiên hoặc xem dữ liệu mẫu ngay. Ứng dụng hỗ trợ tiếng Việt và tiếng Anh, với số dư bằng VND.</p></details>
+    <details><summary data-en="Do I need to re-enter everything each month?">Mỗi tháng tôi có cần nhập lại từ đầu?</summary><p data-en="Reuse the previous month’s list and edit only the balances that changed. For gold and stocks, update the quantity and unit price.">Bạn có thể dùng lại danh sách của kỳ gần nhất và chỉ sửa những số dư thay đổi. Với vàng và cổ phiếu, bạn cập nhật số lượng và đơn giá.</p></details>
+    <details><summary data-en="Where is my data stored?">Dữ liệu của tôi được lưu ở đâu?</summary><p data-en="By default, data stays in your browser. Export a JSON backup before clearing browser data or switching devices. Keep the file private as it is unencrypted.">Dữ liệu mặc định nằm trong trình duyệt. Hãy xuất bản sao JSON trước khi xóa dữ liệu trình duyệt hoặc đổi thiết bị. Giữ tệp ở nơi riêng tư vì tệp chưa được mã hóa.</p></details>
+  </section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><svg><use href="#mark"/></svg>Finora</a><a class="pill" href="Finora.html"><span data-en="Start for free">Bắt đầu miễn phí</span><svg><use href="#arrow"/></svg></a></footer>
+</body>
+</html>

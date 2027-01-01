@@ -1,4 +1,5 @@
 (() => {
+  const {t,language} = globalThis.FinoraLocale ?? require('./locale.js')
   const {icon,money,compact,monthText,pct,escape,categories} = PFM
   // Cubic segments flatten at local extrema, preserving the range of each pair.
   function path(points){
@@ -45,12 +46,12 @@
     return {ticks:Array.from({length:count+1},(_,i)=>max-i*step), y:v=>(max-v)/(max-min)*100}
   }
   function rangePicker(id,count,label){
-    return `<label class="picker"><select id="${id}" aria-label="${label}">${[3,6,12].map(n=>`<option value="${n}" ${n===count?'selected':''}>${n} tháng</option>`).join('')}</select>${icon('down',15)}</label>`
+    return `<label class="picker"><select id="${id}" aria-label="${label}">${[3,6,12].map(n=>`<option value="${n}" ${n===count?'selected':''}>${t("{0} tháng", n)}</option>`).join('')}</select>${icon('down',15)}</label>`
   }
   function linePlot({series,values,goal,title,hidden,color='#12765b',gradient='fade'}){
     const count=series.length
     const valid=values.filter(n=>n!=null)
-    if(!valid.length || hidden) return `<div class="placeholder">${hidden?'Đã ẩn số liệu':'Chưa có dữ liệu trong khoảng này'}</div>`
+    if(!valid.length || hidden) return `<div class="placeholder">${hidden?t("Đã ẩn số liệu"):t("Chưa có dữ liệu trong khoảng này")}</div>`
     const {ticks,y}=scale([...valid, ...(goal?[goal]:[]),...(!valid.length?[0]:[])])
     const x=i=>i*100/(count-1)
     const lines=segments(values,i=>x(i)*6,y)
@@ -59,15 +60,15 @@
     const labels=series.map((s,i)=>`<span class="xlabel ${count>6&&i%2===1&&i!==count-1?'minor':''}" style="left:${x(i)}%">T${+s.month.slice(-2)}</span>`).join('')
     return `<div class="plot" style="--curve:${color};--label:${Math.max(43,Math.max(...tickLabels.map(s=>s.length))*7+8)}px">
       ${ticks.map((v,i)=>`<div class="grid-line" style="top:${y(v)}%"><span>${tickLabels[i]}</span></div>`).join('')}
-      ${goal?`<div class="goal-line" style="top:${y(goal)}%" title="Mục tiêu ${money(goal)}"></div>`:''}
+      ${goal?`<div class="goal-line" style="top:${y(goal)}%" title="${t("Mục tiêu {0}", money(goal))}"></div>`:''}
       <svg class="area" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="${gradient}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".27"/><stop offset="100%" stop-color="${color}" stop-opacity=".015"/></linearGradient></defs>
         ${lines.map(line=>`<path d="${path(line)} L${line.at(-1)[0]} 100 H${line[0][0]}Z" fill="url(#${gradient})"/><path d="${path(line)}" stroke="${color}" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>`).join('')}
       </svg>
       ${labels}
-      ${valid.length===1?'<span class="one-month">Cập nhật thêm một tháng để xem xu hướng.</span>':''}
+      ${valid.length===1?`<span class="one-month">${t("Cập nhật thêm một tháng để xem xu hướng.")}</span>`:''}
       ${series.map((s,i)=>{
-        const v=values[i], value=v==null?'Chưa cập nhật':money(v)
+        const v=values[i], value=v==null?t("Chưa cập nhật"):money(v)
         return `<button class="hit ${i===count-1?'last':''}" style="left:${x(i)}%;--pos:${v==null?50:y(v)}%;width:${90/count}%" aria-label="${monthText(s.month)}, ${title}, ${value}">
           ${v!=null?'<i></i>':''}
           <span class="tip ${i<count*.3?'start':i>=count*.7?'end':''}">${monthText(s.month)}<strong>${value}</strong></span>
@@ -75,16 +76,18 @@
       }).join('')}
     </div>`
   }
-  function trend({data,month,count,hidden,metric='net',page}){
-    const metrics={net:'Tài sản ròng',assets:'Tổng tài sản',debt:'Nợ phải trả'}
-    const series=Model.series(data,month,count), values=series.map(s=>s[metric])
-    const goal=metric==='net' && data.goals[month.slice(0,4)]
-    return `<section class="panel trend"><div class="panel-head"><h2>Biến động tài sản</h2>
-      <div class="period" role="group" aria-label="Khoảng thời gian">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${n} tháng">${n}T</button>`).join('')}</div></div>
+  function trend({data,month,count,hidden,metric='net',page,goalYear}){
+    const metrics={net:t("Tài sản ròng"),assets:t("Tổng tài sản"),debt:t("Nợ phải trả")}
+    const year=goalYear||month.slice(0,4)
+    const series=page==='goals'?Model.series(data,year+'-12',12):Model.series(data,month,count)
+    const values=series.map(s=>s[metric])
+    const goal=metric==='net' && data.goals[year]
+    return `<section class="panel trend"><div class="panel-head"><h2>${t("Biến động tài sản")}</h2>
+      <div class="period" role="group" aria-label="${t("Khoảng thời gian")}">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${t("{0} tháng", n)}">${n}${language==='en'?'M':'T'}</button>`).join('')}</div></div>
       <div class="legend">
-      ${page==='goals'?'<span class="metric"><i></i>Tài sản ròng</span>':
-        `<label class="metric"><i></i><select id="metric" aria-label="Chỉ số biểu đồ">${Object.entries(metrics).map(([k,n])=>`<option value="${k}" ${metric===k?'selected':''}>${n}</option>`).join('')}</select>${icon('down',14)}</label>`}
-      ${goal?`<span><b></b>Mục tiêu${hidden?'':' '+compact(goal)+' ₫'}</span>`:''}</div>
+      ${page==='goals'?`<span class="metric"><i></i>${t("Tài sản ròng")}</span>`:
+        `<label class="metric"><i></i><select id="metric" aria-label="${t("Chỉ số biểu đồ")}">${Object.entries(metrics).map(([k,n])=>`<option value="${k}" ${metric===k?'selected':''}>${n}</option>`).join('')}</select>${icon('down',14)}</label>`}
+      ${goal?`<span><b></b>${t("Mục tiêu{0}", hidden?'':' '+compact(goal)+' ₫')}</span>`:''}</div>
       ${linePlot({series,values,goal,title:metrics[metric],hidden})}</section>`
   }
   const dot = color=>`<i class="dot" style="background:${color}"></i>`
@@ -99,21 +102,21 @@
       return ring
     }).join('')
     return `<section class="panel allocation">
-      <div class="panel-head"><h2>Phân bổ tài sản<button class="icon-btn" data-action="explain" aria-label="Cách tính phân bổ">${icon('info',16)}</button></h2><button class="link" data-action="monthly">Theo tháng ${icon('down',15)}</button></div>
-      ${hidden||!assets?`<div class="placeholder">${hidden?'Đã ẩn số liệu':'Chưa có tài sản để phân bổ'}</div>`:
+      <div class="panel-head"><h2>${t("Phân bổ tài sản")}<button class="icon-btn" data-action="explain" aria-label="${t("Cách tính phân bổ")}">${icon('info',16)}</button></h2><button class="link" data-action="monthly">${t("Theo tháng {0}", icon('down',15))}</button></div>
+      ${hidden||!assets?`<div class="placeholder">${hidden?t("Đã ẩn số liệu"):t("Chưa có tài sản để phân bổ")}</div>`:
         `<div class="distribution">
-          <div class="donut"><svg viewBox="0 0 200 200">${rings}</svg><div><span>Tổng tài sản</span><strong title="${money(assets)}">${compact(assets)} ₫</strong></div></div>
-          <div class="breakdown">${entries.map(([k,v])=>`<button data-action="groupChart" data-key="${k}" title="${money(v)} · Xem biến động">${dot(categories[k].color)}<span>${categories[k].label}</span><strong>${pct(v/assets*100)}</strong></button>`).join('')}</div>
+          <div class="donut"><svg viewBox="0 0 200 200">${rings}</svg><div><span>${t("Tổng tài sản")}</span><strong title="${money(assets)}">${compact(assets)} ₫</strong></div></div>
+          <div class="breakdown">${entries.map(([k,v])=>`<button data-action="groupChart" data-key="${k}" title="${t("{0} · Xem biến động", money(v))}">${dot(categories[k].color)}<span>${categories[k].label}</span><strong>${pct(v/assets*100)}</strong></button>`).join('')}</div>
         </div>`}
     </section>`
   }
   function monthly({data,month,hidden,allocationCount=12,byValue=false,selectedMonth=month}){
-    const header=`<div class="panel-head"><h2>Phân bổ tài sản theo tháng</h2>
-      <div class="monthly-tools"><div class="switch" role="group" aria-label="Đơn vị phân bổ">
-        <button data-action="units" data-key="share" aria-pressed="${!byValue}">Tỷ trọng</button>
-        <button data-action="units" data-key="value" aria-pressed="${byValue}">Giá trị</button>
-      </div>${rangePicker('allocation-range',allocationCount,'Thời gian phân bổ')}</div></div>`
-    if(hidden) return `<section class="panel monthly">${header}<div class="placeholder">Đã ẩn số liệu</div></section>`
+    const header=`<div class="panel-head"><h2>${t("Phân bổ tài sản theo tháng")}</h2>
+      <div class="monthly-tools"><div class="switch" role="group" aria-label="${t("Đơn vị phân bổ")}">
+        <button data-action="units" data-key="share" aria-pressed="${!byValue}">${t("Tỷ trọng")}</button>
+        <button data-action="units" data-key="value" aria-pressed="${byValue}">${t("Giá trị")}</button>
+      </div>${rangePicker('allocation-range',allocationCount,t("Thời gian phân bổ"))}</div></div>`
+    if(hidden) return `<section class="panel monthly">${header}<div class="placeholder">${t("Đã ẩn số liệu")}</div></section>`
     const series=Model.groupSeries(data,month,allocationCount)
     const keys=Object.keys(categories).filter(k=>k!=='debt'&&series.some(s=>s.groups?.[k]>0))
     const active=series.some(s=>s.month===selectedMonth)?selectedMonth:month
@@ -122,7 +125,7 @@
     const limit=byValue?Math.max(4,Math.ceil(peak/unit*2)*unit/2):100
     const ticks=[0,25,50,75,100].map(n=>`<div class="grid-line" style="top:${100-n}%"><span>${byValue?compact(n*limit/100,3):n+'%'}</span></div>`).join('')
     const bars=series.map(s=>{
-      const label=s.assets==null?'Chưa cập nhật':money(s.assets)
+      const label=s.assets==null?t("Chưa cập nhật"):money(s.assets)
       const stack=s.assets?keys.map(k=>{
         const value=s.groups[k], height=value/(byValue?limit:s.assets)*100
         return value?`<i style="height:${height}%;background:${categories[k].color}"></i>`:''
@@ -131,10 +134,10 @@
         <span class="stack">${stack}</span><span class="stack-label">T${+s.month.slice(-2)}</span></button>`
     }).join('')
     const panels=series.map(s=>`<div data-breakdown="${s.month}" ${s.month===active?'':'hidden'}>
-      <div class="month-total"><span>${monthText(s.month)}</span><strong>${s.assets==null?'Chưa cập nhật':money(s.assets)}</strong></div>
+      <div class="month-total"><span>${monthText(s.month)}</span><strong>${s.assets==null?t("Chưa cập nhật"):money(s.assets)}</strong></div>
       ${keys.map(k=>`<div class="month-item">${dot(categories[k].color)}<span>${categories[k].label}</span>
         <span>${s.groups?money(s.groups[k]):'—'}</span><strong>${s.assets?pct(s.groups[k]/s.assets*100):'—'}</strong></div>`).join('')}
-      ${!keys.length?'<div class="placeholder">Chưa có tài sản để phân bổ</div>':''}
+      ${!keys.length?`<div class="placeholder">${t("Chưa có tài sản để phân bổ")}</div>`:''}
     </div>`).join('')
     return `<section class="panel monthly">${header}
       <div class="monthly-content">
@@ -147,19 +150,19 @@
     const series=Model.groupSeries(data,month,count)
     const values=series.map(s=>s.groups?.[key]??null)
     const current=values.at(-1), prior=Model.previous(data,month)
-    let diff='Chưa có kỳ trước'
+    let diff=t("Chưa có kỳ trước")
     if(prior && current!==null){
       const change=current-Model.group(prior)[key]
       const period=prior.month.split('-').reverse().join('/')
-      diff=`${change===0?'Không đổi':(change>0?'Tăng ':'Giảm ')+money(Math.abs(change))} so với tháng ${period}`
+      diff=t("{0} so với tháng {1}", change===0?t("Không đổi"):(change>0?(t("Tăng")+" "):(t("Giảm")+" "))+money(Math.abs(change)), period)
     }
     return `<div class="group-trend">
       <div class="group-summary"><div><span>${monthText(month)}</span>
-        <strong class="balance">${hidden?'••••••':current==null?'Chưa cập nhật':money(current)}</strong></div>
-        ${rangePicker('group-range',count,'Thời gian biến động nhóm')}</div>
+        <strong class="balance">${hidden?'••••••':current==null?t("Chưa cập nhật"):money(current)}</strong></div>
+        ${rangePicker('group-range',count,t("Thời gian biến động nhóm"))}</div>
       ${hidden?'':`<div class="group-diff">${diff}</div>`}
       ${linePlot({series,values,title:label,hidden,color,gradient:'group-fade'})}
-      <div class="group-footer"><button class="link" data-action="category" data-key="${key}">Xem các khoản trong nhóm ${icon('arrow',17)}</button></div>
+      <div class="group-footer"><button class="link" data-action="category" data-key="${key}">${t("Xem các khoản trong nhóm {0}", icon('arrow',17))}</button></div>
     </div>`
   }
   globalThis.Charts={trend,allocation,spark,monthly,categoryTrend}

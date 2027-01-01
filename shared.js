@@ -1,4 +1,5 @@
 (() => {
+  const {t,locale,language} = globalThis.FinoraLocale ?? require('./locale.js')
   const paths = {
     grid:'<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
     wallet:'<path d="M20 9V7a1 1 0 0 0-1-1H5a2 2 0 0 1 0-4h12v4M3 4v15a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-4"/><rect x="14" y="10" width="8" height="6" rx="2"/><path d="M17 13h.1"/>',
@@ -33,56 +34,72 @@
     return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${paths[name] || ''}</svg>`
   }
   const categories = {
-    bank:{label:'Ngân hàng',icon:'bank',color:'#6848ef'},
-    stock:{label:'Cổ phiếu',icon:'stock',color:'#3897f8'},
-    gold:{label:'Vàng',icon:'gold',color:'#ffb339'},
-    fund:{label:'Chứng chỉ quỹ',icon:'fund',color:'#1bc2a1'},
-    cash:{label:'Tiền mặt',icon:'cash',color:'#f579a8'},
+    bank:{label:t("Ngân hàng"),icon:'bank',color:'#6848ef'},
+    stock:{label:t("Cổ phiếu"),icon:'stock',color:'#3897f8'},
+    gold:{label:t("Vàng"),icon:'gold',color:'#ffb339'},
+    fund:{label:t("Chứng chỉ quỹ"),icon:'fund',color:'#1bc2a1'},
+    cash:{label:t("Tiền mặt"),icon:'cash',color:'#f579a8'},
     loan:{label:'Cho vay',icon:'loan',color:'#99a5bb'},
-    property:{label:'Bất động sản',icon:'home',color:'#af78ff'},
-    other:{label:'Khác',icon:'layers',color:'#238298'},
-    debt:{label:'Nợ phải trả',icon:'card',color:'#f05a71'}
+    property:{label:t("Bất động sản"),icon:'home',color:'#af78ff'},
+    other:{label:t("Khác"),icon:'layers',color:'#238298'},
+    debt:{label:t("Nợ phải trả"),icon:'card',color:'#f05a71'}
   }
   const escape = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-  const number = n => n.toLocaleString('vi-VN',{maximumFractionDigits:2})
+  const number = n => n.toLocaleString(locale,{maximumFractionDigits:2})
   const money = n => number(n)+' ₫'
   function compact(n,precision=2){
-    const [div,unit] = [[1e12,' nghìn tỷ'],[1e9,' tỷ'],[1e6,' tr'],[1e3,' N'],[1,'']].find(([d])=>Math.abs(n)>=d) || [1,'']
-    return (n/div).toLocaleString('vi-VN',{maximumFractionDigits:precision})+unit
+    const scales = language==='en' ? [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']]
+      : [[1e12,' nghìn tỷ'],[1e9,' tỷ'],[1e6,' tr'],[1e3,' N']]
+    const [div,unit] = scales.find(([d])=>Math.abs(n)>=d) || [1,'']
+    return (n/div).toLocaleString(locale,{maximumFractionDigits:precision})+unit
   }
-  const pct = n => n==null?'—':n.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%'
-  const monthText = m => `Tháng ${Number(m.slice(5))}/${m.slice(0,4)}`
+  const pct = n => n==null?'—':n.toLocaleString(locale,{maximumFractionDigits:1})+'%'
+  const englishMonth = new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'})
+  const monthText = m => language==='en' ? englishMonth.format(new Date(m+'-01T00:00:00Z'))
+    : `Tháng ${Number(m.slice(5))}/${m.slice(0,4)}`
   const today = new Date()
   const now = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`
   function sample(){
-    // Monthly net balances and debts in millions of VND.
-    const balances = [825,895,870,962,1040,1010,1135,1210,1170,1290,1350,1480]
-    const debts = [295,280,270,265,250,242,234,222,230,220,210,200]
-    const stocks = [195,225,189,250,285,224,301,336,265,354,359,420]
-    const snapshots = balances.map((net,i)=>{
-      const debt = debts[i], month = Model.shiftMonth(now,i-11)
-      const values = {
-        bank:300+i*24+([10,15,21,5,12,18,10,24,35,20,30,24][i]),
-        stock:stocks[i], gold:125+10*i+[0,10,-5,8,-2,12,18,10,5,0,3,17][i],
-        fund:95+10*i+([5,8,0,10,12,3,5,10,0,7,9,5][i]),loan:i<5?120:84
+    const start='2024-01'
+    const end=now
+    const monthCount=(Number(end.slice(0,4))-2024)*12+Number(end.slice(5))-1
+    const valuesAt=month=>{
+      const index=(Number(month.slice(0,4))-2024)*12+Number(month.slice(5))-1
+      const variation=[0,4,-3,6,-2,5,-4,7,-1,4,-2,5][index%12]
+      const goldVariation=[0,2,-1,3,-2,1,0,2,-1,3,-2,1][index%12]
+      const debt=Math.max(150,465-Math.floor(index*5.2)+Math.round(Math.sin(index*.7)*9))
+      return {
+        bank:155+Math.round(index*13.7)+variation,
+        stock:78+Math.round(index*8.2)+[0,8,-6,10,4,-5,13,7,-3,11,6,16][index%12],
+        gold:46+Math.round(index*5.4)+goldVariation,
+        fund:31+Math.round(index*4.1)+[0,2,-1,4,-2,3,0,3,-1,4,-2,2][index%12],
+        cash:80+Math.round(index*3.2)+[0,4,1,-2,3,0,2,-1,4,1,-2,3][index%12],
+        loan:108-Math.min(30,Math.floor(index*.9)),
+        debt
       }
-      values.cash=net+debt-Object.values(values).reduce((s,n)=>s+n,0)
+    }
+    const snapshots=Array.from({length:monthCount+1},(_,i)=>{
+      const month=Model.shiftMonth(start,i)
+      const values=valuesAt(month)
       const items=[]
-      const add=(id,name,category,v)=>items.push({id,name,category,value:v*1e6})
-      add('save','Tiết kiệm Vietcombank','bank',values.bank-100)
-      add('acc','Tài khoản Techcombank','bank',100)
-      add('stocks','Danh mục cổ phiếu','stock',values.stock)
+      const add=(id,name,category,value)=>items.push({id,name,category,value:value*1e6})
+      add('save',t("Tiết kiệm Vietcombank"),'bank',values.bank-80)
+      add('acc',t("Tài khoản Techcombank"),'bank',80)
+      add('stocks',t("Danh mục cổ phiếu"),'stock',values.stock)
       items.at(-1).pricing={quantity:'5000',unit:'share',unitPrice:values.stock*200}
-      add('gold','Vàng tích lũy','gold',values.gold)
+      add('gold',t("Vàng tích lũy"),'gold',values.gold)
       items.at(-1).pricing={quantity:'20',unit:'chi',unitPrice:values.gold*50000}
-      add('fund','Quỹ đầu tư','fund',values.fund)
-      add('cash','Tiền mặt','cash',values.cash)
-      add('loan','Khoản cho vay cá nhân','loan',values.loan)
-      add('debt','Vay ngân hàng','debt',debt)
+      add('fund',t("Quỹ đầu tư"),'fund',values.fund)
+      add('cash',t("Tiền mặt"),'cash',values.cash)
+      add('loan',t("Khoản cho vay cá nhân"),'loan',values.loan)
+      add('debt',t("Vay ngân hàng"),'debt',values.debt)
       return {month,items}
     })
-    const goals = {[now.slice(0,4)]:1800000000}
-    if(snapshots[0].month.slice(0,4)!==now.slice(0,4)) goals[snapshots[0].month.slice(0,4)] = 1400000000
+    const goals={}
+    for(let year=2024;year<=Number(now.slice(0,4));year++){
+      const snapshot=snapshots.findLast(item=>item.month.startsWith(String(year)))
+      if(snapshot)goals[year]=Math.round(Model.totals(snapshot).net*(year===Number(now.slice(0,4))?1.2:1.08))
+    }
     return {version:1,demo:true,snapshots,goals}
   }
   globalThis.PFM={icon,categories,escape,number,money,compact,pct,monthText,now,sample}

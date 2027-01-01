@@ -1,9 +1,10 @@
 // One active profile per tab. The guest slot is never an account fallback.
 (() => {
   'use strict'
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
   const codec = globalThis.StoragePFM
   const canSync = globalThis.location?.protocol !== 'file:'
-  const changed = 'Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang trước khi lưu.'
+  const changed = t("Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang trước khi lưu.")
   const lifetime = 30 * 86400000
   const account = id => 'account:' + id
   const fileHistory = codec.key + '.history'
@@ -59,7 +60,7 @@
       const request = store.get(slot)
       let result, failure
       transaction.oncomplete = () => resolve(result)
-      transaction.onabort = () => reject(failure || transaction.error || new Error('Không thể lưu dữ liệu.'))
+      transaction.onabort = () => reject(failure || transaction.error || new Error(t("Không thể lưu dữ liệu.")))
       request.onsuccess = () => {
         try {
           const row = request.result
@@ -140,7 +141,7 @@
   }
 
   async function demo(data) {
-    if (data && !data.demo) throw new Error('Chỉ lưu dữ liệu mẫu ở đây.')
+    if (data && !data.demo) throw new Error(t("Chỉ lưu dữ liệu mẫu ở đây."))
     const raw = data && codec.toJSON(data)
     if (!canSync) {
       if (raw) localStorage.setItem(fileDemo, raw)
@@ -162,7 +163,7 @@
     if (!canSync) return codec.fromJSON(fileVersions().find(item => item.id === id)?.raw)
     const request = await access('readonly', (row, put, store) => {
       if (!row?.history?.some(item => item.id === id && item.time > Date.now() - lifetime))
-        throw new Error('Bản sao đã hết hạn hoặc không thuộc hồ sơ này.')
+        throw new Error(t("Bản sao đã hết hạn hoặc không thuộc hồ sơ này."))
       return store.get(id)
     })
     return codec.fromJSON(request.result)
@@ -170,9 +171,9 @@
 
   async function write(data, expected, {meta, label = 'Trước khi đồng bộ', guestRevision, receipt, cloud} = {}) {
     const raw = codec.toJSON(data)
-    if (data.demo) throw new Error('Hãy lưu bản mẫu riêng.')
+    if (data.demo) throw new Error(t("Hãy lưu bản mẫu riêng."))
     if (!canSync) {
-      if (meta !== undefined) throw new Error('Đồng bộ cần phiên bản web của Finora.')
+      if (meta !== undefined) throw new Error(t("Đồng bộ cần phiên bản web của Finora."))
       if (expected !== null && (await read()).revision !== expected) throw new Error(changed)
       if (fileData && fileData !== raw) {
         const row = {history:fileVersions(), revision:fileRevision}

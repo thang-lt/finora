@@ -1,10 +1,13 @@
 (() => {
   'use strict';
+  const {t,locale,language} = globalThis.FinoraLocale ?? require('./locale.js')
   const units = Object.freeze({share:'cổ phiếu', chi:'chỉ', luong:'lượng', gram:'gram'});
   const eligible = category => category==='stock'||category==='gold';
   const stockQty = /^\d{1,16}$/;
   const goldQty = /^\d{1,16}(?:\.\d{1,6})?$/;
-  const digits = new Intl.NumberFormat('vi-VN');
+  const digits = new Intl.NumberFormat(locale);
+  const shownUnit = unit => unit==='share' ? t('cổ phiếu') : units[unit];
+  const quantityText = quantity => language==='en' ? quantity : quantity.replace('.',',');
 
   // Store the decimal quantity as text. Round only once, to the nearest đồng.
   function calculate(category, quantity, unit, unitPrice) {
@@ -18,8 +21,9 @@
     return total>BigInt(Number.MAX_SAFE_INTEGER)?NaN:Number(total);
   }
   function description(p) {
-    const quantity=p.unit==='share'?digits.format(Number(p.quantity)):p.quantity.replace('.',',');
-    return quantity+' '+units[p.unit]+' × '+digits.format(p.unitPrice)+' ₫';
+    const quantity=p.unit==='share'?digits.format(Number(p.quantity)):quantityText(p.quantity);
+    const unit=p.unit==='share' && language==='en' && p.quantity==='1' ? 'share' : shownUnit(p.unit);
+    return quantity+' '+unit+' × '+digits.format(p.unitPrice)+' ₫';
   }
   function parseInputs(row) {
     const stock=row.querySelector('.ed-category select').value==='stock';
@@ -30,16 +34,16 @@
   function issue(row,p) {
     const stock=p.unit==='share';
     if (!(stock?stockQty:goldQty).test(p.quantity) || Number(p.quantity)>Number.MAX_SAFE_INTEGER)
-      return [stock?'Số cổ phiếu phải là số nguyên không âm.':'Nhập số lượng vàng không âm, tối đa 6 chữ số thập phân, ví dụ 1,5.',row.querySelector('.holding-qty')];
+      return [stock?t("Số cổ phiếu phải là số nguyên không âm."):t("Nhập số lượng vàng không âm, tối đa 6 chữ số thập phân, ví dụ 1,5."),row.querySelector('.holding-qty')];
     if (!Number.isSafeInteger(p.unitPrice))
-      return ['Nhập đơn giá bằng đồng, không âm và không có phần lẻ.',row.querySelector('.holding-price')];
-    return ['Thành tiền vượt quá giới hạn cho phép. Hãy kiểm tra số lượng và đơn giá.',row.querySelector('.holding-price')];
+      return [t("Nhập đơn giá bằng đồng, không âm và không có phần lẻ."),row.querySelector('.holding-price')];
+    return [t("Thành tiền vượt quá giới hạn cho phép. Hãy kiểm tra số lượng và đơn giá."),row.querySelector('.holding-price')];
   }
   function drawTotal(row) {
     const input=row.querySelector('.ed-value');
     const category=row.querySelector('.ed-category select').value;
     const {quantity,unit,unitPrice}=parseInputs(row);
-    row.querySelector('.holding-price-label').textContent=category==='stock'?'Giá mỗi cổ phiếu (₫)':'Giá mỗi '+units[unit]+' (₫)';
+    row.querySelector('.holding-price-label').textContent=category==='stock'?t("Giá mỗi cổ phiếu (₫)"):t("Giá mỗi")+" "+shownUnit(unit)+' (₫)';
     const value=calculate(category,quantity,unit,unitPrice);
     input.value=Number.isNaN(value)?'':digits.format(value);
     input.classList.toggle('ed-changed',String(value)!==row.dataset.initial);
@@ -75,23 +79,23 @@
     const block=document.createElement('div');
     block.className='holding';
     block.dataset.category=category;
-    block.innerHTML=`<div class="holding-mode" role="group" aria-label="Cách nhập giá trị">
-        <button type="button" data-mode="quantity">Số lượng × đơn giá</button>
-        <button type="button" data-mode="manual">Nhập tổng tiền</button>
+    block.innerHTML=`<div class="holding-mode" role="group" aria-label="${t("Cách nhập giá trị")}">
+        <button type="button" data-mode="quantity">${t("Số lượng × đơn giá")}</button>
+        <button type="button" data-mode="manual">${t("Nhập tổng tiền")}</button>
       </div>
       <div class="holding-fields">
-        <label>${stock?'Số cổ phiếu':'Số lượng'}
-          <input class="holding-qty" autocomplete="off" inputmode="${stock?'numeric':'decimal'}" maxlength="23" placeholder="${stock?'100':'1,5'}">
+        <label>${stock?t("Số cổ phiếu"):t("Số lượng")}
+          <input class="holding-qty" autocomplete="off" inputmode="${stock?'numeric':'decimal'}" maxlength="23" placeholder="${stock?'100':quantityText('1.5')}">
         </label>
-        ${stock?'':`<label>Đơn vị<select class="holding-unit"><option value="chi">Chỉ</option><option value="luong">Lượng</option><option value="gram">Gram</option></select></label>`}
+        ${stock?'':`<label>${t("Đơn vị")}<select class="holding-unit"><option value="chi">${t("Chỉ")}</option><option value="luong">${t("Lượng")}</option><option value="gram">Gram</option></select></label>`}
         <span class="holding-times" aria-hidden="true">×</span>
-        <label><span class="holding-price-label">Đơn giá (₫)</span>
-          <input class="holding-price" autocomplete="off" inputmode="numeric" maxlength="21" placeholder="${stock?'50.000':'10.000.000'}">
+        <label><span class="holding-price-label">${t("Đơn giá (₫)")}</span>
+          <input class="holding-price" autocomplete="off" inputmode="numeric" maxlength="21" placeholder="${digits.format(stock?50000:10000000)}">
         </label>
       </div>`;
     row.append(block);
     if(pricing){
-      block.querySelector('.holding-qty').value=pricing.quantity.replace('.',',');
+      block.querySelector('.holding-qty').value=quantityText(pricing.quantity);
       block.querySelector('.holding-price').value=String(pricing.unitPrice);
       if(!stock)block.querySelector('.holding-unit').value=pricing.unit;
     }

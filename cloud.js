@@ -1,5 +1,6 @@
 ﻿(() => {
   'use strict'
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
 
   async function request(path, body, userId) {
     const headers = { Accept: 'application/json' }
@@ -13,16 +14,16 @@
         body: body && JSON.stringify(body)
       })
     } catch {
-      throw new Error('Không kết nối được máy chủ Finora. Hãy thử lại khi có mạng.')
+      throw new Error(t("Không kết nối được máy chủ Finora. Hãy thử lại khi có mạng."))
     }
-    if (response.status === 409) throw new Error('Dữ liệu đã thay đổi trên thiết bị khác. Hãy đồng bộ lại.')
+    if (response.status === 409) throw new Error(t("Dữ liệu đã thay đổi trên thiết bị khác. Hãy đồng bộ lại."))
     if (response.status === 401 || response.status === 403)
-      throw new Error('Phiên đăng nhập đã thay đổi. Hãy kiểm tra tài khoản Google.')
+      throw new Error(t("Phiên đăng nhập đã thay đổi. Hãy kiểm tra tài khoản Google."))
     if (path === '/api/config' && response.status === 404) return {configured:false}
-    if (!response.ok) throw new Error('Máy chủ từ chối yêu cầu (HTTP ' + response.status + ').')
+    if (!response.ok) throw new Error((t("Máy chủ từ chối yêu cầu (HTTP")+" ") + response.status + ').')
     if (response.status === 204) return null
     if (!response.headers.get('content-type')?.includes('application/json'))
-      throw new Error('Trang này chưa hỗ trợ đồng bộ Finora.')
+      throw new Error(t("Trang này chưa hỗ trợ đồng bộ Finora."))
     return response.json()
   }
 
@@ -30,7 +31,7 @@
     const result = await request('/api/session')
     if (result === null) return null
     if (!result?.userId || typeof result.userId !== 'string' || typeof result.email !== 'string')
-      throw new Error('Không thể xác minh phiên đăng nhập.')
+      throw new Error(t("Không thể xác minh phiên đăng nhập."))
     return result
   }
 
@@ -43,7 +44,7 @@
       errorCallbackURL: location.origin + location.pathname + '?connect=failed'
     })
     const target = new URL(result.url)
-    if (target.origin !== 'https://accounts.google.com') throw new Error('Địa chỉ đăng nhập Google không hợp lệ.')
+    if (target.origin !== 'https://accounts.google.com') throw new Error(t("Địa chỉ đăng nhập Google không hợp lệ."))
     // Only resume an explicit sync request in the tab that initiated sign-in.
     try { sessionStorage.setItem('finora.connectAt', String(Date.now())) } catch {}
     location.assign(target.href)
@@ -54,14 +55,14 @@
       const row = await request('/api/profile', undefined, userId)
       if (row?.revision === 0 && row.data === null) return row
       if (!Number.isSafeInteger(row?.revision) || row.revision < 1 || row.data?.demo !== false)
-        throw new Error('Hồ sơ đồng bộ không hợp lệ.')
+        throw new Error(t("Hồ sơ đồng bộ không hợp lệ."))
       return {data:StoragePFM.validate(row.data), revision:row.revision}
     }
     async function write(data, expectedRevision) {
       const payload = StoragePFM.validate(data)
-      if (payload.demo) throw new Error('Không thể đồng bộ dữ liệu mẫu.')
+      if (payload.demo) throw new Error(t("Không thể đồng bộ dữ liệu mẫu."))
       const result = await request('/api/profile', {data:payload,expectedRevision}, userId)
-      if (result?.revision !== expectedRevision + 1) throw new Error('Chưa xác nhận được phiên bản đã lưu.')
+      if (result?.revision !== expectedRevision + 1) throw new Error(t("Chưa xác nhận được phiên bản đã lưu."))
       return result.revision
     }
     return {read,write}

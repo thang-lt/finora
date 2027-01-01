@@ -1,6 +1,7 @@
 // Persistence boundary. All file imports are parsed in memory before a caller can commit them.
 (() => {
   'use strict';
+  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
   const key = 'pfm.data.v1';
   const jsonLimit = 5 * 1024 * 1024;
   const pricing = globalThis.Holdings ?? require('./holdings.js');
@@ -26,51 +27,51 @@
   function validate(data) {
     check(record(data, ['version', 'demo', 'goals', 'snapshots']) && data.version === 1 &&
       typeof data.demo === 'boolean' && record(data.goals) && Array.isArray(data.snapshots),
-      'Dữ liệu không đúng định dạng Finora phiên bản 1.');
+      t("Dữ liệu không đúng định dạng Finora phiên bản 1."));
     const goals = {};
     for (const [year, amount] of Object.entries(data.goals)) {
       check(yearPattern.test(year) && Number.isSafeInteger(amount) && amount > 0,
-        'Mục tiêu phải có năm hợp lệ và số tiền nguyên dương trong giới hạn cho phép.');
+        t("Mục tiêu phải có năm hợp lệ và số tiền nguyên dương trong giới hạn cho phép."));
       goals[year] = amount;
     }
-    check(data.snapshots.length <= 1200, 'Chỉ hỗ trợ tối đa 1.200 tháng.');
+    check(data.snapshots.length <= 1200, t("Chỉ hỗ trợ tối đa 1.200 tháng."));
     const months = new Set();
     const snapshots = Array.from(data.snapshots, snapshot => {
       check(record(snapshot, ['month', 'items']) && typeof snapshot.month === 'string' &&
-        monthPattern.test(snapshot.month) && Array.isArray(snapshot.items), 'Bản ghi tháng không hợp lệ.');
+        monthPattern.test(snapshot.month) && Array.isArray(snapshot.items), t("Bản ghi tháng không hợp lệ."));
       const { month } = snapshot;
-      check(!months.has(month), 'Trùng dữ liệu tháng ' + month + '.');
+      check(!months.has(month), (t("Trùng dữ liệu tháng")+" ") + month + '.');
       months.add(month);
-      check(snapshot.items.length <= 500, 'Mỗi tháng chỉ hỗ trợ tối đa 500 khoản.');
+      check(snapshot.items.length <= 500, t("Mỗi tháng chỉ hỗ trợ tối đa 500 khoản."));
       const ids = new Set();
       const sums = { assets: 0, debts: 0 };
       const items = Array.from(snapshot.items, (item, index) => {
-        const label = 'Khoản thứ ' + (index + 1) + ' của tháng ' + month;
+        const label = (t("Khoản thứ")+" ") + (index + 1) + (" "+t("của tháng")+" ") + month;
         const fields = ['id', 'name', 'category', 'value'];
-        check(record(item), label + ' sai cấu trúc.');
+        check(record(item), label + (" "+t("sai cấu trúc.")));
         const priced = Object.hasOwn(item, 'pricing');
         const hasVariant = Object.hasOwn(item, 'variant');
         if (priced) fields.push('pricing');
         if (hasVariant) fields.push('variant');
-        check(record(item, fields), label + ' sai cấu trúc.');
+        check(record(item, fields), label + (" "+t("sai cấu trúc.")));
         const { id, name, category, value } = item;
         check(typeof id === 'string' && /^[\w.:-]{1,100}$/.test(id) && !ids.has(id),
-          label + ' bị trùng mã hoặc sai mã.');
+          label + (" "+t("bị trùng mã hoặc sai mã.")));
         ids.add(id);
         check(typeof name === 'string' && name.trim() && name.length <= 100 && !invalidText.test(name),
-          label + ' cần tên hợp lệ, tối đa 100 ký tự.');
-        check(typeof category === 'string' && Object.hasOwn(categories, category), label + ' sai nhóm.');
-        check(Number.isSafeInteger(value) && value >= 0, label + ' cần số tiền nguyên không âm trong giới hạn cho phép.');
+          label + (" "+t("cần tên hợp lệ, tối đa 100 ký tự.")));
+        check(typeof category === 'string' && Object.hasOwn(categories, category), label + (" "+t("sai nhóm.")));
+        check(Number.isSafeInteger(value) && value >= 0, label + (" "+t("cần số tiền nguyên không âm trong giới hạn cho phép.")));
         const group = category === 'debt' ? 'debts' : 'assets';
         sums[group] += value;
-        check(Number.isSafeInteger(sums[group]), 'Tổng tài sản hoặc nợ tháng ' + month + ' quá lớn.');
+        check(Number.isSafeInteger(sums[group]), (t("Tổng tài sản hoặc nợ tháng")+" ") + month + (" "+t("quá lớn.")));
         const clean = { id, name, category, value };
         // Accept the retired field in old backups, but never retain it.
         if (!priced) return clean;
-        check(record(item.pricing,['quantity','unit','unitPrice']), label + ' sai thông tin định giá.');
+        check(record(item.pricing,['quantity','unit','unitPrice']), label + (" "+t("sai thông tin định giá.")));
         const {quantity, unit, unitPrice} = item.pricing;
         check(pricing.calculate(category, quantity, unit, unitPrice) === value,
-          label + ' có số lượng, đơn vị hoặc đơn giá không khớp với giá trị.');
+          label + (" "+t("có số lượng, đơn vị hoặc đơn giá không khớp với giá trị.")));
         clean.pricing = { quantity, unit, unitPrice };
         return clean;
       });
@@ -78,12 +79,12 @@
     });
     snapshots.sort((a, b) => a.month.localeCompare(b.month));
     const clean = { version: 1, demo: data.demo, goals, snapshots };
-    check(JSON.stringify(clean).length <= jsonLimit, 'Dữ liệu vượt giới hạn 5 triệu ký tự.');
+    check(JSON.stringify(clean).length <= jsonLimit, t("Dữ liệu vượt giới hạn 5 triệu ký tự."));
     return clean;
   }
 
   function fromJSON(text) {
-    check(typeof text === 'string' && text.length <= jsonLimit + 1, 'Tệp JSON quá lớn hoặc không hợp lệ.');
+    check(typeof text === 'string' && text.length <= jsonLimit + 1, t("Tệp JSON quá lớn hoặc không hợp lệ."));
     let data;
     try {
       // Check the original numeric token when available, before fractional VND can round to an integer.
@@ -92,7 +93,7 @@
         return value;
       });
     } catch {
-      throw new Error('Không đọc được JSON. Hãy kiểm tra tệp đã chọn.');
+      throw new Error(t("Không đọc được JSON. Hãy kiểm tra tệp đã chọn."));
     }
     return validate(data);
   }
@@ -104,7 +105,7 @@
     try {
       raw = localStorage.getItem(key);
     } catch {
-      throw new Error('Trình duyệt đang chặn quyền đọc dữ liệu cục bộ.');
+      throw new Error(t("Trình duyệt đang chặn quyền đọc dữ liệu cục bộ."));
     }
     if (raw === null) return null;
     const data = fromJSON(raw);
@@ -120,7 +121,7 @@
     try {
       localStorage.setItem(key, raw);
     } catch {
-      throw new Error('Chưa lưu được dữ liệu. Kiểm tra dung lượng và quyền lưu trữ của trình duyệt.');
+      throw new Error(t("Chưa lưu được dữ liệu. Kiểm tra dung lượng và quyền lưu trữ của trình duyệt."));
     }
   }
 
@@ -192,11 +193,11 @@
   }
 
   function fromCSV(text) {
-    check(typeof text === 'string' && text.length <= jsonLimit * 2, 'Tệp CSV quá lớn hoặc không hợp lệ.');
+    check(typeof text === 'string' && text.length <= jsonLimit * 2, t("Tệp CSV quá lớn hoặc không hợp lệ."));
     const lines = text.replace(/^\uFEFF/, '').trimEnd().split(/\r\n?|\n/, 150001);
-    check(lines.length <= 150000, 'Tệp CSV có quá nhiều dòng.');
+    check(lines.length <= 150000, t("Tệp CSV có quá nhiều dòng."));
     const separator = lines[0].includes(';') ? ';' : ',';
-    const invalid = 'Cần tệp CSV xuất từ Finora, có tiêu đề và dòng thông tin dữ liệu.';
+    const invalid = t("Cần tệp CSV xuất từ Finora, có tiêu đề và dòng thông tin dữ liệu.");
     const columns = parseLine(lines[0],separator,invalid);
     const width = columns.length;
     const schema = schemas.get(width);
@@ -208,7 +209,7 @@
     const months = new Map();
     const categoryByName = new Map(Object.entries(categories).map(([k, v]) => [v, k]));
     for (let i = 2; i < lines.length; i++) {
-      const error = 'Dòng CSV thứ ' + (i + 1) + ' không hợp lệ hoặc bị trùng.';
+      const error = (t("Dòng CSV thứ")+" ") + (i + 1) + (" "+t("không hợp lệ hoặc bị trùng."));
       const [type, period, id, group, name, raw, qty, label, price, variant] = parseLine(lines[i], separator, error,width);
       const priced = !!(qty || label || price);
       check(!(priced || variant) || type==='Khoản', error);

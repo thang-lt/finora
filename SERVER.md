@@ -1,6 +1,6 @@
 # Chạy Finora với Google và SQLite
 
-Dùng Node.js 24.2+, chạy `npm ci` rồi `npm start` trong thư mục finora. Mở http://127.0.0.1:4173. Khi chưa có thông tin đăng nhập, ứng dụng vẫn lưu cục bộ. Bản mở bằng tệp và máy chủ tĩnh `node server.cjs` chỉ hỗ trợ chế độ cục bộ.
+Dùng Node.js 24.2+, chạy `npm ci` rồi `npm start` trong thư mục finora. Trang giới thiệu ở <http://127.0.0.1:4173/> và ứng dụng ở <http://127.0.0.1:4173/app>. Dữ liệu cục bộ vẫn dùng được khi chuyển từ đường dẫn cũ sang `/app` trên cùng trình duyệt, giao thức, máy chủ và cổng. Bản mở bằng tệp và máy chủ tĩnh `node server.cjs` chỉ hỗ trợ chế độ cục bộ.
 
 ## Bật đồng bộ
 
