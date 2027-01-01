@@ -83,7 +83,6 @@ h2{font-weight:650;letter-spacing:-.025em}
 .hit i{border-width:2px;width:8px;height:8px}
 .plot{min-height:165px}
 .hit.last i,.hit:is(:hover,:focus) i{width:12px;height:12px}
-#footer span{color:#5b7067}
 .ed-modal,.ed-confirm{--ed-primary:var(--green);--ed-border:var(--line);--ed-muted:#50635b;color:var(--ink)}
 .ed-totals,.switch,th,.ed-row input:focus,.ed-category select:focus{background:#f5f8f5}
 .ed-totals strong{color:var(--ink)}

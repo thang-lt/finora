@@ -1,5 +1,11 @@
 (() => {
   const english = {
+    "Trang chủ Finora": "Finora home",
+    "Giới thiệu & liên lạc": "About & contact",
+    "Giới thiệu Finora": "About Finora",
+    "Finora giúp bạn theo dõi tài sản và nợ bằng VND, so sánh tài sản ròng theo tháng và đặt mục tiêu cuối năm.": "Finora helps you track assets and debts in VND, compare net worth month by month and set a year-end goal.",
+    "Liên lạc": "Contact",
+    "Mọi thắc mắc hoặc góp ý, xin liên lạc qua email": "For questions or feedback, email us at",
     "{0} Dữ liệu chưa bị ghi đè.": "{0} Your data has not been overwritten.",
     "Tải bản gốc": "Download original",
     "Đã lưu tháng đầu tiên": "First month saved",

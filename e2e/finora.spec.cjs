@@ -48,6 +48,38 @@ async function cash(p,a){
   await p.goto('/app#assets')
   await p.waitForSelector('tr[data-name="Tien mat"]')
 }
+scenario('About and contact in both languages and the packaged app',async(p,a)=>{
+  const email='mailto:finora@gmail.com'
+  await p.click('#nav a[href="#about"]')
+  assert.equal(await p.getAttribute('#about .footer-email','href'),email)
+  assert.equal(await p.textContent('#about h2'),'Khám phá')
+  await p.click('#language')
+  assert.equal(await p.textContent('#about h2'),'Explore')
+  await p.setViewportSize({width:360,height:740})
+  await p.click('footer a[href="#demo"]')
+  assert.equal(new URL(p.url()).hash,'#demo')
+  await p.click('.footer-base a')
+  assert.equal(new URL(p.url()).hash,'#top')
+  for(const path of ['/app','/Finora.html']){
+    await p.goto(path)
+    await a('about')
+    assert.equal(await p.textContent('#dialog-title'),'About Finora')
+    assert.equal(await p.getAttribute('#popup a','href'),email)
+    await a('close')
+    await p.waitForSelector('#popup',{state:'hidden'})
+  }
+},'/')
+scenario('Header and footer logos return to the landing page',async p=>{
+  for(const width of [1280,320]){
+    await p.setViewportSize({width,height:740})
+    for(const area of ['#top','#footer']){
+      await p.goto('/app#assets')
+      await p.click(area+' .logo svg')
+      await p.waitForSelector('#features')
+      assert.equal(new URL(p.url()).pathname,'/')
+    }
+  }
+})
 scenario('Landing opens app',async p=>{
   await p.locator('a[href^="/app"]:visible').first().click()
   await p.waitForSelector('#main button')

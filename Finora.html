@@ -18,6 +18,7 @@
 *{box-sizing:border-box}
 .sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 body,h1,h2,p{margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body:has(dialog[open]){overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button,select,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -34,10 +35,10 @@ strong{font-weight:650}
 #top{background:white;border-bottom:1px solid var(--line)}
 .topbar,.logo,nav,nav a,.controls,.data-menu,.toolbar,.heading,.heading-title,.btn,.demo,
 .stat-label,.comparison,.achievement,.panel-head,.legend,.legend span,.metric,.picker,.link,.cat,.share,
-#footer,#footer span,.popup-head,.popup-foot,.year,.month-foot,.month-foot span,.option,.progress-text{
+.footer-bar,.footer-brand,.popup-head,.popup-foot,.year,.month-foot,.month-foot span,.option,.progress-text{
   display:flex;align-items:center
 }
-.topbar,.panel-head,.heading,#footer,.popup-head,.month-foot,.progress-text{justify-content:space-between}
+.topbar,.panel-head,.heading,.popup-head,.month-foot,.progress-text{justify-content:space-between}
 .topbar{height:76px;gap:20px}
 .logo{font-size:27px;letter-spacing:-1.25px;gap:8px;font-weight:750}
 nav{height:100%;gap:clamp(18px,2.5vw,42px)}
@@ -159,9 +160,19 @@ tbody tr:hover{background:#fbfaff}
 .share .bar{width:75px;height:6px}
 .spark{width:100px;height:30px}
 .name{max-width:300px;overflow-wrap:anywhere;white-space:normal}
-#footer{padding:23px 0 32px;font-size:13px;color:var(--muted);gap:12px}
-#footer span{gap:7px}
-#footer .link{font-size:13px}
+#main{margin-bottom:calc(var(--gap) * 1.5)}
+#footer{margin-top:auto;background:#103b32;color:#f5fff9;--accent:#85efc4}
+.footer-bar{gap:24px;padding:20px 0}
+.footer-brand{gap:12px;margin-right:auto}
+.footer-brand small{font-size:12px;color:#bdd7ce;border-left:1px solid #ffffff40;padding-left:12px}
+#footer .logo{font:750 22px/1 system-ui,sans-serif;letter-spacing:-1px;color:inherit;height:44px;gap:6px}
+#footer .logo svg{width:25px;height:25px;color:var(--accent)}
+#footer button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;font-weight:600}
+#footer button svg{color:var(--accent)}
+#footer [data-action=data]{border:1px solid #85efc45c;border-radius:12px;padding:0 16px}
+#footer [data-action=data]:hover{background:#ffffff12}
+#footer :is(a,button):hover{color:var(--accent)}
+#footer :focus-visible{outline-color:var(--accent)}
 .target .balance{margin:22px 0}
 .progress-text{margin-top:20px;color:#575971;gap:10px}
 .progress-text strong{color:var(--ink)}
@@ -336,7 +347,13 @@ tbody tr:hover{background:#fbfaff}
   .heading-title{justify-content:space-between}
   .month svg:last-child{margin:0}
   .btn{font-size:14px}
-  #footer{flex-wrap:wrap}
+  .footer-bar{gap:12px}
+}
+@media(max-width:640px){
+  .footer-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px 0;padding:10px 0 16px}
+  .footer-brand{grid-column:1/-1;margin:auto}
+  #footer button{flex-direction:column;gap:5px;font-size:13px;padding:4px;text-wrap:balance}
+  #footer [data-action=data]{border:0;border-left:1px solid #ffffff30;border-radius:0;padding:4px}
 }
 @media(max-width:560px){
   :root{--pad:15px;--gap:12px}
@@ -384,7 +401,6 @@ tbody tr:hover{background:#fbfaff}
   .cat .tile{width:28px;height:28px;border-radius:8px}
   .share .bar{display:none}
   #popup{padding:19px}
-  #footer{font-size:12px}
   .popup-head h2{font-size:19px}
 }
 @media(max-width:400px){
@@ -796,7 +812,6 @@ h2{font-weight:650;letter-spacing:-.025em}
 .hit i{border-width:2px;width:8px;height:8px}
 .plot{min-height:165px}
 .hit.last i,.hit:is(:hover,:focus) i{width:12px;height:12px}
-#footer span{color:#5b7067}
 .ed-modal,.ed-confirm{--ed-primary:var(--green);--ed-border:var(--line);--ed-muted:#50635b;color:var(--ink)}
 .ed-totals,.switch,th,.ed-row input:focus,.ed-category select:focus{background:#f5f8f5}
 .ed-totals strong{color:var(--ink)}
@@ -1076,13 +1091,19 @@ th{font-weight:550}
   <header id="top"></header>
   <section id="account-strip" class="wrap" aria-label="Tài khoản và đồng bộ"></section>
   <main id="main" class="wrap"></main>
-  <footer class="wrap" id="footer"></footer>
+  <footer id="footer"></footer>
   <dialog id="popup"></dialog>
   <div id="toast" role="status"></div>
   <noscript>Vui lòng bật JavaScript để dùng Finora. <span lang="en">Enable JavaScript to use Finora.</span></noscript>
   <script>
 (() => {
   const english = {
+    "Trang chủ Finora": "Finora home",
+    "Giới thiệu & liên lạc": "About & contact",
+    "Giới thiệu Finora": "About Finora",
+    "Finora giúp bạn theo dõi tài sản và nợ bằng VND, so sánh tài sản ròng theo tháng và đặt mục tiêu cuối năm.": "Finora helps you track assets and debts in VND, compare net worth month by month and set a year-end goal.",
+    "Liên lạc": "Contact",
+    "Mọi thắc mắc hoặc góp ý, xin liên lạc qua email": "For questions or feedback, email us at",
     "{0} Dữ liệu chưa bị ghi đè.": "{0} Your data has not been overwritten.",
     "Tải bản gốc": "Download original",
     "Đã lưu tháng đầu tiên": "First month saved",
@@ -2337,9 +2358,14 @@ th{font-weight:550}
   for(const [k,color] of Object.entries(palette)) categories[k].color=color
   const symbol=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><path fill="currentColor" d="M1 32 10 6Q11 3 14 3H36L32 11H18L11 32ZM15 26 19 15H31L27 22H21L19 26Z"/></svg>`
   const pageTitles={overview:t("Tổng quan tài sản"),assets:t("Danh sách tài sản"),goals:t("Mục tiêu tài chính"),history:t("Lịch sử cập nhật")}
+  function homeLink(){
+    const offline=globalThis.location?.protocol==='file:'
+    const label=offline?t("Tổng quan"):t("Trang chủ Finora")
+    return `<a class="logo" href="${offline?'#overview':'/'}" aria-label="${label}">${symbol}Finora</a>`
+  }
   function header({page,hidden}){
     const links={overview:['grid',t("Tổng quan")],assets:['wallet',t("Tài sản")],history:['history',t("Lịch sử")],goals:['target',t("Mục tiêu")]}
-    return `<div class="wrap topbar"><a class="logo" href="#overview">${symbol}Finora</a>
+    return `<div class="wrap topbar">${homeLink()}
       <nav aria-label="${t("Điều hướng chính")}">${Object.entries(links).map(([k,[symbol,label]])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(symbol,21)}${label}</a>`).join('')}</nav>
       <div class="controls">
         <button type="button" class="icon-btn app-language" data-action="language"
@@ -2434,7 +2460,7 @@ th{font-weight:550}
     <button class="btn primary" data-action="edit">${icon('plus',17)}${prev?t("Dùng lại danh sách cũ"):t("Thêm khoản đầu tiên")}</button>
     <button class="btn" data-action="open" data-key="${data.snapshots.at(-1).month}">${t("Về tháng đã lưu gần nhất")}</button></section>`
   }
-  globalThis.Overview={header,heading,summary,empty}
+  globalThis.Overview={homeLink,header,heading,summary,empty}
 })()
 
 </script>
@@ -3887,8 +3913,11 @@ th{font-weight:550}
         for(const cell of row.cells) cell.dataset.label=labels[cell.cellIndex]
       }
     }
-    $('#footer').innerHTML=`<span>Finora 1.2</span>
-      <button class="link" data-action="data">${data.demo?t("Quản lý dữ liệu mẫu"):t("Sao lưu dữ liệu")}</button>`
+    $('#footer').innerHTML=`<div class="wrap footer-bar">
+      <div class="footer-brand">${Overview.homeLink()}<small>v1.3</small></div>
+      <button data-action="about">${icon("info",18)}${t("Giới thiệu & liên lạc")}</button>
+      <button data-action="data">${icon(data.demo?"database":"download",18)}${data.demo?t("Quản lý dữ liệu mẫu"):t("Sao lưu dữ liệu")}</button>
+    </div>`
   }
   function navigate(page,filter=''){
     state.page=page
@@ -4151,6 +4180,10 @@ th{font-weight:550}
       try{localStorage.setItem('finora.hidden',state.hidden?'1':'0')}catch{}
       render()
     },
+    about:()=>dialog(t("Giới thiệu Finora"),`
+      <p>${t("Finora giúp bạn theo dõi tài sản và nợ bằng VND, so sánh tài sản ròng theo tháng và đặt mục tiêu cuối năm.")}</p>
+      <h3>${t("Liên lạc")}</h3>
+      <p>${t("Mọi thắc mắc hoặc góp ý, xin liên lạc qua email")} <a class="link" href="mailto:finora@gmail.com">finora@gmail.com</a>.</p>`),
     explain:()=>dialog(t("Phân bổ tài sản"),`<p>${t("Tỷ trọng từng nhóm bằng giá trị của nhóm chia cho tổng tài sản. Khoản cho vay được tính vào tài sản. Nợ phải trả chỉ được trừ khi tính tài sản ròng.")}</p>`),
     edit:key=>edit(key||state.month), start, data:dataMenu,pickImport,
     editItem:key=>edit(state.month,key),

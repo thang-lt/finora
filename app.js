@@ -83,8 +83,11 @@
         for(const cell of row.cells) cell.dataset.label=labels[cell.cellIndex]
       }
     }
-    $('#footer').innerHTML=`<span>Finora 1.2</span>
-      <button class="link" data-action="data">${data.demo?t("Quản lý dữ liệu mẫu"):t("Sao lưu dữ liệu")}</button>`
+    $('#footer').innerHTML=`<div class="wrap footer-bar">
+      <div class="footer-brand">${Overview.homeLink()}<small>v1.3</small></div>
+      <button data-action="about">${icon("info",18)}${t("Giới thiệu & liên lạc")}</button>
+      <button data-action="data">${icon(data.demo?"database":"download",18)}${data.demo?t("Quản lý dữ liệu mẫu"):t("Sao lưu dữ liệu")}</button>
+    </div>`
   }
   function navigate(page,filter=''){
     state.page=page
@@ -347,6 +350,10 @@
       try{localStorage.setItem('finora.hidden',state.hidden?'1':'0')}catch{}
       render()
     },
+    about:()=>dialog(t("Giới thiệu Finora"),`
+      <p>${t("Finora giúp bạn theo dõi tài sản và nợ bằng VND, so sánh tài sản ròng theo tháng và đặt mục tiêu cuối năm.")}</p>
+      <h3>${t("Liên lạc")}</h3>
+      <p>${t("Mọi thắc mắc hoặc góp ý, xin liên lạc qua email")} <a class="link" href="mailto:finora@gmail.com">finora@gmail.com</a>.</p>`),
     explain:()=>dialog(t("Phân bổ tài sản"),`<p>${t("Tỷ trọng từng nhóm bằng giá trị của nhóm chia cho tổng tài sản. Khoản cho vay được tính vào tài sản. Nợ phải trả chỉ được trừ khi tính tài sản ròng.")}</p>`),
     edit:key=>edit(key||state.month), start, data:dataMenu,pickImport,
     editItem:key=>edit(state.month,key),
