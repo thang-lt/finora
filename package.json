@@ -8,6 +8,7 @@
     "dev": "PORT=3000 HOST=0.0.0.0 node --env-file-if-exists=.env server.mjs",
     "start": "HOST=0.0.0.0 node --env-file-if-exists=.env server.mjs",
     "build": "node build.cjs",
+    "build:argon2": "node bundle-argon2.cjs",
     "test": "node --test",
     "test:e2e": "node --test e2e/finora.spec.cjs",
     "test:all": "npm test && npm run test:e2e"
@@ -16,6 +17,8 @@
     "better-auth": "1.7.32"
   },
   "devDependencies": {
+    "@noble/hashes": "2.5.1",
+    "esbuild": "0.25.12",
     "fake-indexeddb": "^6.0.0",
     "playwright-core": "1.66.1"
   }

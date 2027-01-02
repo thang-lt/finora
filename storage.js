@@ -238,5 +238,28 @@
     return validate({ version: 1, demo: meta[4] === 'Mẫu', goals, snapshots });
   }
 
-  globalThis.StoragePFM = Object.freeze({ key, load, save, fromJSON, toJSON, fromCSV, toCSV, validate });
+  // Persistence partitions only. Backups and the UI keep the v1 profile.
+  function splitYears(data) {
+    const years = {};
+    for (const [year, goal] of Object.entries(data.goals)) years[year] = {goal, snapshots:[]};
+    for (const snapshot of data.snapshots) {
+      const year = snapshot.month.slice(0, 4);
+      (years[year] ??= {snapshots:[]}).snapshots.push(snapshot);
+    }
+    return years;
+  }
+
+  function joinYears(years) {
+    const goals = {}, snapshots = [];
+    for (const [year, part] of Object.entries(years)) {
+      check(yearPattern.test(year) && record(part) && Array.isArray(part.snapshots) &&
+        part.snapshots.every(item => item.month.slice(0, 4) === year) &&
+        (Object.hasOwn(part, 'goal') || part.snapshots.length), 'Invalid year');
+      if (Object.hasOwn(part, 'goal')) goals[year] = part.goal;
+      snapshots.push(...part.snapshots);
+    }
+    return validate({version:1, demo:false, goals, snapshots});
+  }
+
+  globalThis.StoragePFM = Object.freeze({ splitYears, joinYears, key, ...(typeof document === "undefined" ? {load,save} : {}), fromJSON, toJSON, fromCSV, toCSV, validate });
 })();

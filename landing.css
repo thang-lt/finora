@@ -34,6 +34,8 @@ h1 em { display:block; color:var(--green); font-style:normal }
 :lang(en) h1 { font-size:min(5.55vw,84px) }
 p { font-size:clamp(17px,1.38vw,21px); line-height:1.58; color:#50605b; max-width:26em; margin:0 }
 .actions { margin-top:36px; gap:30px }
+.hero-promises { display:flex; flex-wrap:wrap; gap:4px 16px; list-style:none; margin:12px 0 0; padding:0; color:#50605b; font-size:14px; line-height:1.5 }
+.hero-promises li::before { content:""; display:inline-block; width:8px; height:4px; margin:0 7px 3px 0; border:solid var(--green); border-width:0 0 2px 2px; transform:rotate(-45deg) }
 .preview { gap:10px; font-size:17px }
 .preview svg { width:31px; height:31px }
 .art { position:relative; aspect-ratio:1 }
@@ -88,6 +90,30 @@ h2 { font-size:clamp(40px,4vw,64px); line-height:1.1; margin:24px 0 }
 #percent { font-weight:700; color:#8dffca }
 .graph.reveal button:before { animation:grow .74s cubic-bezier(.2,.85,.2,1) backwards; animation-delay:var(--delay) }
 @keyframes grow { from { scale:1 .12 } to { scale:1 1 } }
+#security { padding:clamp(28px,4vw,64px) 4%; background:#edf8f3; border-radius:28px; margin-bottom:64px }
+#security h2 { font-size:clamp(30px,3.8vw,54px); margin:20px 0; text-wrap:balance }
+#security p,#security dd { max-width:75ch; margin:0; font-size:17px; line-height:1.6; color:#40554d; text-wrap:pretty }
+#security .security-promise { margin-top:16px; color:var(--ink); font-weight:700 }
+#security dl { margin:28px 0; padding-top:24px; border-top:1px solid #ccdfd6 }
+#security dt { font-size:20px; font-weight:700; margin-bottom:6px }
+#security dd+dt { margin-top:20px }
+#security .security-default { max-width:none; text-align:center; color:#007955; font-weight:600 }
+.security-flow { margin:28px 0 0; padding:clamp(14px,3vw,32px); border:1px solid #ccdfd6; border-radius:20px; background:#fafbf7; text-align:center }
+.security-flow-steps { display:grid; grid-template-columns:minmax(0,1fr) clamp(112px,17vw,190px) minmax(0,1fr); gap:12px }
+.security-flow-card { display:grid; align-content:center; gap:14px; padding:clamp(12px,2.5vw,24px); background:#e3f6ef; border:1px solid #a3dccc; border-radius:16px }
+.security-flow-card h3 { margin:0; font-size:clamp(18px,2.2vw,26px) }
+.security-flow-example { display:grid; gap:6px; padding:12px 6px; background:#d5efe6; border-radius:10px }
+.security-flow-example b,.security-flow-example code { font-size:clamp(16px,2.2vw,26px); overflow-wrap:anywhere }
+.security-flow-example b,.security-flow-transfer { color:#007955 }
+.security-flow-server { background:#f2f4f3; border-color:#d3dbd7 }
+.security-flow-server .security-flow-example { background:#e8ecea }
+.security-flow-transfer { align-self:center; display:grid; justify-items:center; gap:6px; font-weight:600 }
+.security-flow-transfer svg { width:28px; height:28px }
+.security-flow figcaption { margin-top:16px; font-size:14px; color:#40554d }
+@media(max-width:660px){
+  .security-flow-steps { grid-template-columns:1fr }
+  .security-flow-transfer svg { transform:rotate(90deg) }
+}
 #faq { max-width:850px; padding:40px 0 100px }
 details { border-bottom:1px solid #183a3026; padding:24px 0 }
 summary { cursor:pointer; font-size:20px; font-weight:600; display:flex; justify-content:space-between; gap:20px; text-wrap:balance }
@@ -162,7 +188,7 @@ footer a:not(.pill,.brand):hover { text-decoration:underline; text-underline-off
   .hero,#demo,#features { grid-template-columns:1fr }
   .hero { padding:36px 0 20px; text-align:center; gap:44px }
   .eyebrow { font-size:11px; letter-spacing:1.2px }
-  .intro .eyebrow,.actions { justify-content:center }
+  .intro .eyebrow,.actions,.hero-promises { justify-content:center }
   h1 { font-size:min(11.45vw,70px); margin:18px 0 }
   :lang(en) h1 { font-size:min(10.7vw,65px) }
   p { font-size:16px; text-wrap:balance; margin:auto }

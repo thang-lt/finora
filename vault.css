@@ -1,0 +1,22 @@
+.vault-panel{box-sizing:border-box;width:min(440px,94vw);max-width:none;max-height:92dvh;margin:auto;padding:clamp(20px,5vw,32px);border:none;border-radius:18px;color:var(--ink);background:white;box-shadow:0 20px 72px #0c392d26}
+.vault-panel::backdrop{background:#102f265e;backdrop-filter:blur(5px)}
+.vault-panel form,.vault-panel fieldset{display:grid;gap:15px;border:0;min-width:0;padding:0;margin:0}
+.vault-panel h2{font-size:22px;line-height:1.25}
+.vault-panel p,.vault-panel small{color:#536960;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.vault-panel label{display:grid;gap:7px;font-size:14px;font-weight:600}
+.vault-panel input:is([type=password],[type=text]){width:100%;min-width:0;padding:12px;border:1px solid #bdccc6;border-radius:8px;font-size:16px;background:#fff;color:var(--ink)}
+.vault-panel .vault-check{display:flex;align-items:flex-start;gap:10px;font-weight:500;line-height:1.5}
+.vault-panel input[type=checkbox]{flex:none;width:18px;height:18px;accent-color:var(--green)}
+.vault-panel .vault-mark{display:flex;gap:8px;align-items:center;color:var(--green);font-size:15px;font-weight:700}
+.vault-panel .vault-code{font:600 17px/1.6 monospace;background:#edf7f1;padding:14px;overflow-wrap:anywhere;user-select:all;border-radius:8px}
+.vault-panel [role=alert]{font-size:14px;color:#a32940;overflow-wrap:anywhere}
+.vault-panel [role=alert]:empty{display:none}
+.vault-panel .btn{height:auto;min-height:44px;white-space:normal}
+.vault-panel .link{justify-self:center}
+.vault-password{position:relative;display:block;min-width:0}
+.vault-panel .vault-password input{box-sizing:border-box;padding-right:48px}
+.vault-panel .vault-password .vault-toggle{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:6px;background:transparent;color:var(--green);cursor:pointer}
+.vault-panel .vault-toggle:focus-visible{outline:2px solid var(--green);outline-offset:-4px}
+.vault-panel :disabled{cursor:wait;opacity:.72}
+#account-strip .vault-lock{font-size:13px;display:inline-flex;gap:5px;align-items:center;color:var(--green)}
+#account-strip:has(.vault-lock){flex-wrap:wrap}

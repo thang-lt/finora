@@ -5,8 +5,18 @@
   // An import has no shared history. A missing key never means deletion.
   function planImport(data,next,loadError){
     if(data.demo||loadError)return null
-    const empty={snapshots:[],goals:{}}
-    const {merged,conflicts}=SyncPFM.merge(empty,data,next)
+    const merged=structuredClone(data), conflicts=[]
+    const saved=new Map(data.snapshots.map(s=>[s.month,s]))
+    for(const item of next.snapshots){
+      if(!saved.has(item.month))merged.snapshots.push(item)
+      else if(JSON.stringify(saved.get(item.month))!==JSON.stringify(item))
+        conflicts.push({kind:'month',key:item.month})
+    }
+    merged.snapshots.sort((a,b)=>a.month.localeCompare(b.month))
+    for(const [key,value] of Object.entries(next.goals)){
+      if(!Object.hasOwn(data.goals,key))merged.goals[key]=value
+      else if(data.goals[key]!==value)conflicts.push({kind:'goal',key})
+    }
     const months=merged.snapshots.length-data.snapshots.length
     const goals=Object.keys(merged.goals).length-Object.keys(data.goals).length
     return {merged,conflicts,months,goals}
@@ -44,10 +54,13 @@
     const find=id=>document.getElementById(id)
     const plan=planImport(data,next,loadError)
     const last=next.snapshots.at(-1)
-    const target=session?(t("tài khoản")+" ")+escape(session.email):t("khách trên trình duyệt này")
-    const warning=session?(" "+t("Các thay đổi sẽ áp dụng trên các thiết bị khác khi đồng bộ.")):''
-    const safety=loadError?t("Hãy tải bản gốc trước khi thay thế hồ sơ bị lỗi."):
-      t("Finora lưu bản cũ trong lịch sử phục hồi trên máy 30 ngày khi dữ liệu thay đổi.")
+    const tr=(vi,en)=>FinoraLocale.language==='en'?en:vi
+    const target=session?(t("tài khoản")+" ")+escape(session.email):tr("dữ liệu dùng thử","temporary guest")
+    const warning=session?tr(" Thao tác ghi trực tiếp vào tài khoản."," This writes to your account."):''
+    const safety=session?tr("Bản trước được lưu trong lịch sử máy chủ.","The previous version stays in server history."):tr("Chế độ dùng thử không có lịch sử khôi phục.","Guest sessions have no recovery history.")
+    const removed=data.snapshots.filter(s=>!next.snapshots.some(item=>item.month===s.month)).length
+    const removedGoals=Object.keys(data.goals).filter(y=>!Object.hasOwn(next.goals,y)).length
+    const impact=tr('Số tháng và mục tiêu bị xóa','Months and goals removed')+' · '+removed+' / '+removedGoals
     const option=(id,symbol,title,detail)=>`<button class="option" id="${id}"><span class="tile">${icon(symbol,18)}</span>
       <span><strong>${title}</strong><small>${detail}</small></span>${icon('chevron-right',16)}</button>`
     const first=plan&&!data.snapshots.length&&!Object.keys(data.goals).length
@@ -82,7 +95,7 @@
       if(find('import-missing'))find('import-missing').onclick=()=>accept(plan.merged)
       if(first){find('import-first').onclick=()=>commit(next);return}
       find('import-replace').onclick=()=>confirmAction(t("Thay thế toàn bộ hồ sơ?"),
-        `${t("Thay toàn bộ hồ sơ {0} bằng", target)} <strong>${escape(name)}</strong> ${t("({0}). Các kỳ không có trong tệp sẽ bị xóa.{1} {2}", summary(next), warning, safety)}`,
+        `${impact}<br>${t("Thay toàn bộ hồ sơ {0} bằng", target)} <strong>${escape(name)}</strong> ${t("({0}). Các kỳ không có trong tệp sẽ bị xóa.{1} {2}", summary(next), warning, safety)}`,
         next.demo?t("Nhập làm dữ liệu cá nhân"):t("Thay thế dữ liệu"),()=>commit(next),true)
     }
 

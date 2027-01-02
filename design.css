@@ -199,7 +199,7 @@ th{font-weight:550}
 }
 @media(max-width:600px){
   .heading:has(h1){gap:13px}
-  [data-page=overview] h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .heading h1{font-size:21px;line-height:1.25}
   .ledger{display:block;padding:17px}
   .sum{font-size:clamp(29px,8vw,36px);margin:4px 0 5px}
   .change-line{font-size:12px;gap:5px}
@@ -279,6 +279,12 @@ th{font-weight:550}
 
 #toast.show:has(button){pointer-events:auto}
 #toast button{color:#a5f3cc;font-weight:700;margin-left:14px;padding:5px}
+.saving-note{position:absolute;inset:0;display:grid;place-items:center;background:#ffffffdb;color:#154c3c;font-weight:700;z-index:5}
+#save-status:not(:empty){position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:20;background:#153d32;color:white;border-radius:10px;padding:8px 14px}
+.settings-group{margin:16px 0;padding-top:12px;border-top:1px solid #dbe6e0}
+.settings-group h3{margin:0 0 8px;font-size:14px}
+.settings-group .data-option{display:flex;align-items:center;gap:10px;width:100%;text-align:start;min-height:44px;padding:8px}
+.settings-group small{display:block}
 #popup .popup-foot{flex-wrap:wrap}
 #popup .demo-preview,#popup #download-version,#popup #recover-missing{margin-top:14px}
 #popup [data-version]{text-align:left}
@@ -291,6 +297,21 @@ th{font-weight:550}
 #popup .version-filter [aria-pressed=true]{color:#fff;background:var(--green)}
 #popup [hidden]{display:none}
 #popup #recover-one{margin-top:12px}
+.vault-stage{margin-left:auto;font-size:13px}
+.vault-progress{display:flex;gap:6px}
+.vault-progress i{height:4px;flex:1;background:var(--green);border-radius:6px}
+.vault-progress i:last-child:not(.complete){background:#dbe6e0}
+.vault-copy-group{display:flex;flex-wrap:wrap;gap:12px}
+.vault-copy-group .vault-code{width:100%}
+#popup li{margin-block:12px;line-height:1.5}
+#popup .settings-group small{margin-top:3px;font-size:13px;line-height:1.45;color:#465e55}
+@media(max-width:600px){
+  #popup[open]{margin:auto auto 0;width:100%;max-width:100%;max-height:90dvh;border-radius:20px 20px 0 0;padding:0 18px calc(20px + env(safe-area-inset-bottom))}
+  #popup .popup-head{position:sticky;top:0;z-index:2;background:white;padding:16px 0}
+  body #toast{top:calc(8px + env(safe-area-inset-top));bottom:auto;font-size:14px}
+  #account-strip .manual-sync{max-width:42%;white-space:normal;min-height:44px}
+  #account-strip #cloud-state{white-space:normal;font-size:12px;line-height:1.4}
+}
 
 .annual strong{align-self:center;min-width:84px;text-align:center}
 .annual button,.target .icon-btn,.goal-year-row .icon-btn,.goal-year-button{min-width:44px;min-height:44px;align-items:center}

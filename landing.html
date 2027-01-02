@@ -55,6 +55,11 @@
         <a class="pill" href="Finora.html"><span data-en="Start for free">Bắt đầu miễn phí</span><svg><use href="#arrow"/></svg></a>
         <a class="preview" href="#demo"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><path fill="currentColor" stroke="none" d="M13 10.5v11l9-5.5Z"/></svg><span data-en="View demo">Xem demo</span></a>
       </div>
+      <ul class="hero-promises" role="list">
+        <li data-en="No sign-up required">Không cần đăng ký</li>
+        <li data-en="Your data is encrypted">Dữ liệu được mã hóa</li>
+        <li data-en="Only you can read your data">Chỉ bạn đọc được dữ liệu</li>
+      </ul>
     </div>
     <div class="art" aria-hidden="true">
       <div class="orbit"></div>
@@ -102,12 +107,52 @@
       <div class="row"><span data-en="Goal · ₫300 million">Mục tiêu · 300 triệu ₫</span><output id="percent"></output></div>
     </div>
   </section>
+  <section id="security" class="wrap" aria-labelledby="security-title">
+    <div class="eyebrow" data-en="Privacy by design">Riêng tư từ thiết kế</div>
+    <h2 id="security-title" data-en="Your finances. For your eyes only.">Tài chính của bạn. Chỉ mình bạn biết.</h2>
+    <p data-en="Even when you try Finora without an account, your browser encrypts your financial data before sending it to our servers.">Ngay cả khi dùng thử, trình duyệt mã hóa dữ liệu tài chính ngay trên thiết bị của bạn trước khi gửi đến máy chủ Finora.</p>
+    <p class="security-promise" data-en="Even Finora administrators can’t read the financial data stored on our servers.">Ngay cả đội ngũ quản trị Finora cũng không thể đọc nội dung tài chính đã lưu trên máy chủ.</p>
+    <dl>
+      <dt data-en="Only you can unlock your data">Chỉ bạn có quyền mở khóa</dt>
+      <dd data-en="Sign in with Google to verify your identity, then use your Finora password to unlock your financial data in your browser.">Bạn đăng nhập bằng Google để xác nhận danh tính, rồi dùng mật khẩu riêng của Finora để mở dữ liệu tài chính trên trình duyệt.</dd>
+      <dt data-en="Even Finora can’t read it">Ngay cả Finora cũng không thể đọc</dt>
+      <dd data-en="The server keeps an encrypted copy of your financial data. Your balances, assets, debts and goals are readable on your device after you unlock them.">Máy chủ chỉ lưu bản mã hóa. Bạn xem được số dư, tài sản, khoản nợ và mục tiêu trên thiết bị sau khi mở khóa.</dd>
+      <dt data-en="You stay in control">Quyền kiểm soát thuộc về bạn</dt>
+      <dd data-en="If you forget your Finora password, use the recovery code shown when you set it up. For .finora backups, use the separate password you chose for the file.">Nếu quên mật khẩu Finora, bạn có thể đặt lại bằng mã khôi phục được hiển thị một lần khi thiết lập. Để mở tệp sao lưu .finora, hãy dùng mật khẩu riêng đã đặt cho tệp.</dd>
+    </dl>
+    <p class="security-default" data-en="Privacy isn’t optional. It’s the default.">Riêng tư không phải là tùy chọn. Đó là mặc định.</p>
+    <figure class="security-flow">
+      <div class="security-flow-steps">
+        <div class="security-flow-card">
+          <h3 data-en="Your device">Thiết bị của bạn</h3>
+          <div class="security-flow-example">
+            <span data-en="Total assets">Tổng tài sản</span>
+            <b data-en="₫1,250,000,000">1.250.000.000 ₫</b>
+          </div>
+          <span data-en="Encrypted in your browser">Mã hóa ngay trên trình duyệt</span>
+        </div>
+        <div class="security-flow-transfer">
+          <span data-en="Only encrypted data is sent">Chỉ gửi dữ liệu đã mã hóa</span>
+          <svg aria-hidden="true"><use href="#arrow"/></svg>
+        </div>
+        <div class="security-flow-card security-flow-server">
+          <h3 data-en="Finora server">Máy chủ Finora</h3>
+          <div class="security-flow-example">
+            <span data-en="Encrypted data">Dữ liệu đã mã hóa</span>
+            <code aria-hidden="true">a8f2x91kL…</code>
+          </div>
+          <span data-en="Administrators see only encrypted data">Quản trị viên chỉ thấy bản mã</span>
+        </div>
+      </div>
+      <figcaption data-en="Illustration of how Finora encrypts data on your device.">Minh họa cách Finora mã hóa dữ liệu ngay trên thiết bị của bạn.</figcaption>
+    </figure>
+  </section>
   <section id="faq" class="wrap">
     <h2 data-en="FAQs">Câu hỏi thường gặp</h2>
     <details><summary data-en="How do I calculate my net worth?">Tính tài sản ròng cá nhân như thế nào?</summary><p data-en="Subtract your debts from your total assets. For example, with VND 250 million in assets and VND 40 million in debt, your net worth is VND 210 million.">Lấy tổng giá trị tài sản trừ đi tổng số nợ. Ví dụ, nếu bạn có 250 triệu đồng tài sản và còn nợ 40 triệu đồng, tài sản ròng của bạn là 210 triệu đồng.</p></details>
     <details><summary data-en="Do I need an account?">Tôi có cần tạo tài khoản không?</summary><p data-en="No. Open Finora and add your first asset, or explore the sample data. The app supports Vietnamese and English, with balances in VND.">Bạn có thể mở Finora và thêm tài sản đầu tiên hoặc xem dữ liệu mẫu ngay. Ứng dụng hỗ trợ tiếng Việt và tiếng Anh, với số dư bằng VND.</p></details>
     <details><summary data-en="Do I need to re-enter everything each month?">Mỗi tháng tôi có cần nhập lại từ đầu?</summary><p data-en="Reuse the previous month’s list and edit only the balances that changed. For gold and stocks, update the quantity and unit price.">Bạn có thể dùng lại danh sách của kỳ gần nhất và chỉ sửa những số dư thay đổi. Với vàng và cổ phiếu, bạn cập nhật số lượng và đơn giá.</p></details>
-    <details><summary data-en="Where is my data stored?">Dữ liệu của tôi được lưu ở đâu?</summary><p data-en="By default, data stays in your browser. Export a JSON backup before clearing browser data or switching devices. Keep the file private as it is unencrypted.">Dữ liệu mặc định nằm trong trình duyệt. Hãy xuất bản sao JSON trước khi xóa dữ liệu trình duyệt hoặc đổi thiết bị. Giữ tệp ở nơi riêng tư vì tệp chưa được mã hóa.</p></details>
+    <details><summary data-en="Where is my data stored?">Dữ liệu của tôi được lưu ở đâu?</summary><p data-en="Your browser encrypts guest data before sending it to the server for up to 24 hours. Keep this tab open. Sign in with Google and confirm the transfer to keep your data.">Trình duyệt mã hóa dữ liệu khách trước khi gửi lên máy chủ để lưu tạm tối đa 24 giờ. Hãy giữ tab này mở. Đăng nhập Google và xác nhận chuyển dữ liệu để lưu lâu dài.</p></details>
   </section>
 </main>
 <footer id="about">
@@ -122,6 +167,7 @@
         <h2 data-en="Explore">Khám phá</h2>
         <a href="#features" data-en="Features">Tính năng</a>
         <a href="#demo" data-en="How it works">Cách hoạt động</a>
+        <a href="#security" data-en="Security">Bảo mật</a>
         <a href="#faq" data-en="FAQ">Câu hỏi thường gặp</a>
       </div>
       <div>

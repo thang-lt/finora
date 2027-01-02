@@ -19,12 +19,11 @@
         <button type="button" class="icon-btn app-language" data-action="language"
           aria-label="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}"
           title="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}">${FinoraLocale.language==='en'?'EN':'VI'}</button>
-        <button class="icon-btn" data-action="hide" aria-label="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}" title="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}">${icon(hidden?'hidden':'eye')}</button>
-        <button class="data-menu" aria-label="${t("Dữ liệu")}" data-action="data">${icon('database',17)}<span>${t("Dữ liệu")}</span>${icon('down',15)}</button>
+        <button class="data-menu" aria-label="${language==='en'?'Settings':'Cài đặt'}" data-action="data">${icon('settings',17)}<span>${language==='en'?'Settings':'Cài đặt'}</span>${icon('down',15)}</button>
       </div></div>`
   }
   function heading({page,month,snapshot,data,goalYear=month.slice(0,4)}){
-    const label=snapshot&&month<PFM.now?t("Sửa số dư"):t("Cập nhật tài sản")
+    const label=snapshot&&month<PFM.now?t("Sửa số dư"):t("Cập nhật số dư")
     const edit=page==='history'?data.snapshots.length>0:page!=='goals'&&snapshot
     return `<div class="heading"><h1>${pageTitles[page]}</h1>
       <div class="toolbar">
@@ -80,7 +79,8 @@
       <div class="panel ledger">
         <div class="networth">
           <div class="ledger-title">${t("Tài sản ròng")}</div>
-          <strong class="sum ${money(curr.net).length>16?'wide':''}">${sumText(curr.net,hidden)}</strong>
+          <small class="net-formula">${t("Tổng tài sản")} − ${t("Nợ phải trả")}</small>
+          <strong class="sum ${!hidden&&money(curr.net).length>16?'wide':''}">${sumText(curr.net,hidden)}</strong>
           <div class="change-line">${hidden?t("Đã ẩn số liệu"):!snapshot?t("Chưa cập nhật"):!prev?t("Tháng đầu tiên được ghi nhận"):`${movement(curr.net,last.net)}<span>${t("so với {0}", period)}</span>`}</div>
         </div>
         <div class="ledger-side">${detail('assets',t("Tổng tài sản"))}${detail('debt',t("Nợ phải trả"))}</div>
