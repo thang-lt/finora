@@ -93,7 +93,7 @@ async function unlock(p,value=password){
 
 async function demo(p,a){
   await a('sample')
-  await p.waitForSelector('.stack-column')
+  await p.waitForSelector('.stack-column',{state:'attached'})
 }
 async function save(p){
   await p.click('.ed-save')
@@ -165,6 +165,18 @@ scenario('Landing artwork falls back to PNG when WebP is unavailable',async p=>{
     assert.deepEqual(await sources(),['/growth.png','/growth.png'])
   }
 },'/')
+scenario('Mobile sample stays separate from trial data',async(p,a)=>{
+  await p.setViewportSize({width:375,height:720})
+  await p.goto('/app?demo=1')
+  await p.waitForSelector('.report-details')
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+  await a('start')
+  await p.waitForSelector('.welcome')
+  await a('data')
+  assert.equal(await p.locator('#popup .settings-group').count(),5)
+  await p.click('#popup [data-action=guide]')
+  assert.equal(await p.locator('#popup li').count(),3)
+},'/','guest')
 scenario('Landing opens app',async p=>{
   await p.locator('a[href^="/app"]:visible').first().click()
   await p.waitForSelector('#main button')
@@ -172,6 +184,7 @@ scenario('Landing opens app',async p=>{
 scenario('Monthly breakdown and group chart',async(p,a)=>{
   await demo(p,a)
   assert.equal(await p.locator('.stack-column').count(),12)
+  await p.click('.report-details > summary')
   await p.locator('.stack-column').first().click()
   assert.equal(await p.locator('[data-breakdown]:visible').count(),1)
   await a('groupChart')
@@ -285,6 +298,7 @@ for(const extension of ['csv','json']){
 scenario('Delete and recover a month',async(p,a)=>{
   await cash(p,a)
   await p.click('a[href="#history"]')
+  await p.locator('.month-actions > summary').first().click()
   await a('delete')
   await p.click('#confirm')
   await p.waitForSelector('#popup',{state:'hidden'})

@@ -32,9 +32,7 @@
   const guideKey='finora.guide.'+profileScope
   let guide=true
   try{guide=localStorage.getItem(guideKey)!=='done'}catch{}
-  let hidden=false
-  try{hidden=localStorage.getItem('finora.hidden')==='1'}catch{}
-  const state={page:pageKey(),month:latest(data),count:12,metric:'net',filter:'',hidden,
+  const state={page:pageKey(),month:latest(data),count:12,metric:'net',filter:'',hidden:false,
     allocationCount:12,byValue:false,goalYear:latest(data).slice(0,4)}
   let timer
   function toast(msg){
@@ -50,10 +48,12 @@
   function render(){
     const snapshot=data.snapshots.find(s=>s.month===state.month)
     const ctx={...state,snapshot,data,guest:!session&&!loadError}
+    const expanded=$('.report-details')?.open
     $('#main').dataset.page=state.page
     $('#top').innerHTML=Views.header(ctx)
     $('#main').innerHTML=(loadError?`<p class="warning">${t("{0} Dữ liệu chưa bị ghi đè.", escape(loadError))} <button class="link" data-action="recover">${t("Tải bản gốc")}</button></p>`:'')+
       Views.heading(ctx)+Views[state.page](ctx)
+    if(expanded&&$('.report-details'))$('.report-details').open=true
     if(guide&&!data.demo&&snapshot&&data.snapshots.length===1&&state.page==='overview'){
       const year=state.month.slice(0,4)
       const tips=document.createElement('section')
@@ -100,7 +100,7 @@
     $('#footer').innerHTML=`<div class="wrap footer-bar">
       <div class="footer-brand">${Overview.homeLink()}<small>v1.3</small></div>
       <button data-action="about">${icon("info",18)}${t("Giới thiệu & liên lạc")}</button>
-      <button data-action="data">${icon("database",18)}${tr('Cài đặt','Settings')}</button>
+      <button data-action="data">${icon("settings",18)}${tr('Cài đặt','Settings')}</button>
     </div>`
   }
   function navigate(page,filter=''){
@@ -120,7 +120,13 @@
     if(saving)return false
     if(!navigator.onLine&&!next.demo){failure(tr('Chưa lưu được. Hãy giữ trang mở, kết nối lại rồi thử lưu.','Changes were not saved. Keep this page open, reconnect and try again.'));return false}
     saving=true
-    const saveStatus=$('#save-status')
+    const activeDialog=document.querySelector('.ed-modal[open],#popup[open]')
+    const saveStatus=activeDialog?document.createElement('div'):$('#save-status')
+    if(activeDialog){
+      saveStatus.className='saving-note'
+      saveStatus.setAttribute('role','status')
+      activeDialog.append(saveStatus)
+    }
     saveStatus.textContent=tr('Đang lưu…','Saving…')
     const wasDemo=data.demo
     const receipt={}
@@ -134,16 +140,18 @@
       data=clean
       loadError=null
     }catch(error){
-      if(error.relock)VaultUI.lock()
+      if(error.relock)sync.expired()
       else failure(tr('Chưa xác nhận lưu thành công. ','Save could not be confirmed. ')+error.message)
       return false
-    }finally{saving=false;saveStatus.textContent=''}
+    }finally{saving=false;saveStatus.textContent='';if(activeDialog)saveStatus.remove()}
     state.month=month
     state.filter=''
     if(popup.open) popup.close()
     if(goHome) navigate('overview')
     else render()
-    toast(!session&&!data.demo?tr('Đã lưu tạm','Saved temporarily')+' · '+monthText(month):message)
+    if(!data.demo)sync.saved()
+    toast(claim?tr('Đã chuyển và lưu dữ liệu vào tài khoản.','Data transferred and saved to your account.'):
+      !session&&!data.demo?tr('Đã lưu tạm','Saved temporarily')+' · '+monthText(month):message)
     if(!data.demo){
       if(wasDemo)sync.demo(false)
       else sync.changed()
@@ -202,12 +210,15 @@
       <div class="popup-foot"><button type="button" class="btn" data-action="close">${t("Hủy")}</button><button class="btn primary">${t("{0} Lưu mục tiêu", icon('check',18))}</button></div></form>`)
     const input=$('#amount')
     input.select()
-    $('#goal-form').onsubmit=e=>{
+    $('#goal-form').onsubmit=async e=>{
       e.preventDefault()
       if(NumericInput.isComposing(input))return
       const value=NumericInput.amount(input.value)
       if(!Number.isSafeInteger(value)||value<=0) return failure(t("Hãy nhập số tiền nguyên dương hợp lệ."))
-      save({...data,goals:{...data.goals,[year]:value}},state.month,(t("Đã lưu mục tiêu năm")+" ")+year)
+      const form=e.currentTarget
+      form.inert=true
+      try{await save({...data,goals:{...data.goals,[year]:value}},state.month,t("Đã lưu mục tiêu năm")+" "+year)}
+      finally{form.inert=false}
     }
   }
   function display(next){
@@ -234,12 +245,12 @@
   }
 
   function importProfile(next,name,claim){
-    showImport({next,name,data,session,loadError,dialog,save:(...args)=>save(...args,claim),showDemo,failure,latest,confirmAction})
+    showImport({next,name,data:data.demo?(LocalPFM.read().data||blank()):data,session,loadError,dialog,save:(...args)=>save(...args,claim),showDemo,failure,latest,confirmAction})
   }
 
   async function versions(){
     const list=await LocalPFM.history()
-    dialog(t("Lịch sử phục hồi"),`<p>${tr("Chọn một phiên bản trên máy chủ để xem trước khi khôi phục.","Select a server version to review before restoring.")}</p>
+    dialog(tr('Khôi phục phiên bản trước','Restore an earlier version'),`<p>${tr("Chọn một phiên bản trên máy chủ để xem trước khi khôi phục.","Select a server version to review before restoring.")}</p>
       ${list.map((item,i)=>`<button class="option" data-version="${i}"><span class="tile">${icon('history',17)}</span>
         <span><strong>${escape(item.label||String(item.id))}</strong><small>${new Date(item.time).toLocaleString(locale)}</small></span></button>`).join('')||t("Chưa có bản sao. Khi bạn thay đổi dữ liệu, bản cũ sẽ xuất hiện ở đây.")}`)
     for(const btn of popup.querySelectorAll('[data-version]')){
@@ -275,7 +286,7 @@
     }
     $('#restore-all').onclick=()=>confirmAction(t("Khôi phục toàn bộ?"),
       t("Hồ sơ hiện tại sẽ được thay bằng bản đã chọn. Finora lưu bản hiện tại trong lịch sử trước khi thay thế."),
-      t("Khôi phục"),()=>restore(prior,t("Đã khôi phục hồ sơ")),true)
+      t("Khôi phục"),()=>restore(prior,tr('Đã khôi phục dữ liệu','Data restored')),true)
   }
   function download(text,name,mime){
     if(/\.(csv|json)$/i.test(name))return VaultUI.plain(()=>saveFile(text,name,mime))
@@ -289,10 +300,15 @@
     link.click()
     setTimeout(()=>URL.revokeObjectURL(url),30000)
   }
+  function revealReport(selector){
+    const report=$('.report-details')
+    if(report)report.open=true
+    $(selector)?.scrollIntoView({block:'start'})
+  }
   function dataMenu(){
     dialog(tr('Cài đặt','Settings'),Views.dataSettings({
       demo:data.demo,account:!!session,status:sync.status(),backupTitle:VaultUI.backupTitle,
-      passwordTitle:profileId&&VaultUI.changeTitle
+      hidden:state.hidden,passwordTitle:profileId&&VaultUI.changeTitle
     }))
     bindFile($('#file'))
     // Probe metadata only. Keep the import entry if storage discovery is unavailable.
@@ -361,11 +377,15 @@
       try{localStorage.setItem(guideKey,'done')}catch{}
       render()
     },
-    synchronize:()=>sync.manual(),sync:()=>sync.menu(),close:()=>popup.close(),hide:()=>{
-      state.hidden=!state.hidden
-      try{localStorage.setItem('finora.hidden',state.hidden?'1':'0')}catch{}
-      render()
-    },
+    lockNow:()=>VaultUI.lock(),
+    guide:()=>dialog(tr('Hướng dẫn sử dụng','Getting started'),`<ol>
+      <li><strong>${tr('Nhập dữ liệu tháng đầu tiên','Enter your first month')}</strong><p>${tr('Chọn tháng muốn ghi nhận, rồi nhập tài sản theo nhóm như tiền mặt, tiền gửi và cổ phiếu. Nhập số tiền còn phải trả vào nhóm Nợ phải trả dưới dạng số dương. Finora tự lấy tổng tài sản trừ tổng nợ để tính tài sản ròng. Kiểm tra số dư rồi lưu.','Choose the month you want to record, then enter assets by category, such as cash, deposits, and stocks. Enter outstanding balances under Liabilities as positive amounts. Finora subtracts total liabilities from total assets to calculate net worth. Review the balances and save.')}</p></li>
+      <li><strong>${tr('Cập nhật mỗi tháng','Update each month')}</strong><p>${tr('Chọn tháng mới. Nếu dùng số liệu từ tháng trước làm điểm bắt đầu, kiểm tra lại các khoản đã sao chép, sửa số dư thay đổi và thêm hoặc bỏ khoản nếu cần. Mở Lịch sử để xem lại các tháng đã lưu.','Select the new month. If you start from a previous month, review the copied entries, update balances that changed, and add or remove entries as needed. Open History to revisit saved months.')}</p></li>
+      <li><strong>${tr('Theo dõi tài sản và mục tiêu','Track assets and goals')}</strong><p>${tr('Vào Tổng quan để xem tài sản ròng, xu hướng và tỷ trọng từng nhóm tài sản. Vào Mục tiêu để đặt mức tài sản ròng muốn đạt vào cuối năm và theo dõi tiến độ.','Open Overview to see your net worth, trends, and allocation by asset category. Open Goals to set a year-end net worth target and track your progress.')}</p></li>
+      <li><strong>${tr('Lưu dữ liệu dùng thử vào tài khoản','Keep your trial data')}</strong><p>${tr('Giữ tab mở khi dùng thử. Để lưu lâu dài, đăng nhập Google và xác nhận chuyển dữ liệu dùng thử vào tài khoản. Hãy giữ mật khẩu Finora và lưu mã khôi phục ở nơi an toàn để dùng khi quên mật khẩu.','Keep this tab open during your trial. To keep your data, sign in with Google and confirm the transfer to your account. Keep your Finora password and store the recovery code somewhere safe in case you forget your password.')}</p></li>
+      <li><strong>${tr('Sao lưu và nhập dữ liệu','Back up and import data')}</strong><p>${tr('Trong Cài đặt, chọn Sao lưu dữ liệu để tải tệp .finora có mật khẩu riêng. Khi cần nhập lại, chọn Nhập từ tệp và dùng mật khẩu đã đặt cho tệp đó. Bạn cũng có thể xuất CSV hoặc JSON, nhưng các tệp này không có mật khẩu.','In Settings, select Back up data to download a .finora file with its own password. To import it later, select Import from file and use the password you set for that file. You can also export CSV or JSON files, which have no password.')}</p></li>
+    </ol>`),
+    synchronize:()=>sync.manual(),sync:()=>sync.menu(),close:()=>popup.close(),
     about:()=>dialog(t("Giới thiệu Finora"),`
       <p>${t("Finora giúp bạn theo dõi tài sản và nợ bằng VND, so sánh tài sản ròng theo tháng và đặt mục tiêu cuối năm.")}</p>
       <h3>${t("Liên lạc")}</h3>
@@ -378,8 +398,8 @@
       state.filter=''
       render()
     },
-    monthly:()=>$('.monthly').scrollIntoView({block:'center'}),
-    details:()=>$('.table-panel')?.scrollIntoView({block:'start'}),
+    monthly:()=>revealReport('.monthly'),
+    details:()=>revealReport('.table-panel'),
     duration:key=>{
       state.count=Number(key)
       render()
@@ -434,6 +454,14 @@
     import:()=>$('#file').click(),
     recover:async()=>{try{download(await LocalPFM.recover()??'','Finora-recovery.json','application/json')}catch(e){failure(e.message)}}
   }
+  function updatePlanStatus(event){
+    const point=event.target.closest('[data-plan-summary]')
+    if(!point)return
+    const status=point.closest('.trend')?.querySelector('[data-plan-status]')
+    if(status)status.textContent=point.dataset.planSummary
+  }
+  for(const event of ['pointerover','focusin','click'])document.addEventListener(event,updatePlanStatus)
+
   document.addEventListener('click',event=>{
     if(event.target.closest('nav a[aria-current]') && state.filter){
       state.filter=''
@@ -441,6 +469,7 @@
     }
     const btn=event.target.closest('[data-action]')
     if(btn){
+      if(saving)return
       try{Promise.resolve(handlers[btn.dataset.action](btn.dataset.key)).catch(e=>failure(e.message))}
       catch(error){failure(error.message)}
     }
@@ -458,12 +487,15 @@
     else return
     render()
   })
-  window.addEventListener('storage',e=>{
-    if(e.key==='finora.hidden'){state.hidden=e.newValue==='1';render()}
-
-  })
+  popup.addEventListener('cancel',event=>{if(saving)event.preventDefault()})
   const sync=createSyncUI({session,popup,dialog,failure,importProfile,blocked:()=>saving||data.demo})
   render()
   sync.start()
   if(profileId)VaultUI.controls()
+  const entry=new URL(location.href)
+  if(entry.searchParams.get('demo')==='1'){
+    entry.searchParams.delete('demo')
+    history.replaceState(history.state,'',entry)
+    if(!popup.open)await showDemo()
+  }
 })()

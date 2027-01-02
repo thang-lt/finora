@@ -48,11 +48,13 @@
   function rangePicker(id,count,label){
     return `<label class="picker"><select id="${id}" aria-label="${label}">${[3,6,12].map(n=>`<option value="${n}" ${n===count?'selected':''}>${t("{0} tháng", n)}</option>`).join('')}</select>${icon('down',15)}</label>`
   }
-  function linePlot({series,values,goal,title,hidden,color='#008360',gradient='fade'}){
+  function linePlot({series,values,goal,plan=[],comparison,title,hidden,color='#008360',gradient='fade'}){
     const count=series.length
     const valid=values.filter(n=>n!=null)
     if(!valid.length || hidden) return `<div class="placeholder">${hidden?t("Đã ẩn số liệu"):t("Chưa có dữ liệu trong khoảng này")}</div>`
-    const {ticks,y}=scale([...valid, ...(goal?[goal]:[]),...(!valid.length?[0]:[])])
+    if(valid.length===1&&!plan.length)return `<div class="placeholder single-period"><div>${monthText(series[values.indexOf(valid[0])].month)}
+      <strong>${money(valid[0])}</strong>${t("Cập nhật thêm một tháng để xem xu hướng.")}</div></div>`
+    const {ticks,y}=scale([...valid,...plan.filter(v=>v!=null),...(goal?[goal]:[])])
     const x=i=>i*100/(count-1)
     const lines=segments(values,i=>x(i)*6,y)
     let tickLabels=ticks.map(v=>compact(v,3))
@@ -71,12 +73,12 @@
       <svg class="area" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="${gradient}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".27"/><stop offset="100%" stop-color="${color}" stop-opacity=".015"/></linearGradient></defs>
         ${lines.map(line=>`<path d="${path(line)} L${line.at(-1)[0]} 100 H${line[0][0]}Z" fill="url(#${gradient})"/><path d="${path(line)}" stroke="${color}" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>`).join('')}
+        ${plan.length?`<polyline points="${plan.map((v,i)=>v==null?'':`${x(i)*6},${y(v)}`).filter(Boolean).join(' ')}" fill="none" stroke="#5269a5" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>`:''}
       </svg>
       ${labels}
-      ${valid.length===1?`<span class="one-month">${t("Cập nhật thêm một tháng để xem xu hướng.")}</span>`:''}
       ${series.map((s,i)=>{
         const v=values[i], value=v==null?t("Chưa cập nhật"):money(v)
-        return `<button class="hit ${i===count-1?'last':''}" style="left:${x(i)}%;--pos:${v==null?50:y(v)}%;width:${90/count}%" aria-label="${monthText(s.month)}, ${title}, ${value}">
+        return `<button class="hit ${i===count-1?'last':''}" ${comparison?`data-plan-summary="${escape(comparison(i))}"`:''} style="left:${x(i)}%;--pos:${v==null?50:y(v)}%;width:${90/count}%" aria-label="${monthText(s.month)}, ${title}, ${value}">
           ${v!=null?'<i></i>':''}
           <span class="tip ${i<count*.3?'start':i>=count*.7?'end':''}">${monthText(s.month)}<strong>${value}</strong></span>
         </button>`
@@ -86,16 +88,39 @@
   function trend({data,month,count,hidden,metric='net',page,goalYear}){
     const metrics={net:t("Tài sản ròng"),assets:t("Tổng tài sản"),debt:t("Nợ phải trả")}
     const year=page==='goals'&&goalYear?goalYear:month.slice(0,4)
-    const series=page==='goals'?Model.series(data,year+'-12',12):Model.series(data,month,count)
-    const values=series.map(s=>s[metric])
+    const yearSeries=Model.series(data,year+'-12',12)
+    const startIndex=Math.max(0,Number(month.slice(5))-count)
+    const series=page==='goals'?yearSeries:yearSeries.slice(startIndex,startIndex+count)
+    const values=series.map(s=>page==='goals'||s.month<=month?s[metric]:null)
     const goal=metric==='net' && data.goals[year]
+    const first=yearSeries.findIndex(s=>s.net!=null&&(page==='goals'||s.month<=month))
+    const december=data.snapshots.find(s=>s.month===`${Number(year)-1}-12`)
+    const start=december?-1:first
+    const baseline=december?Model.totals(december).net:yearSeries[first]?.net
+    const planned=goal&&first>=0&&start<11?series.map(({month})=>{
+      const i=Number(month.slice(5))-1
+      return month.slice(0,4)!==year||i<start?null:Math.round(baseline+(goal-baseline)*(i-start)/(11-start))
+    }):[]
+    const plan=planned.some(v=>v!=null)?planned:[]
+    const latest=values.findLastIndex((v,i)=>v!=null&&plan[i]!=null)
+    const en=language==='en'
+    const comparison=i=>{
+      const date=monthText(series[i].month)
+      if(values[i]==null||plan[i]==null)return `${date} · ${en?'No data to compare':'Chưa có dữ liệu để so sánh'}`
+      const gap=values[i]-plan[i]
+      if(gap===0)return `${date} · ${en?'On plan':'Đúng kế hoạch'}`
+      const label=gap>0?(en?'Ahead of plan by':'Vượt kế hoạch'):(en?'Behind plan by':'Chậm hơn kế hoạch')
+      return `${date} · ${label} ${money(Math.abs(gap))}`
+    }
     return `<section class="panel trend"><div class="panel-head"><h2>${t("Biến động tài sản")}</h2>
       ${page==='goals'?'':`<div class="period" role="group" aria-label="${t("Khoảng thời gian")}">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${t("{0} tháng", n)}">${n}${language==='en'?'M':'T'}</button>`).join('')}</div>`}</div>
       <div class="legend">
       ${page==='goals'?`<span class="metric"><i></i>${t("Tài sản ròng")}</span>`:
         `<label class="metric"><i></i><select id="metric" aria-label="${t("Chỉ số biểu đồ")}">${Object.entries(metrics).map(([k,n])=>`<option value="${k}" ${metric===k?'selected':''}>${n}</option>`).join('')}</select>${icon('down',14)}</label>`}
-      ${goal?`<span><b></b>${t("Mục tiêu{0}", hidden?'':' '+compact(goal)+' ₫')}</span>`:''}</div>
-      ${linePlot({series,values,goal,title:metrics[metric],hidden})}</section>`
+      ${goal?`<span><b></b>${t("Mục tiêu{0}", hidden?'':' '+compact(goal)+' ₫')}</span>`:''}
+      ${plan.length&&!hidden?`<span><b style="border-color:#5269a5"></b>${en?'Plan':'Kế hoạch'}</span>`:''}</div>
+      ${linePlot({series,values,goal,plan,comparison:latest>=0?comparison:null,title:metrics[metric],hidden})}
+      ${latest>=0&&!hidden?`<p data-plan-status>${comparison(latest)}</p>`:''}</section>`
   }
   const dot = color=>`<i class="dot" style="background:${color}"></i>`
   function allocation({snapshot,hidden}){
@@ -138,7 +163,7 @@
         return value?`<i style="height:${height}%;background:${categories[k].color}"></i>`:''
       }).join(''):`<span class="bar-zero">${s.assets===null?'–':'0'}</span>`
       return `<button class="stack-column" data-month="${s.month}" aria-pressed="${s.month===active}" aria-label="${monthText(s.month)}, ${label}">
-        <span class="stack">${stack}</span><span class="stack-label">T${+s.month.slice(-2)}</span></button>`
+        <span class="stack">${stack}</span><span class="stack-label">${language==='en'?'':'T'}${+s.month.slice(-2)}</span></button>`
     }).join('')
     const panels=series.map(s=>`<div data-breakdown="${s.month}" ${s.month===active?'':'hidden'}>
       <div class="month-total"><span>${monthText(s.month)}</span><strong>${s.assets==null?t("Chưa cập nhật"):money(s.assets)}</strong></div>

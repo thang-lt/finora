@@ -1,6 +1,20 @@
 # Finora 1.3 · Đề xuất phát triển
 
-Đã thêm Giới thiệu và Liên lạc trên trang chủ và trong ứng dụng. Các tính năng dưới đây đang ở mức đề xuất, xếp theo thứ tự triển khai.
+## Cải tiến UX đã triển khai
+
+| Ưu tiên | Phạm vi |
+| --- | --- |
+| P0 | Phân biệt dùng thử, bản mẫu và tài khoản bằng tiếng Việt và tiếng Anh. Cảnh báo hết hạn, mất mạng và lỗi ghi. Hướng dẫn thiết lập mật khẩu, lưu mã khôi phục và xác nhận chuyển dữ liệu. |
+| P0 | Cài đặt phân nhóm theo mục đích. Tách sao lưu có mật khẩu, khôi phục và xuất CSV/JSON. |
+| P0 | Biểu mẫu có nhãn và ví dụ theo nhóm. Tháng mới hiển thị kỳ nguồn, số khoản đã sửa và chưa kiểm tra, cho phép nhập danh sách mới. |
+| P1 | Tách thêm tài sản và nợ, gợi ý sau lần lưu đầu, tối ưu thao tác trên màn hình nhỏ. Trang giới thiệu có bản xem trước và lối vào dữ liệu mẫu. |
+| P1 | Tổng quan giải thích tài sản ròng, thu gọn chi tiết. Lịch sử theo năm có menu thao tác từng tháng. Mục tiêu hiển thị mức tăng bình quân cần đạt theo kỳ gần nhất và hướng dẫn khi chưa đủ dữ liệu. |
+
+Cần nghiệm thu đăng nhập Google thật và đo thời gian nhập lần đầu, tỷ lệ hoàn tất thiết lập, tỷ lệ quay lại cập nhật tháng sau. Chưa có số liệu sử dụng thực tế.
+
+## Tính năng đề xuất tiếp theo
+
+Các mục dưới đây xếp theo thứ tự triển khai dự kiến.
 
 ## 1. Giải thích biến động tài sản ròng
 

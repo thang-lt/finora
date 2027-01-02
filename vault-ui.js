@@ -58,15 +58,17 @@
 
   // Use a separate modal above the editor or backup dialog. Never submit a
   // password to a URL, persist its value or leave it in a closed dialog.
-  function panel({title,html='',submit,run,buttons={},optional=false,step}){
+  function panel({title,html='',submit,run,buttons={},optional=false,step,enrolling=false}){
     return new Promise(resolve=>{
       const node=document.createElement('dialog')
       node.className='vault-panel'
       node.setAttribute('aria-labelledby','vault-title')
-      const stage=step?tr('Bước '+step+' / 2','Step '+step+' of 2'):''
+      const total=enrolling?3:2
+      const position=enrolling?step+1:step
+      const stage=step?tr('Bước '+position+' / '+total,'Step '+position+' of '+total):''
       node.innerHTML=`<form><div class="vault-mark">${icon('lock',18)} Finora
         ${step?`<span class="vault-stage">${stage}</span>`:''}</div>
-        ${step?`<div class="vault-progress" aria-hidden="true"><i></i><i class="${step===2?'complete':''}"></i></div>`:''}
+        ${step?`<div class="vault-progress" aria-hidden="true"><i></i>${enrolling?'<i></i>':''}<i class="${step===2?'complete':''}"></i></div>`:''}
         <h2 id="vault-title">${title}</h2><fieldset>${html}
         <button class="btn primary" id="vault-submit">${submit}</button>
         ${Object.entries(buttons).map(([id,label])=>action(id,label)).join('')}
@@ -74,6 +76,34 @@
       document.body.append(node)
       const form=node.querySelector('form'),group=form.querySelector('fieldset')
       const error=form.querySelector('[role=alert]')
+      for(const input of group.querySelectorAll('input[type=password]')){
+        const toggle=document.createElement('button')
+        toggle.type='button'
+        toggle.className='link vault-toggle'
+        const updateToggle=()=>{
+          const hidden=input.type==='password'
+          toggle.innerHTML=icon(hidden?'eye':'hidden',20)
+          toggle.setAttribute('aria-label',hidden?tr('Hiện mật khẩu','Show password'):tr('Ẩn mật khẩu','Hide password'))
+        }
+        updateToggle()
+        toggle.setAttribute('aria-controls',input.id)
+        toggle.onclick=()=>{
+          input.type=input.type==='password'?'text':'password'
+          updateToggle()
+        }
+        const wrapper=document.createElement('span')
+        wrapper.className='vault-password'
+        input.replaceWith(wrapper)
+        wrapper.append(input,toggle)
+      }
+      const download=node.querySelector('#vault-download')
+      if(download)download.onclick=()=>{
+        const link=document.createElement('a')
+        link.download='Finora-recovery.txt'
+        link.href=URL.createObjectURL(new Blob([node.querySelector('.vault-code').textContent],{type:'text/plain'}))
+        link.click()
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      }
       const copy=node.querySelector('#vault-copy')
       if(copy)copy.onclick=async()=>{
         const code=node.querySelector('.vault-code')
@@ -134,30 +164,30 @@
       throw Error(tr('Dùng từ 7 đến 1.024 ký tự.','Use 7 to 1,024 characters.'))
     return value
   }
-  async function showCode(result,save,optional){
-    return panel({title:tr('Lưu mã khôi phục Finora','Save your Finora recovery code'),optional,step:2,
+  async function showCode(result,save,optional,enrolling=false){
+    return panel({title:tr('Lưu mã khôi phục Finora','Save your Finora recovery code'),optional,step:2,enrolling,
       html:`<p>${tr('Mã chỉ hiện một lần. Hãy ghi lại và cất riêng với mật khẩu. Bạn cần mã này để đặt lại mật khẩu Finora.','This code appears only once. Save it separately from your password. You’ll need it to reset your Finora password.')}</p>
       <div class="vault-copy-group"><div class="vault-code" dir="ltr">${escape(result.recovery)}</div>
-        ${action('copy',tr('Sao chép mã','Copy code'))}
+        ${action('copy',tr('Sao chép mã','Copy code'))} ${action('download',tr('Tải mã xuống','Download code'))}
         <small id="vault-copy-status" role="status"></small></div>
-      <p class="vault-notice">${tr('Nếu mất cả mật khẩu và mã này, bạn sẽ không thể mở lại hồ sơ bằng Google.','If you lose both your password and this code, Google sign-in cannot restore access.')}</p>
+      <p class="vault-notice">${tr('Nếu mất cả mật khẩu và mã này, bạn sẽ không thể mở lại dữ liệu bằng Google.','If you lose both your password and this code, Google sign-in cannot restore access.')}</p>
       ${check(tr('Tôi đã lưu mã khôi phục.','I saved my recovery code.'))}`,
       submit:tr('Xác nhận và lưu mật khẩu','Confirm and save password'),
       run:async()=>{await save(result.box);return result.box}})
   }
   const setup=tr('Tạo mật khẩu Finora','Create a Finora password')
   async function enroll(id,info,save,optional=false){
-    const result=await panel({title:setup,step:1,optional,html:`${info}${passwordFields()}${optional?'':exit}`,
+    const result=await panel({title:setup,step:1,enrolling:true,optional,html:`${info}${passwordFields()}${optional?'':exit}`,
       submit:tr('Tiếp tục để nhận mã khôi phục','Continue to recovery code'),
       run:get=>vault.create(id,password(get))})
-    if(result)return showCode(result,save,optional)
+    if(result)return showCode(result,save,optional,true)
   }
 
   async function unlock(id,header,label,verify,save,changing=false){
     let recover=false,failures=0
     for(;;){
       const reset=changing||recover
-      const result=await panel({title:recover?tr('Đặt lại mật khẩu Finora','Reset Finora password'):changing?change:tr('Mở hồ sơ Finora','Unlock your Finora profile'),
+      const result=await panel({title:recover?tr('Đặt lại mật khẩu Finora','Reset Finora password'):changing?change:tr('Mở dữ liệu Finora','Unlock Finora data'),
         optional:changing,step:reset?1:null,
         html:`<p class="vault-identity">${escape(label)}</p>
           ${reset?'':`<p>${tr('Bạn đã đăng nhập Google. Nhập mật khẩu riêng của Finora để xem dữ liệu đã mã hóa.','You’re signed in with Google. Enter your separate Finora password to open your encrypted data.')}</p>`}
@@ -216,7 +246,7 @@
     }
     box??=header?await unlock(id,header,label,verify,save,changing):
       await enroll(id,`<p class="vault-identity">${icon('check',16)} ${escape(label)}</p>
-        <p>${tr('Google xác nhận tài khoản của bạn. Hãy tạo mật khẩu riêng để mã hóa và mở hồ sơ Finora. Không nhập mật khẩu Google.','Google verifies your account. Create a separate password to encrypt and open your Finora profile. Do not enter your Google password.')}</p>`,save)
+        <p>${tr('Google xác nhận tài khoản của bạn. Hãy tạo mật khẩu riêng để mã hóa và mở dữ liệu Finora. Không nhập mật khẩu Google.','Google verifies your account. Create a separate password to encrypt and open your Finora profile. Do not enter your Google password.')}</p>`,save)
     if(!box)return null
     if(changing)return lock()
     if(closing||discarded)return null
@@ -244,7 +274,7 @@
   }
 
   const backupId='finora:portable-backup'
-  const backupTitle=tr('Tải bản sao lưu có mật khẩu','Download a password-protected backup')
+  const backupTitle=tr('Sao lưu dữ liệu','Back up data')
   const purpose=box=>'backup:'+JSON.stringify(box.envelope)
   async function backup(data,download,name){
     await panel({title:backupTitle,optional:true,submit:tr('Tải tệp .finora','Download .finora file'),

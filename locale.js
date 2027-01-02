@@ -1,5 +1,7 @@
 (() => {
   const english = {
+    "Cập nhật số dư": "Update balances",
+    "Lưu thay đổi": "Save changes",
     "Bảo mật đã thay đổi. Hãy tải lại trang và mở khóa.": "Security settings changed. Reload and unlock again.",
     "Phiên bản trên máy chủ cũ hơn lần đồng bộ cuối. Đã dừng đồng bộ.": "The server returned an older revision. Sync paused.",
     "Tự động khóa sau 15 phút không hoạt động": "Locks automatically after 15 minutes of inactivity",

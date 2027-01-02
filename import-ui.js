@@ -55,9 +55,9 @@
     const plan=planImport(data,next,loadError)
     const last=next.snapshots.at(-1)
     const tr=(vi,en)=>FinoraLocale.language==='en'?en:vi
-    const target=session?(t("tài khoản")+" ")+escape(session.email):tr("khách tạm thời","temporary guest")
+    const target=session?(t("tài khoản")+" ")+escape(session.email):tr("dữ liệu dùng thử","temporary guest")
     const warning=session?tr(" Thao tác ghi trực tiếp vào tài khoản."," This writes to your account."):''
-    const safety=session?tr("Bản trước được lưu trong lịch sử máy chủ.","The previous version stays in server history."):tr("Phiên khách không có lịch sử phục hồi.","Guest sessions have no recovery history.")
+    const safety=session?tr("Bản trước được lưu trong lịch sử máy chủ.","The previous version stays in server history."):tr("Chế độ dùng thử không có lịch sử khôi phục.","Guest sessions have no recovery history.")
     const removed=data.snapshots.filter(s=>!next.snapshots.some(item=>item.month===s.month)).length
     const removedGoals=Object.keys(data.goals).filter(y=>!Object.hasOwn(next.goals,y)).length
     const impact=tr('Số tháng và mục tiêu bị xóa','Months and goals removed')+' · '+removed+' / '+removedGoals

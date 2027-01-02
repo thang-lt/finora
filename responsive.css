@@ -171,6 +171,30 @@
   :is([data-page="history"],[data-page="goals"]) tbody td:not(:first-child,:last-child)::before{content:attr(data-label);font-size:12px;color:var(--muted)}
   .table-panel .panel-head{flex-wrap:wrap}
 }
+.net-formula,.comparison-note,.history-change small{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+.net-formula{margin-top:4px}
+.comparison-note{margin:0 var(--pad) 12px}
+.report-details{min-width:0}
+.report-details>summary,.month-actions>summary{cursor:pointer;color:var(--green-hover);font-weight:600;line-height:1.5}
+.report-details>summary{padding:16px var(--pad)}
+.report-details>section{margin-top:var(--gap)}
+.single-period strong{display:block;margin:6px 0 12px;color:var(--ink);font-size:20px;overflow-wrap:anywhere}
+.history-year{cursor:pointer}
+.history-year::before{content:'▸';color:var(--green)}
+.year-section[open]>.history-year::before{content:'▾'}
+.history-year{display:flex;flex-wrap:wrap;align-items:baseline;padding:16px var(--pad);gap:6px 18px;background:#eff8f3;color:#415c52;font-size:14px}
+.history-year h3{margin:0 auto 0 0;font-size:16px;color:var(--ink)}
+.history-year strong{color:var(--ink)}
+.month-actions>summary{min-height:44px;padding-block:12px}
+.month-actions button{display:flex;align-items:center;gap:8px;min-height:44px;margin-left:auto;padding:0 8px;border-radius:8px;white-space:nowrap}
+.month-actions button:hover{background:#eff8f3}
+.goal-pace{border-top:1px solid var(--line);padding-top:14px;line-height:1.5}
+@media(max-width:700px){
+  .history-year{display:grid;overflow-wrap:anywhere}
+  .history-change{text-align:right}
+  [data-page=history] tbody td:last-child{align-self:start}
+  [data-page=history] tbody td:first-child{align-self:start}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(min-width:761px){
   #top nav svg{display:none}

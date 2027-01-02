@@ -3,6 +3,7 @@ const assert = require('node:assert/strict')
 for(const name of ['model','storage','shared','charts','overview','views'])require('./'+name)
 const demo = StoragePFM.validate(PFM.sample())
 const blank = {version:1, demo:false, snapshots:[], goals:{}}
+const balance=(month,value)=>({month,items:[{id:'1',name:'Test',category:value<0?'debt':'cash',value:Math.abs(value)}]})
 function ctx(data,options={}){
   return {month:PFM.now,snapshot:data.snapshots.at(-1),count:12,data,...options}
 }
@@ -62,6 +63,37 @@ test('a goal met exactly has no zero surplus and respects privacy',()=>{
   assert.match(page,/Đã đạt mục tiêu/)
   assert.doesNotMatch(page,/Vượt mục tiêu|Còn thiếu/)
   assert.doesNotMatch(Views.goals(ctx(data,{page:'goals',hidden:true})),/Đã đạt mục tiêu/)
+})
+test('overview explains net worth, keeps details open and identifies a gap',()=>{
+  const data={...blank,snapshots:[balance('2026-03',25)]}
+  const single=Views.overview(ctx(data,{month:'2026-03'}))
+  assert.match(single,/Tổng tài sản − Nợ phải trả/)
+  assert.match(single,/<details class="report-details" open>/)
+  assert.match(single,/Cập nhật thêm một tháng để xem xu hướng/)
+  data.snapshots.push(balance('2026-07',70))
+  for(const page of ['overview','assets']){
+    assert.match(Views[page](ctx(data,{month:'2026-07'})),/so với 03\/2026/)
+  }
+})
+test('annual history distinguishes within-year changes from the previous saved month',()=>{
+  const data={...blank,snapshots:[balance('2024-08',110),balance('2025-02',50),balance('2025-10',80)]}
+  const page=Views.history(ctx(data))
+  assert.match(page,/2025 · 2 tháng đã lưu[\s\S]*so với 02\/2025 <strong>\+30 ₫[\s\S]*2024 · 1 tháng đã lưu/)
+  assert.match(page,/so với 08\/2024/)
+  assert.match(page,/<details class="month-actions"[^>]*><summary[^>]*>Thao tác<\/summary>\s*<button data-action="edit" data-key="2025-10"[^]*?data-action="delete" data-key="2025-10"/)
+  assert.doesNotMatch(Views.history(ctx(data,{hidden:true})),/₫|%/)
+})
+test('goal pace rounds up whole VND from the latest saved month of the selected year',()=>{
+  const render=(last,hidden=false)=>{
+    const snapshots=last?[balance('2025-01',100),last,balance('2026-01',2000)]:[]
+    return Views.goals(ctx({...blank,snapshots,goals:{2025:1000}},{page:'goals',goalYear:'2025',hidden}))
+  }
+  assert.match(render(balance('2025-09',-3)),/3 tháng còn lại<\/span><strong>335 ₫/)
+  assert.match(render(balance('2025-11',300)),/1 tháng còn lại<\/span><strong>700 ₫/)
+  assert.match(render(balance('2025-12',100)),/Tháng 12 là kỳ cuối/)
+  for(const html of [render(),render(balance('2025-12',100)),render(balance('2025-09',1010)),render(balance('2025-09',1000)),render(balance('2025-09',-3),true)]){
+    assert.doesNotMatch(html,/goal-pace|NaN|Infinity/)
+  }
 })
 test('overview uses the displayed month for its target even after browsing other goal years',()=>{
   const graph=Charts.trend(ctx(demo,{page:'overview',month:'2025-02',goalYear:'2024'}))

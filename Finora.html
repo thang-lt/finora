@@ -451,6 +451,30 @@ tbody tr:hover{background:#fbfaff}
   :is([data-page="history"],[data-page="goals"]) tbody td:not(:first-child,:last-child)::before{content:attr(data-label);font-size:12px;color:var(--muted)}
   .table-panel .panel-head{flex-wrap:wrap}
 }
+.net-formula,.comparison-note,.history-change small{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+.net-formula{margin-top:4px}
+.comparison-note{margin:0 var(--pad) 12px}
+.report-details{min-width:0}
+.report-details>summary,.month-actions>summary{cursor:pointer;color:var(--green-hover);font-weight:600;line-height:1.5}
+.report-details>summary{padding:16px var(--pad)}
+.report-details>section{margin-top:var(--gap)}
+.single-period strong{display:block;margin:6px 0 12px;color:var(--ink);font-size:20px;overflow-wrap:anywhere}
+.history-year{cursor:pointer}
+.history-year::before{content:'▸';color:var(--green)}
+.year-section[open]>.history-year::before{content:'▾'}
+.history-year{display:flex;flex-wrap:wrap;align-items:baseline;padding:16px var(--pad);gap:6px 18px;background:#eff8f3;color:#415c52;font-size:14px}
+.history-year h3{margin:0 auto 0 0;font-size:16px;color:var(--ink)}
+.history-year strong{color:var(--ink)}
+.month-actions>summary{min-height:44px;padding-block:12px}
+.month-actions button{display:flex;align-items:center;gap:8px;min-height:44px;margin-left:auto;padding:0 8px;border-radius:8px;white-space:nowrap}
+.month-actions button:hover{background:#eff8f3}
+.goal-pace{border-top:1px solid var(--line);padding-top:14px;line-height:1.5}
+@media(max-width:700px){
+  .history-year{display:grid;overflow-wrap:anywhere}
+  .history-change{text-align:right}
+  [data-page=history] tbody td:last-child{align-self:start}
+  [data-page=history] tbody td:first-child{align-self:start}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(min-width:761px){
   #top nav svg{display:none}
@@ -565,16 +589,18 @@ body:has(.ed-modal[open]) { overflow: hidden }
 .ed-close { margin-left: auto }
 .ed-toolbar {
   padding: 0 var(--ed-pad) 18px;
-  gap: 15px;
+  gap: 8px 15px;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--ed-border);
 }
-.ed-period { border: 1px solid var(--ed-border); border-radius: 10px; gap: 2px }
+.ed-period { border: 1px solid var(--ed-border); border-radius: 10px; gap: 2px; flex-shrink: 0 }
 .ed-date { position: relative; text-align: center; border-radius: 6px }
 .ed-month { border: 0; background: white; color: inherit; width: 150px }
 .ed-month-label { display: none; font-weight: 600 }
 .ed-custom-date .ed-month-label { display: block; min-width: 118px; padding: 5px }
 .ed-custom-date .ed-month { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
-.ed-hint { font-size: 13px; color: var(--ed-muted) }
+.ed-hint { font-size: 13px; color: var(--ed-muted); flex: 1 1 220px }
+.ed-modal .ed-empty { color: var(--ed-primary); padding: 5px 7px; border-radius: 7px; font-size: 12px }
 .ed-scroll {
   overflow: auto;
   overscroll-behavior: contain;
@@ -586,6 +612,9 @@ body:has(.ed-modal[open]) { overflow: hidden }
   grid-template-columns: 1.15fr minmax(175px, .9fr) 1fr 34px;
   gap: 10px;
   align-items: center;
+}
+.ed-form :is(.ed-labels, .ed-row) {
+  grid-template-columns: minmax(0, 1.25fr) minmax(170px, 1fr) minmax(130px, 1fr) 102px;
 }
 .ed-labels {
   position: sticky;
@@ -599,7 +628,17 @@ body:has(.ed-modal[open]) { overflow: hidden }
 }
 .ed-labels span:last-child { text-align: right }
 .ed-rows { display: grid; gap: 10px }
-.ed-category { position: relative; min-width: 0 }
+.ed-name-field, .ed-category, .ed-category-control, .ed-value-field { display: block; min-width: 0 }
+.ed-category-control { position: relative }
+.ed-form .ed-row:not(.expanded) .ed-name-field { display: none }
+.ed-field-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .ed-symbol, .ed-arrow { display: flex; position: absolute; top: 50%; left: 11px; transform: translateY(-50%); pointer-events: none }
 .ed-arrow { left: auto; right: 9px; color: var(--ed-muted); transform: translateY(-50%) rotate(90deg) }
 .ed-row input, .ed-category select {
@@ -626,9 +665,15 @@ body:has(.ed-modal[open]) { overflow: hidden }
   box-shadow: 0 0 0 3px #00836014;
 }
 .ed-row input[aria-invalid] { border-color: #d72c4c }
-.ed-actions { padding: 12px 0; justify-content: space-between }
+.ed-actions { padding: 12px 0 0; flex-wrap: wrap; gap: 6px }
 .ed-actions button { height: 36px; font-size: 13px; border-radius: 8px; padding: 0 9px }
 .ed-actions .ed-add { color: var(--ed-primary); background: #effaf5 }
+.ed-actions .ed-add-debt { color: #a71c36; background: #fff0f3 }
+.ed-actions .ed-undo { margin-left: auto }
+.ed-debt-hint { margin: 5px 0 12px; font-size: 12px; color: var(--ed-muted) }
+.ed-modal .ed-modify { min-width: 34px; min-height: 34px; border-radius: 9px; font-size: 12px }
+.ed-modal .ed-row.expanded .ed-modify { padding: 0 8px }
+.ed-modal .ed-tools { justify-content: flex-end; gap: 4px }
 .ed-error:not(:empty) { color: #a71c36; background: #fff0f3; padding: 10px var(--ed-pad); font-size: 13px }
 .ed-totals {
   padding: 16px var(--ed-pad);
@@ -654,9 +699,24 @@ body:has(.ed-modal[open]) { overflow: hidden }
 .ed-modal .ed-footer { flex-wrap: wrap }
 .ed-modal .ed-confirm { width: min(455px, 94vw); max-height: 94dvh; overflow: auto }
 .ed-modal .ed-draft-status { margin-right: auto; font-size: 12px; color: var(--ed-muted) }
-.ed-comparison {
+.ed-row-status {
   grid-column: 1/-1;
   margin-top: -5px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.ed-row-status:has(.ed-comparison:empty):has(.ed-check-balance[hidden]) { display: none }
+.ed-modal .ed-check-balance {
+  color: var(--ed-primary);
+  border: 1px solid var(--ed-border);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.ed-modal .ed-check-balance[aria-pressed=true] { background: #effaf5 }
+.ed-comparison {
   font-size: 12px;
   color: var(--ed-muted);
   font-variant-numeric: tabular-nums;
@@ -687,20 +747,36 @@ body:has(.ed-modal[open]) { overflow: hidden }
   .ed-header h2 { font-size: 17px }
   .ed-badge { font-size: 10px; padding-inline: 7px }
   .ed-toolbar { flex-wrap: wrap; gap: 6px; padding-bottom: 10px }
-  .ed-hint { font-size: 12px }
+  .ed-hint { font-size: 12px; flex-basis: 100% }
   .ed-form { max-height: 96vh; max-height: 96dvh }
   .ed-scroll { scroll-padding-top: 12px }
   .ed-labels { display: none }
   .ed-rows { gap: 0 }
-  .ed-row { grid-template-columns: 1fr 1fr 34px; padding-block: 12px; gap: 8px }
+  .ed-form .ed-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; padding-block: 12px; gap: 6px }
   .ed-row + .ed-row { border-top: 1px solid var(--ed-border) }
-  .ed-name { grid-column: 1 / span 2 }
-  .ed-remove { grid-row: 1; grid-column: 3 }
-  .ed-value { grid-column: 2 / span 2 }
+  .ed-form .ed-row.expanded { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end }
+  .ed-row.expanded .ed-name-field { grid-column: 1/-1 }
+  .ed-row.expanded .ed-value-field { grid-column: 2; grid-row: 2 }
+  .ed-row:not(.expanded) .ed-value-field { grid-column: 2; grid-row: 1/3 }
+  .ed-form .ed-row.expanded .ed-tools { grid-column: 1/-1; grid-row: 3; justify-content: flex-end }
+  .ed-form .ed-row.expanded:has(.holding) .ed-tools { grid-row: 4 }
+  .ed-field-label {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    margin-bottom: 3px;
+    color: var(--ed-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
   .ed-category select { padding-inline: 28px 18px; font-size: 13px }
   .ed-symbol { left: 7px }
   .ed-arrow { right: 4px }
-  .ed-actions { padding: 0 0 10px }
+  .ed-actions { padding-top: 8px }
   .ed-totals { grid-template-columns: 1fr; gap: 2px; padding-block: 7px }
   .ed-totals div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px }
   .ed-totals strong { font-size: 13px; margin: 0 }
@@ -711,7 +787,7 @@ body:has(.ed-modal[open]) { overflow: hidden }
   .ed-modal .ed-button { padding-inline: 9px; white-space: nowrap }
   .ed-modal .ed-footer { gap: 6px }
   .ed-draft-status { flex-basis: 100% }
-  .ed-modal .ed-comparison { margin-top: 2px }
+  .ed-row-status { margin-top: 2px }
   .ed-totals div:has(small:not(:empty)) {
     display: grid;
     grid-template-columns: 1fr minmax(0, 1.45fr) minmax(0, 1.1fr);
@@ -928,7 +1004,7 @@ th{font-weight:550}
 }
 @media(max-width:600px){
   .heading:has(h1){gap:13px}
-  [data-page=overview] h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .heading h1{font-size:21px;line-height:1.25}
   .ledger{display:block;padding:17px}
   .sum{font-size:clamp(29px,8vw,36px);margin:4px 0 5px}
   .change-line{font-size:12px;gap:5px}
@@ -1008,6 +1084,7 @@ th{font-weight:550}
 
 #toast.show:has(button){pointer-events:auto}
 #toast button{color:#a5f3cc;font-weight:700;margin-left:14px;padding:5px}
+.saving-note{position:absolute;inset:0;display:grid;place-items:center;background:#ffffffdb;color:#154c3c;font-weight:700;z-index:5}
 #save-status:not(:empty){position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:20;background:#153d32;color:white;border-radius:10px;padding:8px 14px}
 .settings-group{margin:16px 0;padding-top:12px;border-top:1px solid #dbe6e0}
 .settings-group h3{margin:0 0 8px;font-size:14px}
@@ -1025,6 +1102,21 @@ th{font-weight:550}
 #popup .version-filter [aria-pressed=true]{color:#fff;background:var(--green)}
 #popup [hidden]{display:none}
 #popup #recover-one{margin-top:12px}
+.vault-stage{margin-left:auto;font-size:13px}
+.vault-progress{display:flex;gap:6px}
+.vault-progress i{height:4px;flex:1;background:var(--green);border-radius:6px}
+.vault-progress i:last-child:not(.complete){background:#dbe6e0}
+.vault-copy-group{display:flex;flex-wrap:wrap;gap:12px}
+.vault-copy-group .vault-code{width:100%}
+#popup li{margin-block:12px;line-height:1.5}
+#popup .settings-group small{margin-top:3px;font-size:13px;line-height:1.45;color:#465e55}
+@media(max-width:600px){
+  #popup[open]{margin:auto auto 0;width:100%;max-width:100%;max-height:90dvh;border-radius:20px 20px 0 0;padding:0 18px calc(20px + env(safe-area-inset-bottom))}
+  #popup .popup-head{position:sticky;top:0;z-index:2;background:white;padding:16px 0}
+  body #toast{top:calc(8px + env(safe-area-inset-top));bottom:auto;font-size:14px}
+  #account-strip .manual-sync{max-width:42%;white-space:normal;min-height:44px}
+  #account-strip #cloud-state{white-space:normal;font-size:12px;line-height:1.4}
+}
 
 .annual strong{align-self:center;min-width:84px;text-align:center}
 .annual button,.target .icon-btn,.goal-year-row .icon-btn,.goal-year-button{min-width:44px;min-height:44px;align-items:center}
@@ -1162,7 +1254,7 @@ th{font-weight:550}
 .vault-panel h2{font-size:22px;line-height:1.25}
 .vault-panel p,.vault-panel small{color:#536960;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 .vault-panel label{display:grid;gap:7px;font-size:14px;font-weight:600}
-.vault-panel input[type=password]{width:100%;min-width:0;padding:12px;border:1px solid #bdccc6;border-radius:8px;font-size:16px;background:#fff;color:var(--ink)}
+.vault-panel input:is([type=password],[type=text]){width:100%;min-width:0;padding:12px;border:1px solid #bdccc6;border-radius:8px;font-size:16px;background:#fff;color:var(--ink)}
 .vault-panel .vault-check{display:flex;align-items:flex-start;gap:10px;font-weight:500;line-height:1.5}
 .vault-panel input[type=checkbox]{flex:none;width:18px;height:18px;accent-color:var(--green)}
 .vault-panel .vault-mark{display:flex;gap:8px;align-items:center;color:var(--green);font-size:15px;font-weight:700}
@@ -1171,6 +1263,10 @@ th{font-weight:550}
 .vault-panel [role=alert]:empty{display:none}
 .vault-panel .btn{height:auto;min-height:44px;white-space:normal}
 .vault-panel .link{justify-self:center}
+.vault-password{position:relative;display:block;min-width:0}
+.vault-panel .vault-password input{box-sizing:border-box;padding-right:48px}
+.vault-panel .vault-password .vault-toggle{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:6px;background:transparent;color:var(--green);cursor:pointer}
+.vault-panel .vault-toggle:focus-visible{outline:2px solid var(--green);outline-offset:-4px}
 .vault-panel :disabled{cursor:wait;opacity:.72}
 #account-strip .vault-lock{font-size:13px;display:inline-flex;gap:5px;align-items:center;color:var(--green)}
 #account-strip:has(.vault-lock){flex-wrap:wrap}
@@ -1189,6 +1285,8 @@ th{font-weight:550}
   <script>
 (() => {
   const english = {
+    "Cập nhật số dư": "Update balances",
+    "Lưu thay đổi": "Save changes",
     "Bảo mật đã thay đổi. Hãy tải lại trang và mở khóa.": "Security settings changed. Reload and unlock again.",
     "Phiên bản trên máy chủ cũ hơn lần đồng bộ cuối. Đã dừng đồng bộ.": "The server returned an older revision. Sync paused.",
     "Tự động khóa sau 15 phút không hoạt động": "Locks automatically after 15 minutes of inactivity",
@@ -2398,11 +2496,13 @@ th{font-weight:550}
   function rangePicker(id,count,label){
     return `<label class="picker"><select id="${id}" aria-label="${label}">${[3,6,12].map(n=>`<option value="${n}" ${n===count?'selected':''}>${t("{0} tháng", n)}</option>`).join('')}</select>${icon('down',15)}</label>`
   }
-  function linePlot({series,values,goal,title,hidden,color='#008360',gradient='fade'}){
+  function linePlot({series,values,goal,plan=[],comparison,title,hidden,color='#008360',gradient='fade'}){
     const count=series.length
     const valid=values.filter(n=>n!=null)
     if(!valid.length || hidden) return `<div class="placeholder">${hidden?t("Đã ẩn số liệu"):t("Chưa có dữ liệu trong khoảng này")}</div>`
-    const {ticks,y}=scale([...valid, ...(goal?[goal]:[]),...(!valid.length?[0]:[])])
+    if(valid.length===1&&!plan.length)return `<div class="placeholder single-period"><div>${monthText(series[values.indexOf(valid[0])].month)}
+      <strong>${money(valid[0])}</strong>${t("Cập nhật thêm một tháng để xem xu hướng.")}</div></div>`
+    const {ticks,y}=scale([...valid,...plan.filter(v=>v!=null),...(goal?[goal]:[])])
     const x=i=>i*100/(count-1)
     const lines=segments(values,i=>x(i)*6,y)
     let tickLabels=ticks.map(v=>compact(v,3))
@@ -2421,12 +2521,12 @@ th{font-weight:550}
       <svg class="area" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="${gradient}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".27"/><stop offset="100%" stop-color="${color}" stop-opacity=".015"/></linearGradient></defs>
         ${lines.map(line=>`<path d="${path(line)} L${line.at(-1)[0]} 100 H${line[0][0]}Z" fill="url(#${gradient})"/><path d="${path(line)}" stroke="${color}" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>`).join('')}
+        ${plan.length?`<polyline points="${plan.map((v,i)=>v==null?'':`${x(i)*6},${y(v)}`).filter(Boolean).join(' ')}" fill="none" stroke="#5269a5" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>`:''}
       </svg>
       ${labels}
-      ${valid.length===1?`<span class="one-month">${t("Cập nhật thêm một tháng để xem xu hướng.")}</span>`:''}
       ${series.map((s,i)=>{
         const v=values[i], value=v==null?t("Chưa cập nhật"):money(v)
-        return `<button class="hit ${i===count-1?'last':''}" style="left:${x(i)}%;--pos:${v==null?50:y(v)}%;width:${90/count}%" aria-label="${monthText(s.month)}, ${title}, ${value}">
+        return `<button class="hit ${i===count-1?'last':''}" ${comparison?`data-plan-summary="${escape(comparison(i))}"`:''} style="left:${x(i)}%;--pos:${v==null?50:y(v)}%;width:${90/count}%" aria-label="${monthText(s.month)}, ${title}, ${value}">
           ${v!=null?'<i></i>':''}
           <span class="tip ${i<count*.3?'start':i>=count*.7?'end':''}">${monthText(s.month)}<strong>${value}</strong></span>
         </button>`
@@ -2436,16 +2536,39 @@ th{font-weight:550}
   function trend({data,month,count,hidden,metric='net',page,goalYear}){
     const metrics={net:t("Tài sản ròng"),assets:t("Tổng tài sản"),debt:t("Nợ phải trả")}
     const year=page==='goals'&&goalYear?goalYear:month.slice(0,4)
-    const series=page==='goals'?Model.series(data,year+'-12',12):Model.series(data,month,count)
-    const values=series.map(s=>s[metric])
+    const yearSeries=Model.series(data,year+'-12',12)
+    const startIndex=Math.max(0,Number(month.slice(5))-count)
+    const series=page==='goals'?yearSeries:yearSeries.slice(startIndex,startIndex+count)
+    const values=series.map(s=>page==='goals'||s.month<=month?s[metric]:null)
     const goal=metric==='net' && data.goals[year]
+    const first=yearSeries.findIndex(s=>s.net!=null&&(page==='goals'||s.month<=month))
+    const december=data.snapshots.find(s=>s.month===`${Number(year)-1}-12`)
+    const start=december?-1:first
+    const baseline=december?Model.totals(december).net:yearSeries[first]?.net
+    const planned=goal&&first>=0&&start<11?series.map(({month})=>{
+      const i=Number(month.slice(5))-1
+      return month.slice(0,4)!==year||i<start?null:Math.round(baseline+(goal-baseline)*(i-start)/(11-start))
+    }):[]
+    const plan=planned.some(v=>v!=null)?planned:[]
+    const latest=values.findLastIndex((v,i)=>v!=null&&plan[i]!=null)
+    const en=language==='en'
+    const comparison=i=>{
+      const date=monthText(series[i].month)
+      if(values[i]==null||plan[i]==null)return `${date} · ${en?'No data to compare':'Chưa có dữ liệu để so sánh'}`
+      const gap=values[i]-plan[i]
+      if(gap===0)return `${date} · ${en?'On plan':'Đúng kế hoạch'}`
+      const label=gap>0?(en?'Ahead of plan by':'Vượt kế hoạch'):(en?'Behind plan by':'Chậm hơn kế hoạch')
+      return `${date} · ${label} ${money(Math.abs(gap))}`
+    }
     return `<section class="panel trend"><div class="panel-head"><h2>${t("Biến động tài sản")}</h2>
       ${page==='goals'?'':`<div class="period" role="group" aria-label="${t("Khoảng thời gian")}">${[3,6,12].map(n=>`<button data-action="duration" data-key="${n}" aria-pressed="${n===count}" aria-label="${t("{0} tháng", n)}">${n}${language==='en'?'M':'T'}</button>`).join('')}</div>`}</div>
       <div class="legend">
       ${page==='goals'?`<span class="metric"><i></i>${t("Tài sản ròng")}</span>`:
         `<label class="metric"><i></i><select id="metric" aria-label="${t("Chỉ số biểu đồ")}">${Object.entries(metrics).map(([k,n])=>`<option value="${k}" ${metric===k?'selected':''}>${n}</option>`).join('')}</select>${icon('down',14)}</label>`}
-      ${goal?`<span><b></b>${t("Mục tiêu{0}", hidden?'':' '+compact(goal)+' ₫')}</span>`:''}</div>
-      ${linePlot({series,values,goal,title:metrics[metric],hidden})}</section>`
+      ${goal?`<span><b></b>${t("Mục tiêu{0}", hidden?'':' '+compact(goal)+' ₫')}</span>`:''}
+      ${plan.length&&!hidden?`<span><b style="border-color:#5269a5"></b>${en?'Plan':'Kế hoạch'}</span>`:''}</div>
+      ${linePlot({series,values,goal,plan,comparison:latest>=0?comparison:null,title:metrics[metric],hidden})}
+      ${latest>=0&&!hidden?`<p data-plan-status>${comparison(latest)}</p>`:''}</section>`
   }
   const dot = color=>`<i class="dot" style="background:${color}"></i>`
   function allocation({snapshot,hidden}){
@@ -2488,7 +2611,7 @@ th{font-weight:550}
         return value?`<i style="height:${height}%;background:${categories[k].color}"></i>`:''
       }).join(''):`<span class="bar-zero">${s.assets===null?'–':'0'}</span>`
       return `<button class="stack-column" data-month="${s.month}" aria-pressed="${s.month===active}" aria-label="${monthText(s.month)}, ${label}">
-        <span class="stack">${stack}</span><span class="stack-label">T${+s.month.slice(-2)}</span></button>`
+        <span class="stack">${stack}</span><span class="stack-label">${language==='en'?'':'T'}${+s.month.slice(-2)}</span></button>`
     }).join('')
     const panels=series.map(s=>`<div data-breakdown="${s.month}" ${s.month===active?'':'hidden'}>
       <div class="month-total"><span>${monthText(s.month)}</span><strong>${s.assets==null?t("Chưa cập nhật"):money(s.assets)}</strong></div>
@@ -2548,12 +2671,11 @@ th{font-weight:550}
         <button type="button" class="icon-btn app-language" data-action="language"
           aria-label="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}"
           title="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}">${FinoraLocale.language==='en'?'EN':'VI'}</button>
-        <button class="icon-btn" data-action="hide" aria-label="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}" title="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}">${icon(hidden?'hidden':'eye')}</button>
         <button class="data-menu" aria-label="${language==='en'?'Settings':'Cài đặt'}" data-action="data">${icon('settings',17)}<span>${language==='en'?'Settings':'Cài đặt'}</span>${icon('down',15)}</button>
       </div></div>`
   }
   function heading({page,month,snapshot,data,goalYear=month.slice(0,4)}){
-    const label=snapshot&&month<PFM.now?t("Sửa số dư"):t("Cập nhật tài sản")
+    const label=snapshot&&month<PFM.now?t("Sửa số dư"):t("Cập nhật số dư")
     const edit=page==='history'?data.snapshots.length>0:page!=='goals'&&snapshot
     return `<div class="heading"><h1>${pageTitles[page]}</h1>
       <div class="toolbar">
@@ -2609,7 +2731,8 @@ th{font-weight:550}
       <div class="panel ledger">
         <div class="networth">
           <div class="ledger-title">${t("Tài sản ròng")}</div>
-          <strong class="sum ${money(curr.net).length>16?'wide':''}">${sumText(curr.net,hidden)}</strong>
+          <small class="net-formula">${t("Tổng tài sản")} − ${t("Nợ phải trả")}</small>
+          <strong class="sum ${!hidden&&money(curr.net).length>16?'wide':''}">${sumText(curr.net,hidden)}</strong>
           <div class="change-line">${hidden?t("Đã ẩn số liệu"):!snapshot?t("Chưa cập nhật"):!prev?t("Tháng đầu tiên được ghi nhận"):`${movement(curr.net,last.net)}<span>${t("so với {0}", period)}</span>`}</div>
         </div>
         <div class="ledger-side">${detail('assets',t("Tổng tài sản"))}${detail('debt',t("Nợ phải trả"))}</div>
@@ -2655,22 +2778,35 @@ th{font-weight:550}
   const formatMonth = month => language==='en' ? PFM.monthText(month) : month.slice(5) + '/' + month.slice(0, 4);
   const validMonth = month => /^\d{4}-(0[1-9]|1[0-2])$/.test(month) &&
     month >= firstMonth && month <= lastMonth;
+  const localized = (vi, en) => language === 'en' ? en : vi;
+  const nameExamples = {
+    bank: localized('Tiết kiệm Vietcombank', 'Vietcombank savings'),
+    stock: localized('Cổ phiếu FPT', 'FPT shares'),
+    gold: localized('Vàng SJC', 'SJC gold'),
+    fund: localized('Quỹ VCBF', 'VCBF fund'),
+    cash: localized('Tiền trong ví', 'Cash on hand'),
+    loan: localized('Cho bạn vay', 'Personal loan to a friend'),
+    property: localized('Căn hộ đang ở', 'Primary residence'),
+    other: localized('Tiền đặt cọc', 'Rental deposit'),
+    debt: localized('Dư nợ thẻ tín dụng', 'Credit card balance')
+  };
 
-  function newItem() {
+  function newItem(category = 'cash') {
     const id = crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-    return { id, name: '', category: 'cash', value: '' };
+    return { id, name: '', category, value: '' };
   }
 
   globalThis.openEditor = function openEditor({ data, month, onSave, onStart, focusItem, draftScope, revision }) {
     const { escape, categories, icon, money } = globalThis.PFM;
     const { previous, totals, shiftMonth } = globalThis.Model;
+    const categoryLabel = key => key === 'loan' ? localized('Cho vay', 'Loans receivable') : categories[key].label;
     const modal = document.createElement('dialog');
     modal.className = 'ed-modal';
     modal.setAttribute('aria-labelledby', 'ed-title');
     modal.innerHTML = `
       <form class="ed-form" novalidate autocomplete="off">
         <header class="ed-header">
-          <h2 id="ed-title">${t("Cập nhật tài sản")}</h2>
+          <h2 id="ed-title">${t('Cập nhật số dư')}</h2>
           ${data.demo ? `<span class="ed-badge">${t("Dữ liệu mẫu")}</span>` : ''}
           <button type="button" class="ed-icon ed-close" aria-label="${t("Đóng")}">${icon('x')}</button>
         </header>
@@ -2684,7 +2820,7 @@ th{font-weight:550}
             <button type="button" class="ed-icon ed-next" aria-label="${t("Tháng sau")}">${icon('chevron-right', 17)}</button>
           </div>
           <span class="ed-hint" aria-live="polite"></span>
-          <button type="button" class="link ed-empty" hidden>${language==='en'?'Start with an empty list':'Nhập danh sách mới'}</button>
+          <button type="button" class="link ed-empty" hidden>${localized('Bắt đầu với danh sách trống', 'Start with an empty list')}</button>
           <button type="button" class="ed-review" hidden></button>
         </div>
         <div class="ed-scroll">
@@ -2693,9 +2829,11 @@ th{font-weight:550}
           </div>
           <div class="ed-rows"></div>
           <div class="ed-actions">
-            <button type="button" class="ed-add">${t("{0} Thêm khoản", icon('plus', 17))}</button>
+            <button type="button" class="ed-add">${icon('plus', 17)}${localized('Thêm tài sản', 'Add asset')}</button>
+            <button type="button" class="ed-add-debt">${icon('plus', 17)}${localized('Thêm khoản nợ', 'Add debt')}</button>
             <button type="button" class="ed-undo" hidden>${t("Hoàn tác xóa")}</button>
           </div>
+          <p class="ed-debt-hint" id="ed-debt-hint">${localized('Nhập số tiền còn nợ bằng số dương.', 'Enter the amount still owed as a positive number.')}</p>
         </div>
         <div class="ed-error" role="alert"></div>
         <div class="ed-totals">
@@ -2707,7 +2845,7 @@ th{font-weight:550}
           <span class="ed-draft-status" role="status"></span>
           ${data.demo && onStart ? `<button type="button" class="ed-start">${t("Thoát chế độ mẫu")}</button>` : ''}
           <button type="button" class="ed-button ed-cancel">${t("Hủy")}</button>
-          <button type="submit" class="ed-button ed-primary ed-save">${t("{0} Lưu cập nhật", icon('check', 18))}</button>
+          <button type="submit" class="ed-button ed-primary ed-save">${icon('check', 18)}${t('Lưu thay đổi')}</button>
         </footer>
       </form>
       <dialog class="ed-confirm" aria-labelledby="ed-question">
@@ -2737,6 +2875,8 @@ th{font-weight:550}
     const prompt = find('.ed-draft');
     const status = find('.ed-draft-status');
     const review = find('.ed-review');
+    const startEmpty = find('.ed-empty');
+    const hint = find('.ed-hint');
     const draftStore = draftScope && LocalPFM.drafts(draftScope);
     const form = find('.ed-form');
     let pendingDraft = Promise.resolve();
@@ -2748,22 +2888,37 @@ th{font-weight:550}
       row.className = item.name ? 'ed-row' : 'ed-row expanded';
       row.dataset.id = item.id;
       row.dataset.initial = item.value;
+      if (item.reviewed === true) row.dataset.reviewed = 'true';
       row.innerHTML = `
         <span class="ed-read-name"></span>
         <span class="ed-read-group"></span>
-        <input class="ed-name" type="text" aria-label="${t("Tên khoản")}" maxlength="100" placeholder="${language==='en'?'Name, e.g. Cash on hand':'Tên khoản, ví dụ Tiền trong ví'}">
-        <label class="ed-category">
-          <span class="ed-symbol" aria-hidden="true"></span>
-          <select aria-label="${t("Nhóm tài sản")}">
-            ${Object.entries(categories).map(([key, category]) =>
-              `<option value="${key}">${escape(category.label)}</option>`).join('')}
-          </select>
-          <span class="ed-arrow" aria-hidden="true">${icon('chevron-right', 15)}</span>
+        <label class="ed-name-field">
+          <span class="ed-field-label">${t('Tên khoản')}</span>
+          <input class="ed-name" type="text" maxlength="100">
         </label>
-        <input class="ed-value" type="text" inputmode="numeric" aria-label="${t("Giá trị (đồng)")}" placeholder="${language==='en'?'Amount (VND)':'Số dư (₫)'}">
-        <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="${t("Sửa tên và nhóm")}" title="${t("Sửa tên và nhóm")}">${icon('pen', 16)}</button>
-        <button type="button" class="ed-icon ed-remove" title="${t("Xóa khoản")}" aria-label="${t("Xóa khoản")}">${icon('trash', 17)}</button></div>
-        <div class="ed-comparison"></div>`;
+        <label class="ed-category">
+          <span class="ed-field-label">${t('Nhóm')}</span>
+          <span class="ed-category-control">
+            <span class="ed-symbol" aria-hidden="true"></span>
+            <select aria-label="${t('Nhóm')}">
+              ${Object.keys(categories).map(key =>
+                `<option value="${key}">${escape(categoryLabel(key))}</option>`).join('')}
+            </select>
+            <span class="ed-arrow" aria-hidden="true">${icon('chevron-right', 15)}</span>
+          </span>
+        </label>
+        <label class="ed-value-field">
+          <span class="ed-field-label"></span>
+          <input class="ed-value" type="text" inputmode="numeric" placeholder="0">
+        </label>
+        <div class="ed-tools">
+          <button type="button" class="ed-modify"></button>
+          <button type="button" class="ed-icon ed-remove" title="${t('Xóa khoản')}" aria-label="${t('Xóa khoản')}">${icon('trash', 17)}</button>
+        </div>
+        <div class="ed-row-status">
+          <div class="ed-comparison"></div>
+          <button type="button" class="ed-check-balance" hidden></button>
+        </div>`;
       row.querySelector('.ed-name').value = item.name;
       row.querySelector('select').value = item.category;
       row.querySelector('.ed-value').value = NumericInput.display(item.value);
@@ -2773,16 +2928,24 @@ th{font-weight:550}
       return row;
     }
     function refreshRow(row){
-      const name=row.querySelector('.ed-name').value.trim();
-      const category=categories[row.querySelector('select').value];
+      const nameInput=row.querySelector('.ed-name');
+      const name=nameInput.value.trim();
+      const key=row.querySelector('select').value;
+      const category=categories[key];
       const expanded=row.classList.contains('expanded');
-      row.querySelector('.ed-value').setAttribute('aria-label',name?(t("Số dư")+" ")+name:t("Giá trị (đồng)"));
+      const value = row.querySelector('.ed-value');
+      const label = key === 'debt' ? localized('Còn nợ (₫)', 'Amount owed (VND)') : t('Số dư (₫)');
+      row.querySelector('.ed-value-field .ed-field-label').textContent = label;
+      value.setAttribute('aria-label', name ? `${label} · ${name}` : label);
+      if (key === 'debt') value.setAttribute('aria-describedby', 'ed-debt-hint');
+      else value.removeAttribute('aria-describedby');
+      nameInput.placeholder = localized('Ví dụ: ', 'e.g. ') + nameExamples[key];
       row.querySelector('.ed-read-name').textContent=name;
-      row.querySelector('.ed-read-group').innerHTML=icon(category.icon,16)+escape(category.label);
+      row.querySelector('.ed-read-group').innerHTML=icon(category.icon,16)+escape(categoryLabel(key));
       const edit=row.querySelector('.ed-modify');
-      edit.innerHTML=icon(expanded?'check':'pen',16);
-      edit.title=expanded?'Xong':t("Sửa tên và nhóm");
-      edit.setAttribute('aria-label',edit.title+' '+name);
+      edit.innerHTML=icon(expanded?'check':'pen',16)+(expanded?localized('Xong', 'Done'):'');
+      edit.title=expanded?localized('Xong', 'Done'):t('Sửa tên và nhóm');
+      edit.setAttribute('aria-label', name ? `${edit.title} · ${name}` : edit.title);
       edit.setAttribute('aria-expanded',String(expanded));
     }
 
@@ -2815,6 +2978,7 @@ th{font-weight:550}
       return Array.from(rows.children, row => {
         const value = selector => row.querySelector(selector).value;
         const entry = {id:row.dataset.id, name:value('.ed-name'), category:value('select'), value:value('.ed-value')};
+        if (row.dataset.reviewed === 'true') entry.reviewed = true;
         if (row.querySelector('.ed-value').readOnly) {
           entry.pricing = {quantity:value('.holding-qty'), unitPrice:value('.holding-price'),
             unit:row.querySelector('.holding-unit')?.value || 'share'};
@@ -2925,24 +3089,49 @@ th{font-weight:550}
         label.textContent = prior ? changeLabel(value,before) : '';
         label.title = prior ? formatMonth(prior.month)+' · '+money(before) : '';
       }
+      const copying = source?.month !== month && !!source?.items.length;
       let unusual = 0;
+      let copied = 0;
+      let changedCopied = 0;
+      let unreviewed = 0;
       items.forEach((item,index) => {
         const row = rows.children[index];
         const before = balances.get(item.id);
         const changed = safe(item.value) && item.value !== before;
         const flag = changed && before > 0 && Math.abs(item.value-before) >= before*0.5;
+        const copiedBalance = copying && before !== undefined;
+        const canConfirm = copiedBalance && item.value === before;
+        const confirmed = canConfirm && row.dataset.reviewed === 'true';
+        if (copiedBalance) {
+          copied++;
+          if (changed) changedCopied++;
+          else if (!confirmed) unreviewed++;
+        }
         if (flag) unusual++;
         row.classList.toggle('is-changed',changed);
         row.classList.toggle('is-unusual',flag);
+        const check = row.querySelector('.ed-check-balance');
+        check.hidden = !canConfirm;
+        check.setAttribute('aria-pressed', String(confirmed));
+        check.textContent = confirmed ? localized('Đã xác nhận số dư', 'Balance confirmed') : localized('Xác nhận số dư', 'Confirm balance');
+        check.setAttribute('aria-label', `${check.textContent} · ${item.name}`);
         const note = row.querySelector('.ed-comparison');
         const label = before === undefined ? (prior ? t("Khoản mới") : '') :
           formatMonth(prior.month)+' · '+money(before)+'  →  '+changeLabel(item.value,before)+(flag?(" "+t("· Kiểm tra biến động ≥ 50%")):'');
         if (note.textContent !== label) note.textContent = label;
       });
+      const message = source?.month === month
+        ? (prior ? t('Đang sửa · So với tháng {0}', formatMonth(prior.month)) : t('Đang sửa số liệu đã lưu.'))
+        : copied
+          ? localized(`Số dư từ tháng ${formatMonth(source.month)}. ${changedCopied} đã sửa · ${unreviewed} chưa kiểm tra.`,
+              `Balances from ${formatMonth(source.month)}. ${changedCopied} changed · ${unreviewed} to review.`)
+          : localized('Nhập số dư của tháng này bằng VND.', 'Enter this month’s balances in VND.');
+      if (hint.textContent !== message) hint.textContent = message;
+      startEmpty.hidden = !copied;
       review.hidden = !unusual;
       review.textContent = (t("Kiểm tra")+" ")+unusual+(" "+t("khoản"));
       if (persist) writeDraft();
-      find('.ed-add').disabled = items.length >= 500;
+      find('.ed-add').disabled = find('.ed-add-debt').disabled = items.length >= 500;
       find('.ed-undo').hidden = !removed.length || items.length >= 500;
       error.textContent = '';
       return { items, assets, debts };
@@ -2957,21 +3146,6 @@ th{font-weight:550}
       prior = previous(data, month);
       balances = new Map(prior?.items.map(item=>[item.id,item.value]));
       source = data.snapshots.find(snapshot => snapshot.month === month) || prior || null;
-      find('.ed-hint').textContent = source?.month === month ?
-        (prior ? t("Đang sửa · So với tháng {0}", formatMonth(prior.month)) : t("Đang sửa số liệu đã lưu.")) :
-        source?.items.length ? (language==='en'?
-          `Using balances from ${formatMonth(source.month)}. Review them before saving this month.`:
-          `Đang dùng số dư từ tháng ${formatMonth(source.month)}. Kiểm tra và sửa trước khi lưu tháng này.`) :
-          (language==='en'?'Enter balances in VND. For debt, enter the amount still owed.':'Nhập số dư bằng VND. Với khoản nợ, nhập số tiền còn phải trả.');
-      const startEmpty=find('.ed-empty');
-      startEmpty.hidden=!(source?.items.length && source.month!==month);
-      startEmpty.onclick=()=>askBeforeDiscard(()=>{
-        removed.length=0;
-        rows.replaceChildren(makeRow(newItem()));
-        startEmpty.hidden=true;
-        find('.ed-hint').textContent=language==='en'?'Enter balances for this month.':'Nhập số dư của tháng này.';
-        updateTotals();
-      });
       removed.length = 0;
       rows.replaceChildren(...(source?.items ?? [newItem()]).map(makeRow));
       baseline = JSON.stringify(capture());
@@ -2980,17 +3154,17 @@ th{font-weight:550}
       offerDraft();
     }
 
-    async function askBeforeDiscard(proceed) {
+    async function askBeforeDiscard(proceed, {keepDraft = true} = {}) {
       if (form.inert) return;
       form.inert = true;
       await pendingDraft;
       form.inert = false;
       if (!modal.open || !modal.isConnected) return;
       if (JSON.stringify(capture()) === baseline) return proceed();
-      find('.ed-keep').hidden = !draftSaved;
-      confirm.querySelector('p').textContent = draftSaved
-        ? (FinoraLocale.language==='en'?'Reloading or closing this tab discards the draft.':'Nháp sẽ mất khi tải lại hoặc đóng tab.')
-        : t("Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.");
+      find('.ed-keep').hidden = !keepDraft || !draftSaved;
+      confirm.querySelector('p').textContent = !keepDraft ? t('Các chỉnh sửa của tháng này sẽ bị mất.')
+        : draftSaved ? localized('Nháp sẽ mất khi tải lại hoặc đóng tab.', 'Reloading or closing this tab discards the draft.')
+        : t('Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.');
       find('.ed-keep').onclick = () => {
         confirm.close();
         proceed();
@@ -3064,14 +3238,30 @@ th{font-weight:550}
       if (event.target === modal) requestClose();
     };
 
-    find('.ed-add').onclick = () => {
-      const row = makeRow(newItem());
+    startEmpty.onclick = () => askBeforeDiscard(() => {
+      removed.length = 0;
+      rows.replaceChildren();
+      updateTotals();
+      find('.ed-add').focus();
+    }, {keepDraft: false});
+    function addRow(category) {
+      const row = makeRow(newItem(category));
       rows.append(row);
       updateTotals();
       row.querySelector('.ed-name').focus();
       row.scrollIntoView({ block: 'nearest' });
-    };
+    }
+    find('.ed-add').onclick = () => addRow('cash');
+    find('.ed-add-debt').onclick = () => addRow('debt');
     rows.onclick = event => {
+      const check = event.target.closest('.ed-check-balance');
+      if (check) {
+        const row = check.closest('.ed-row');
+        if (row.dataset.reviewed === 'true') delete row.dataset.reviewed;
+        else row.dataset.reviewed = 'true';
+        updateTotals();
+        return;
+      }
       const mode=event.target.closest('[data-mode]');
       if(mode){
         const row=mode.closest('.ed-row');
@@ -3115,6 +3305,7 @@ th{font-weight:550}
         Holdings.configure(row);
         updateSymbol(row);
       }
+      if (target.matches('.ed-name, .ed-category select')) refreshRow(row);
       if(target.matches('.holding-price,.holding-qty,.holding-unit'))Holdings.drawTotal(row);
       if(target.matches('.ed-value'))
         target.classList.toggle('ed-changed',String(NumericInput.amount(target.value))!==row.dataset.initial);
@@ -3185,7 +3376,9 @@ th{font-weight:550}
 </script>
   <script>
 (() => {
-  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
+  const {t,language} = globalThis.FinoraLocale ?? require('./locale.js')
+  const tr=(vi,en)=>language==='en'?en:vi
+  const comparison=prev=>prev?t("so với {0}",prev.month.split('-').reverse().join('/')):t("Chưa có kỳ trước")
   const {categories,escape,icon,money,pct,monthText,compact} = PFM
   const {previous,totals,group,progress,change,shiftMonth} = Model
   const pages = {
@@ -3217,6 +3410,7 @@ th{font-weight:550}
     return `<section class="panel table-panel">
       <div class="panel-head"><h2>${t("Chi tiết tài sản")}</h2><a class="link" href="#assets">${t("Xem từng khoản {0}", icon('arrow',17))}</a></div>
       ${insight}
+      <p class="comparison-note">${t("Biến động")} · ${comparison(prev)}</p>
       <div class="table-scroll"><table><thead><tr><th>${t("Nhóm tài sản")}</th><th>${t("Giá trị")}</th><th>${t("Tỷ trọng")}</th><th>${t("Biến động")}</th><th>${t("Xu hướng 6 tháng")}</th><th></th></tr></thead>
       <tbody>${keys.map(k=>{
         const isDebt=k==='debt', value=groups[k], share=total?value/total*100:0
@@ -3237,6 +3431,7 @@ th{font-weight:550}
     return `<section class="panel table-panel"><div class="panel-head"><h2 id="asset-count" aria-live="polite">${t("{0} khoản", items.length)}</h2>
       <label class="picker"><select id="filter" aria-label="${t("Nhóm tài sản")}"><option value="">${t("Tất cả nhóm")}</option>
       ${Object.entries(categories).map(([k,c])=>`<option value="${k}" ${k===filter?'selected':''}>${c.label}</option>`).join('')}</select>${icon('down',15)}</label></div>
+      <p class="comparison-note">${t("Biến động")} · ${comparison(prev)}</p>
       <div class="table-scroll"><table><thead><tr><th>${t("Tên khoản")}</th><th>${t("Nhóm")}</th><th>${t("Giá trị")}</th><th>${t("Biến động")}</th><th></th></tr></thead><tbody>
       ${items.map(item=>`<tr data-name="${escape(item.name)}"><td class="name">${escape(item.name)}${item.pricing&&!hidden?`<small class="pricing-note">${escape(Holdings.description(item.pricing))}</small>`:''}</td><td>${categoryName(item.category)}</td><td><strong>${amount(item.value,hidden)}</strong></td>
         <td>${hidden||!prev?'—':delta(item.value,old.get(item.id)??0,item.category==='debt')}</td>
@@ -3246,16 +3441,40 @@ th{font-weight:550}
   function history(ctx){
     const {data,hidden}=ctx
     if(!data.snapshots.length) return Overview.empty(ctx)
+    const labels=[t("Tháng"),t("Tổng tài sản"),t("Nợ phải trả"),t("Tài sản ròng"),t("Biến động"),t("Thao tác")]
+    const years=new Map()
+    for(let i=data.snapshots.length-1;i>=0;i--){
+      const s=data.snapshots[i], year=s.month.slice(0,4)
+      if(!years.has(year))years.set(year,[])
+      years.get(year).push({...totals(s),month:s.month,prior:data.snapshots[i-1]})
+    }
     return `<section class="panel table-panel"><div class="panel-head"><h2>${t("{0} tháng đã lưu", data.snapshots.length)}</h2>
       <button class="link" data-action="month">${t("{0} Chọn tháng", icon('calendar',17))}</button></div>
-      <div class="table-scroll"><table><thead><tr><th>${t("Tháng")}</th><th>${t("Tổng tài sản")}</th><th>${t("Nợ phải trả")}</th><th>${t("Tài sản ròng")}</th><th>${t("Biến động")}</th><th>${t("Thao tác")}</th></tr></thead><tbody>
-      ${[...data.snapshots].reverse().map((s,i,all)=>{
-        const {assets,debt,net}=totals(s)
-        return `<tr><td><button class="link" data-action="open" data-key="${s.month}">${monthText(s.month)}</button></td>
-          <td>${amount(assets,hidden)}</td><td>${amount(debt,hidden)}</td><td><strong>${amount(net,hidden)}</strong></td>
-          <td>${hidden||!all[i+1]?'—':delta(net,totals(all[i+1]).net)}</td><td>
-          ${action('edit',t("Sửa"),'pen',`data-key="${s.month}"`)}${action('delete',t("Xóa tháng"),'trash',`data-key="${s.month}"`)}</td></tr>`
-      }).join('')}</tbody></table></div></section>`
+      ${[...years].map(([year,rows],index)=>{
+        const first=rows.at(-1), last=rows[0], change=last.net-first.net
+        return `<details class="year-section" ${index===0?'open':''}><summary class="history-year"><h3>${year} · ${t("{0} tháng đã lưu",rows.length)}</h3>
+          <span>${t("Tài sản ròng")} · ${monthText(last.month)} <strong>${amount(last.net,hidden)}</strong></span>
+          ${hidden||rows.length===1?'':`<span>${comparison(first)} <strong>${change>0?'+':''}${money(change)} ${delta(last.net,first.net)}</strong></span>`}</summary>
+          <div class="table-scroll"><table aria-label="${year}"><thead><tr>${labels.map(label=>`<th>${label}</th>`).join('')}</tr></thead><tbody>
+          ${rows.map(({month,assets,debt,net,prior})=>`<tr>
+            <td><button class="link" data-action="open" data-key="${month}">${monthText(month)}</button></td>
+            <td data-label="${labels[1]}">${amount(assets,hidden)}</td>
+            <td data-label="${labels[2]}">${amount(debt,hidden)}</td>
+            <td data-label="${labels[3]}"><strong>${amount(net,hidden)}</strong></td>
+            <td data-label="${labels[4]}">${hidden?'—':`<span class="history-change">${prior?delta(net,totals(prior).net):''}<small>${comparison(prior)}</small></span>`}</td>
+            <td><details class="month-actions" name="month-actions"><summary aria-label="${labels[5]} · ${monthText(month)}">${labels[5]}</summary>
+              <button data-action="edit" data-key="${month}">${icon('pen',16)}${t("Sửa")}</button>
+              <button data-action="delete" data-key="${month}">${icon('trash',16)}${t("Xóa tháng")}</button>
+            </details></td></tr>`).join('')}</tbody></table></div></details>`
+      }).join('')}</section>`
+  }
+  function goalPace(net,goal,month){
+    if(net===null||!goal||net>=goal)return ''
+    const remaining=12-Number(month.slice(-2))
+    if(!remaining)return `<p>${tr('Tháng 12 là kỳ cuối của năm.','December is the final month of the year.')}</p>`
+    const label=tr(`Tài sản ròng cần tăng bình quân mỗi tháng trong ${remaining} tháng còn lại`,
+      `Average monthly net worth increase needed over the remaining ${remaining} ${remaining===1?'month':'months'}`)
+    return `<div class="progress-text goal-pace"><span>${label}</span><strong>${money(Math.ceil((goal-net)/remaining))}</strong></div>`
   }
   function goals(ctx){
     const {data,month,snapshot,hidden}=ctx
@@ -3269,29 +3488,41 @@ th{font-weight:550}
       ${goal?`<strong class="balance">${amount(goal,hidden)}</strong></div>
       ${!yearSnapshot?`<p>${t("Cập nhật tài sản trong tháng để xem tiến độ.")}</p>`:hidden?'':`<div class="progress-text"><span>${t("Tài sản ròng")} · ${monthText(yearMonth)}</span><strong>${money(net)}</strong></div><div class="progress-text"><span>${t("Đã đạt")}</span><strong>${pct(ratio)}</strong></div>
       <div class="bar"><i style="width:${Math.max(0,Math.min(100,ratio))}%"></i></div>
-      <div class="progress-text">${net===goal?`<strong>${t("Đã đạt mục tiêu")}</strong>`:`<span>${net>goal?t("Vượt mục tiêu"):t("Còn thiếu")}</span><strong>${money(Math.abs(goal-net))}</strong>`}</div>`}`:
+      <div class="progress-text">${net===goal?`<strong>${t("Đã đạt mục tiêu")}</strong>`:`<span>${net>goal?t("Vượt mục tiêu"):t("Còn thiếu")}</span><strong>${money(Math.abs(goal-net))}</strong>`}</div>
+      ${goalPace(net,goal,yearMonth)}`}`:
       `</div><p>${t("Đặt giá trị tài sản ròng bạn muốn đạt được vào cuối năm.")}</p><button data-action="goal" data-key="${year}" class="btn primary">${t("Đặt mục tiêu")}</button>`}
       </section>`
     const rows=years.map(y=>{
       const last=data.snapshots.findLast(s=>s.month.startsWith(y))
+      const actual=last?totals(last).net:null
+      const actualLabel=tr('Tài sản ròng thực tế','Actual net worth')
       const selected=y===year
       return `<tr class="goal-year-row" data-action="goalYear" data-key="${y}" aria-selected="${selected}"><th scope="row"><button class="link goal-year-button" data-action="goalYear" data-key="${y}" aria-pressed="${selected}" aria-label="${t("Mục tiêu của năm đã chọn")} ${y}">${y}</button></th><td>${data.goals[y]?amount(data.goals[y],hidden):'—'}</td><td>${last?monthText(last.month):'—'}</td>
-      <td>${hidden||!last||!data.goals[y]?'—':pct(progress(totals(last).net,data.goals[y]))}</td>
+      <td data-label="${actualLabel}">${actual==null?'—':amount(actual,hidden)}</td>
+      <td>${hidden||!last||!data.goals[y]?'—':pct(progress(actual,data.goals[y]))}</td>
       <td>${data.goals[y]?action('goal',t("Chỉnh sửa"),'pen',`data-key="${y}"`):action('goal',t("Đặt mục tiêu"),'plus',`data-key="${y}"`)}${data.goals[y]?action('deleteGoal',t("Xóa mục tiêu"),'trash',`data-key="${y}"`):''}</td></tr>`
     })
-    return `<div class="panels">${Charts.trend({...ctx,metric:'net',goalYear:year})}${target}</div>${rows.length?`<section class="panel table-panel"><div class="panel-head"><h2>${t("Mục tiêu theo năm")}</h2></div><div class="table-scroll"><table><thead><tr><th>${t("Năm")}</th><th>${t("Mục tiêu")}</th><th>${t("Cập nhật gần nhất")}</th><th>${t("Tiến độ")}</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`:''}`
+    return `<div class="panels">${Charts.trend({...ctx,metric:'net',goalYear:year})}${target}</div>${rows.length?`<section class="panel table-panel"><div class="panel-head"><h2>${t("Mục tiêu theo năm")}</h2></div><div class="table-scroll"><table><thead><tr><th>${t("Năm")}</th><th>${t("Mục tiêu")}</th><th>${t("Cập nhật gần nhất")}</th><th>${tr('Tài sản ròng thực tế','Actual net worth')}</th><th>${t("Tiến độ")}</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`:''}`
   }
   function overview(ctx){
-    return !ctx.snapshot?Overview.empty(ctx):summary(ctx)+`<div class="panels">${Charts.trend(ctx)}${Charts.allocation(ctx)}</div>`+categoryTable(ctx)+Charts.monthly(ctx)
+    if(!ctx.snapshot)return Overview.empty(ctx)
+    return summary(ctx)+`<div class="panels">${Charts.trend(ctx)}${Charts.allocation(ctx)}</div>
+      <details class="report-details" open><summary class="panel">${tr("Chi tiết nhóm tài sản và phân bổ theo tháng","Category details and monthly allocation")}</summary>
+        ${categoryTable(ctx)}${Charts.monthly(ctx)}
+      </details>`
   }
-  function dataSettings({demo,account,status,backupTitle,passwordTitle}){
+  function dataSettings({demo,account,status,backupTitle,passwordTitle,hidden}){
     const tr=(vi,en)=>FinoraLocale.language==='en'?en:vi
     const item=(key,symbol,title,description='')=>`<button class="data-option" data-action="${key}">${icon(symbol,20)}<span><strong>${title}</strong>${description?`<small>${description}</small>`:''}</span></button>`
     const group=(title,items)=>`<section class="settings-group"><h3>${title}</h3>${items}</section>`
     return `<p>${demo?tr('Bạn đang xem dữ liệu mẫu.','You are viewing sample data.'):status}</p>
-      ${demo?'':group(tr('Tài khoản và bảo mật','Account and security'),
-        item('sync','lock',account?tr('Tài khoản','Account'):tr('Đăng nhập để lưu lâu dài','Sign in to keep data'))+
-        (passwordTitle?item('password','lock',passwordTitle):''))}
+      ${demo?'':group(tr('Tài khoản','Account'),
+        item('sync','lock',account?tr('Tài khoản và đăng xuất','Account and sign out'):tr('Đăng nhập để lưu lâu dài','Sign in to keep data'),
+          account?tr('Đăng xuất để rời tài khoản trên thiết bị này.','Sign out to leave this account on this device.'):'')
+        )}
+      ${!demo&&passwordTitle?group(tr('Bảo mật','Security'),
+        item('lockNow','lock',tr('Khóa Finora','Lock Finora'),tr('Cần mật khẩu để xem lại dữ liệu.','Require your password to view data again.'))+
+        item('password','lock',passwordTitle,tr('Sau khi đổi, hãy lưu mã khôi phục mới.','Save the new recovery code after changing your password.'))):''}
       ${group(tr('Sao lưu và khôi phục','Backup and restore'),
         item('backup','lock',backupTitle,tr('Tệp .finora có mật khẩu riêng','Password-protected .finora file'))+
         item('pickImport','upload',tr('Nhập từ tệp','Import from file'),'.finora, CSV, JSON')+
@@ -3300,9 +3531,12 @@ th{font-weight:550}
         item('csv','download',tr('Xuất bảng tính (.CSV)','Export spreadsheet (.CSV)'))+
         item('json','download',tr('Xuất dữ liệu nâng cao (.JSON)','Export advanced data (.JSON)'))+
         `<p>${tr('Tệp CSV và JSON không có mật khẩu. Ai có tệp đều có thể đọc số liệu.','CSV and JSON files have no password. Anyone with the file can read your figures.')}</p>`)}
-      ${group(tr('Trải nghiệm','Explore'),
+      ${group(tr('Tùy chọn','Preferences'),
+        item('language','settings',tr('Switch to English','Chuyển sang tiếng Việt')))}
+      ${group(tr('Trợ giúp','Help'),
+        item('guide','info',tr('Hướng dẫn sử dụng','Getting started'))+item('about','info',t('Giới thiệu & liên lạc'))+(
         demo?item('start','layers',t('Thoát chế độ mẫu'))+item('personal','plus',tr('Sao chép dữ liệu mẫu','Copy sample data')):
-        item('sample','layers',t('Xem dữ liệu mẫu'))+item('legacy','history',tr('Chuyển dữ liệu từ phiên bản cũ','Import from an earlier version')))}
+        item('sample','layers',t('Xem dữ liệu mẫu'))))}
       <input type="file" id="file" hidden accept=".finora,.json,.csv">`
   }
   globalThis.Views={pages,header,heading,overview,assets,history,goals,action,dataSettings}
@@ -4834,15 +5068,17 @@ THE SOFTWARE.
 
   // Use a separate modal above the editor or backup dialog. Never submit a
   // password to a URL, persist its value or leave it in a closed dialog.
-  function panel({title,html='',submit,run,buttons={},optional=false,step}){
+  function panel({title,html='',submit,run,buttons={},optional=false,step,enrolling=false}){
     return new Promise(resolve=>{
       const node=document.createElement('dialog')
       node.className='vault-panel'
       node.setAttribute('aria-labelledby','vault-title')
-      const stage=step?tr('Bước '+step+' / 2','Step '+step+' of 2'):''
+      const total=enrolling?3:2
+      const position=enrolling?step+1:step
+      const stage=step?tr('Bước '+position+' / '+total,'Step '+position+' of '+total):''
       node.innerHTML=`<form><div class="vault-mark">${icon('lock',18)} Finora
         ${step?`<span class="vault-stage">${stage}</span>`:''}</div>
-        ${step?`<div class="vault-progress" aria-hidden="true"><i></i><i class="${step===2?'complete':''}"></i></div>`:''}
+        ${step?`<div class="vault-progress" aria-hidden="true"><i></i>${enrolling?'<i></i>':''}<i class="${step===2?'complete':''}"></i></div>`:''}
         <h2 id="vault-title">${title}</h2><fieldset>${html}
         <button class="btn primary" id="vault-submit">${submit}</button>
         ${Object.entries(buttons).map(([id,label])=>action(id,label)).join('')}
@@ -4850,6 +5086,34 @@ THE SOFTWARE.
       document.body.append(node)
       const form=node.querySelector('form'),group=form.querySelector('fieldset')
       const error=form.querySelector('[role=alert]')
+      for(const input of group.querySelectorAll('input[type=password]')){
+        const toggle=document.createElement('button')
+        toggle.type='button'
+        toggle.className='link vault-toggle'
+        const updateToggle=()=>{
+          const hidden=input.type==='password'
+          toggle.innerHTML=icon(hidden?'eye':'hidden',20)
+          toggle.setAttribute('aria-label',hidden?tr('Hiện mật khẩu','Show password'):tr('Ẩn mật khẩu','Hide password'))
+        }
+        updateToggle()
+        toggle.setAttribute('aria-controls',input.id)
+        toggle.onclick=()=>{
+          input.type=input.type==='password'?'text':'password'
+          updateToggle()
+        }
+        const wrapper=document.createElement('span')
+        wrapper.className='vault-password'
+        input.replaceWith(wrapper)
+        wrapper.append(input,toggle)
+      }
+      const download=node.querySelector('#vault-download')
+      if(download)download.onclick=()=>{
+        const link=document.createElement('a')
+        link.download='Finora-recovery.txt'
+        link.href=URL.createObjectURL(new Blob([node.querySelector('.vault-code').textContent],{type:'text/plain'}))
+        link.click()
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      }
       const copy=node.querySelector('#vault-copy')
       if(copy)copy.onclick=async()=>{
         const code=node.querySelector('.vault-code')
@@ -4910,30 +5174,30 @@ THE SOFTWARE.
       throw Error(tr('Dùng từ 7 đến 1.024 ký tự.','Use 7 to 1,024 characters.'))
     return value
   }
-  async function showCode(result,save,optional){
-    return panel({title:tr('Lưu mã khôi phục Finora','Save your Finora recovery code'),optional,step:2,
+  async function showCode(result,save,optional,enrolling=false){
+    return panel({title:tr('Lưu mã khôi phục Finora','Save your Finora recovery code'),optional,step:2,enrolling,
       html:`<p>${tr('Mã chỉ hiện một lần. Hãy ghi lại và cất riêng với mật khẩu. Bạn cần mã này để đặt lại mật khẩu Finora.','This code appears only once. Save it separately from your password. You’ll need it to reset your Finora password.')}</p>
       <div class="vault-copy-group"><div class="vault-code" dir="ltr">${escape(result.recovery)}</div>
-        ${action('copy',tr('Sao chép mã','Copy code'))}
+        ${action('copy',tr('Sao chép mã','Copy code'))} ${action('download',tr('Tải mã xuống','Download code'))}
         <small id="vault-copy-status" role="status"></small></div>
-      <p class="vault-notice">${tr('Nếu mất cả mật khẩu và mã này, bạn sẽ không thể mở lại hồ sơ bằng Google.','If you lose both your password and this code, Google sign-in cannot restore access.')}</p>
+      <p class="vault-notice">${tr('Nếu mất cả mật khẩu và mã này, bạn sẽ không thể mở lại dữ liệu bằng Google.','If you lose both your password and this code, Google sign-in cannot restore access.')}</p>
       ${check(tr('Tôi đã lưu mã khôi phục.','I saved my recovery code.'))}`,
       submit:tr('Xác nhận và lưu mật khẩu','Confirm and save password'),
       run:async()=>{await save(result.box);return result.box}})
   }
   const setup=tr('Tạo mật khẩu Finora','Create a Finora password')
   async function enroll(id,info,save,optional=false){
-    const result=await panel({title:setup,step:1,optional,html:`${info}${passwordFields()}${optional?'':exit}`,
+    const result=await panel({title:setup,step:1,enrolling:true,optional,html:`${info}${passwordFields()}${optional?'':exit}`,
       submit:tr('Tiếp tục để nhận mã khôi phục','Continue to recovery code'),
       run:get=>vault.create(id,password(get))})
-    if(result)return showCode(result,save,optional)
+    if(result)return showCode(result,save,optional,true)
   }
 
   async function unlock(id,header,label,verify,save,changing=false){
     let recover=false,failures=0
     for(;;){
       const reset=changing||recover
-      const result=await panel({title:recover?tr('Đặt lại mật khẩu Finora','Reset Finora password'):changing?change:tr('Mở hồ sơ Finora','Unlock your Finora profile'),
+      const result=await panel({title:recover?tr('Đặt lại mật khẩu Finora','Reset Finora password'):changing?change:tr('Mở dữ liệu Finora','Unlock Finora data'),
         optional:changing,step:reset?1:null,
         html:`<p class="vault-identity">${escape(label)}</p>
           ${reset?'':`<p>${tr('Bạn đã đăng nhập Google. Nhập mật khẩu riêng của Finora để xem dữ liệu đã mã hóa.','You’re signed in with Google. Enter your separate Finora password to open your encrypted data.')}</p>`}
@@ -4992,7 +5256,7 @@ THE SOFTWARE.
     }
     box??=header?await unlock(id,header,label,verify,save,changing):
       await enroll(id,`<p class="vault-identity">${icon('check',16)} ${escape(label)}</p>
-        <p>${tr('Google xác nhận tài khoản của bạn. Hãy tạo mật khẩu riêng để mã hóa và mở hồ sơ Finora. Không nhập mật khẩu Google.','Google verifies your account. Create a separate password to encrypt and open your Finora profile. Do not enter your Google password.')}</p>`,save)
+        <p>${tr('Google xác nhận tài khoản của bạn. Hãy tạo mật khẩu riêng để mã hóa và mở dữ liệu Finora. Không nhập mật khẩu Google.','Google verifies your account. Create a separate password to encrypt and open your Finora profile. Do not enter your Google password.')}</p>`,save)
     if(!box)return null
     if(changing)return lock()
     if(closing||discarded)return null
@@ -5020,7 +5284,7 @@ THE SOFTWARE.
   }
 
   const backupId='finora:portable-backup'
-  const backupTitle=tr('Tải bản sao lưu có mật khẩu','Download a password-protected backup')
+  const backupTitle=tr('Sao lưu dữ liệu','Back up data')
   const purpose=box=>'backup:'+JSON.stringify(box.envelope)
   async function backup(data,download,name){
     await panel({title:backupTitle,optional:true,submit:tr('Tải tệp .finora','Download .finora file'),
@@ -5534,13 +5798,26 @@ THE SOFTWARE.
     let demoMode=false, busy=false, checking=false
     const guestLabel=tr('Lưu tạm tối đa 24 giờ · Giữ tab mở','Temporary storage up to 24h · Keep this tab open')
     const action=session?tr('Tải lại','Reload'):tr('Đăng nhập để lưu lâu dài','Sign in to keep data')
+    let lastSaved=''
+    function saved(){
+      lastSaved=new Date().toLocaleTimeString(language==='en'?'en-US':'vi-VN',{hour:'2-digit',minute:'2-digit'})
+    }
+    function expired(){
+      try{sessionStorage.setItem('finora.session-ended','1')}catch{}
+      VaultUI.lock(false)
+    }
     function status(){
-      if(!navigator.onLine)return tr('Mất mạng · chưa thể lưu','Offline · saving unavailable')
-      if(demoMode)return tr('Dữ liệu mẫu','Sample data')
-      return session?tr('Đã mã hóa trên trình duyệt','Encrypted in browser'):guestLabel
+      if(!navigator.onLine&&!demoMode)return tr('Mất mạng · chưa thể lưu','Offline · saving unavailable')
+      if(demoMode)return tr('Dữ liệu mẫu · Thay đổi chỉ ở bản mẫu','Sample data · Changes stay in the sample')
+      if(session)return lastSaved?tr('Đã lưu lúc ','Saved at ')+lastSaved:tr('Đã mã hóa trên trình duyệt','Encrypted in browser')
+      const remaining=LocalPFM.meta().expiresAt-Date.now()
+      if(remaining<=0)return tr('Đã hết hạn · Hãy sao lưu dữ liệu đang mở','Trial expired · Back up your open data')
+      if(remaining<=3600000)return tr('Sắp hết hạn · Còn ','Trial ends in ')+Math.ceil(remaining/60000)+tr(' phút',' min')
+      return guestLabel
     }
     function changed(){
       strip.querySelector('#cloud-state').textContent=status()
+      strip.querySelector('.identity strong').textContent=demoMode?tr('Đang xem mẫu','Preview'):session?.email||tr('Đang dùng thử','Trying Finora')
     }
     function demo(active){
       demoMode=active
@@ -5550,6 +5827,16 @@ THE SOFTWARE.
       changed()
     }
     async function login(){
+      if(LocalPFM.meta().expiresAt<=Date.now()){
+        dialog(tr('Đã hết hạn dùng thử','Trial expired'),`<p>${tr('Hãy tải bản sao lưu trước khi rời trang. Sau khi đăng nhập, bạn có thể nhập lại tệp này.','Download a backup before leaving. You can import it after signing in.')}</p>
+          <button class="btn primary" data-action="backup">${VaultUI.backupTitle}</button>
+          <button class="btn" id="continue-login">${tr('Đã sao lưu, tiếp tục đăng nhập','I have a backup, continue signing in')}</button>`)
+        find('continue-login').onclick=()=>connect().catch(e=>failure(e.message))
+        return
+      }
+      await connect()
+    }
+    async function connect(){
       if(!await CloudPFM.configured())return failure(t('Máy chủ chưa bật đăng nhập Google.'))
       await CloudPFM.signIn()
     }
@@ -5563,7 +5850,8 @@ THE SOFTWARE.
       if(demoMode)return dialog(t('Chế độ mẫu'),'<button class="btn" data-action="start">'+t('Thoát chế độ mẫu')+'</button>')
       if(blocked()||busy)return
       if(!session){
-        dialog(tr('Phiên khách','Guest session'),`<p>${tr('Dữ liệu được mã hóa trước khi lưu tạm trên máy chủ tối đa 24 giờ. Đóng tab có thể làm mất khóa. Đăng nhập trong tab này để lưu lâu dài.','Data is encrypted before temporary storage on the server for up to 24 hours. Closing this tab can lose the key. Sign in here to keep your data.')}</p>
+        dialog(tr('Chế độ dùng thử','Trial mode'),`<p>${tr('Dữ liệu được mã hóa trước khi lưu tạm trên máy chủ tối đa 24 giờ. Đóng tab có thể làm mất khóa. Đăng nhập trong tab này để lưu lâu dài.','Data is encrypted before temporary storage on the server for up to 24 hours. Closing this tab can lose the key. Sign in here to keep your data.')}</p>
+          <p>${tr('Tài khoản mới có 3 bước. Đăng nhập Google, tạo mật khẩu Finora rồi lưu mã khôi phục. Sau đó, xác nhận chuyển dữ liệu dùng thử.','New accounts take three steps. Sign in with Google, create a Finora password and save your recovery code. Then confirm your trial data transfer.')}</p>
           <button class="btn primary" id="connect">${t('Tiếp tục với Google')}</button>`)
         find('connect').onclick=()=>manual().catch(e=>failure(e.message))
         return
@@ -5572,13 +5860,13 @@ THE SOFTWARE.
       try{guest=await LocalPFM.guest()}catch(e){error=e}
       const hasGuest=guest?.data&&(guest.data.snapshots.length||Object.keys(guest.data.goals).length)
       if(afterLogin&&!hasGuest&&!error)return
-      if(afterLogin&&popup.open)return
+      if(afterLogin&&(popup.open||demoMode))return
       dialog(tr('Tài khoản','Account'),`<p>${escape(session.email)}</p>
         ${error?'<p>'+escape(error.message)+'</p>':''}
-        ${hasGuest?`<p>${tr('Phiên khách có','Guest session contains')} ${t('{0} tháng, {1} mục tiêu',guest.data.snapshots.length,Object.keys(guest.data.goals).length)}. ${tr('Xem trước khi chuyển. Sau khi lưu thành công, phiên khách sẽ kết thúc.','Review before transferring. Saving ends this guest session.')}</p>
+        ${hasGuest?`<p>${tr('Dữ liệu dùng thử gồm','Trial data contains')} ${t('{0} tháng, {1} mục tiêu',guest.data.snapshots.length,Object.keys(guest.data.goals).length)}. ${tr('Xem trước khi chuyển. Sau khi lưu thành công, phiên khách sẽ kết thúc.','Review before transferring. Saving ends this guest session.')}</p>
           <button class="btn primary" id="move-guest">${t('Chuyển dữ liệu khách vào tài khoản')}</button>`:''}
         <div class="popup-foot"><button class="btn" id="disconnect">${t('Đăng xuất')}</button></div>`)
-      if(hasGuest)find('move-guest').onclick=()=>importProfile(guest.data,tr('Phiên khách','Guest session'),guest)
+      if(hasGuest)find('move-guest').onclick=()=>importProfile(guest.data,tr('Chế độ dùng thử','Trial mode'),guest)
       find('disconnect').onclick=async()=>{
         try{await CloudPFM.signOut();VaultUI.lock()}
         catch(e){failure(e.message)}
@@ -5589,7 +5877,7 @@ THE SOFTWARE.
       checking=true
       try{
         const current=await CloudPFM.session()
-        if(current?.userId!==session.userId||current.unlockKey!==session.unlockKey)VaultUI.lock(false)
+        if(current?.userId!==session.userId||current.unlockKey!==session.unlockKey)expired()
       }
       catch{changed()}
       finally{checking=false}
@@ -5602,6 +5890,13 @@ THE SOFTWARE.
       window.addEventListener('offline',changed)
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})
       if(session)setInterval(check,60000)
+      else setInterval(changed,30000)
+      try{
+        if(sessionStorage.getItem('finora.session-ended')){
+          sessionStorage.removeItem('finora.session-ended')
+          failure(tr('Phiên đăng nhập đã thay đổi. Hãy đăng nhập lại để tiếp tục.','Your session changed. Sign in again to continue.'))
+        }
+      }catch{}
       const url=new URL(location.href)
       const callback=url.searchParams.get('connect')
       if(callback){
@@ -5611,7 +5906,7 @@ THE SOFTWARE.
       }
       if(session)menu(true).catch(e=>failure(e.message))
     }
-    return {manual,menu,start,demo,changed,status,busy:()=>busy}
+    return {manual,menu,start,demo,changed,status,saved,expired,busy:()=>busy}
   }
 })()
 
@@ -5674,9 +5969,9 @@ THE SOFTWARE.
     const plan=planImport(data,next,loadError)
     const last=next.snapshots.at(-1)
     const tr=(vi,en)=>FinoraLocale.language==='en'?en:vi
-    const target=session?(t("tài khoản")+" ")+escape(session.email):tr("khách tạm thời","temporary guest")
+    const target=session?(t("tài khoản")+" ")+escape(session.email):tr("dữ liệu dùng thử","temporary guest")
     const warning=session?tr(" Thao tác ghi trực tiếp vào tài khoản."," This writes to your account."):''
-    const safety=session?tr("Bản trước được lưu trong lịch sử máy chủ.","The previous version stays in server history."):tr("Phiên khách không có lịch sử phục hồi.","Guest sessions have no recovery history.")
+    const safety=session?tr("Bản trước được lưu trong lịch sử máy chủ.","The previous version stays in server history."):tr("Chế độ dùng thử không có lịch sử khôi phục.","Guest sessions have no recovery history.")
     const removed=data.snapshots.filter(s=>!next.snapshots.some(item=>item.month===s.month)).length
     const removedGoals=Object.keys(data.goals).filter(y=>!Object.hasOwn(next.goals,y)).length
     const impact=tr('Số tháng và mục tiêu bị xóa','Months and goals removed')+' · '+removed+' / '+removedGoals
@@ -5784,9 +6079,7 @@ THE SOFTWARE.
   const guideKey='finora.guide.'+profileScope
   let guide=true
   try{guide=localStorage.getItem(guideKey)!=='done'}catch{}
-  let hidden=false
-  try{hidden=localStorage.getItem('finora.hidden')==='1'}catch{}
-  const state={page:pageKey(),month:latest(data),count:12,metric:'net',filter:'',hidden,
+  const state={page:pageKey(),month:latest(data),count:12,metric:'net',filter:'',hidden:false,
     allocationCount:12,byValue:false,goalYear:latest(data).slice(0,4)}
   let timer
   function toast(msg){
@@ -5802,10 +6095,12 @@ THE SOFTWARE.
   function render(){
     const snapshot=data.snapshots.find(s=>s.month===state.month)
     const ctx={...state,snapshot,data,guest:!session&&!loadError}
+    const expanded=$('.report-details')?.open
     $('#main').dataset.page=state.page
     $('#top').innerHTML=Views.header(ctx)
     $('#main').innerHTML=(loadError?`<p class="warning">${t("{0} Dữ liệu chưa bị ghi đè.", escape(loadError))} <button class="link" data-action="recover">${t("Tải bản gốc")}</button></p>`:'')+
       Views.heading(ctx)+Views[state.page](ctx)
+    if(expanded&&$('.report-details'))$('.report-details').open=true
     if(guide&&!data.demo&&snapshot&&data.snapshots.length===1&&state.page==='overview'){
       const year=state.month.slice(0,4)
       const tips=document.createElement('section')
@@ -5852,7 +6147,7 @@ THE SOFTWARE.
     $('#footer').innerHTML=`<div class="wrap footer-bar">
       <div class="footer-brand">${Overview.homeLink()}<small>v1.3</small></div>
       <button data-action="about">${icon("info",18)}${t("Giới thiệu & liên lạc")}</button>
-      <button data-action="data">${icon("database",18)}${tr('Cài đặt','Settings')}</button>
+      <button data-action="data">${icon("settings",18)}${tr('Cài đặt','Settings')}</button>
     </div>`
   }
   function navigate(page,filter=''){
@@ -5872,7 +6167,13 @@ THE SOFTWARE.
     if(saving)return false
     if(!navigator.onLine&&!next.demo){failure(tr('Chưa lưu được. Hãy giữ trang mở, kết nối lại rồi thử lưu.','Changes were not saved. Keep this page open, reconnect and try again.'));return false}
     saving=true
-    const saveStatus=$('#save-status')
+    const activeDialog=document.querySelector('.ed-modal[open],#popup[open]')
+    const saveStatus=activeDialog?document.createElement('div'):$('#save-status')
+    if(activeDialog){
+      saveStatus.className='saving-note'
+      saveStatus.setAttribute('role','status')
+      activeDialog.append(saveStatus)
+    }
     saveStatus.textContent=tr('Đang lưu…','Saving…')
     const wasDemo=data.demo
     const receipt={}
@@ -5886,16 +6187,18 @@ THE SOFTWARE.
       data=clean
       loadError=null
     }catch(error){
-      if(error.relock)VaultUI.lock()
+      if(error.relock)sync.expired()
       else failure(tr('Chưa xác nhận lưu thành công. ','Save could not be confirmed. ')+error.message)
       return false
-    }finally{saving=false;saveStatus.textContent=''}
+    }finally{saving=false;saveStatus.textContent='';if(activeDialog)saveStatus.remove()}
     state.month=month
     state.filter=''
     if(popup.open) popup.close()
     if(goHome) navigate('overview')
     else render()
-    toast(!session&&!data.demo?tr('Đã lưu tạm','Saved temporarily')+' · '+monthText(month):message)
+    if(!data.demo)sync.saved()
+    toast(claim?tr('Đã chuyển và lưu dữ liệu vào tài khoản.','Data transferred and saved to your account.'):
+      !session&&!data.demo?tr('Đã lưu tạm','Saved temporarily')+' · '+monthText(month):message)
     if(!data.demo){
       if(wasDemo)sync.demo(false)
       else sync.changed()
@@ -5954,12 +6257,15 @@ THE SOFTWARE.
       <div class="popup-foot"><button type="button" class="btn" data-action="close">${t("Hủy")}</button><button class="btn primary">${t("{0} Lưu mục tiêu", icon('check',18))}</button></div></form>`)
     const input=$('#amount')
     input.select()
-    $('#goal-form').onsubmit=e=>{
+    $('#goal-form').onsubmit=async e=>{
       e.preventDefault()
       if(NumericInput.isComposing(input))return
       const value=NumericInput.amount(input.value)
       if(!Number.isSafeInteger(value)||value<=0) return failure(t("Hãy nhập số tiền nguyên dương hợp lệ."))
-      save({...data,goals:{...data.goals,[year]:value}},state.month,(t("Đã lưu mục tiêu năm")+" ")+year)
+      const form=e.currentTarget
+      form.inert=true
+      try{await save({...data,goals:{...data.goals,[year]:value}},state.month,t("Đã lưu mục tiêu năm")+" "+year)}
+      finally{form.inert=false}
     }
   }
   function display(next){
@@ -5986,12 +6292,12 @@ THE SOFTWARE.
   }
 
   function importProfile(next,name,claim){
-    showImport({next,name,data,session,loadError,dialog,save:(...args)=>save(...args,claim),showDemo,failure,latest,confirmAction})
+    showImport({next,name,data:data.demo?(LocalPFM.read().data||blank()):data,session,loadError,dialog,save:(...args)=>save(...args,claim),showDemo,failure,latest,confirmAction})
   }
 
   async function versions(){
     const list=await LocalPFM.history()
-    dialog(t("Lịch sử phục hồi"),`<p>${tr("Chọn một phiên bản trên máy chủ để xem trước khi khôi phục.","Select a server version to review before restoring.")}</p>
+    dialog(tr('Khôi phục phiên bản trước','Restore an earlier version'),`<p>${tr("Chọn một phiên bản trên máy chủ để xem trước khi khôi phục.","Select a server version to review before restoring.")}</p>
       ${list.map((item,i)=>`<button class="option" data-version="${i}"><span class="tile">${icon('history',17)}</span>
         <span><strong>${escape(item.label||String(item.id))}</strong><small>${new Date(item.time).toLocaleString(locale)}</small></span></button>`).join('')||t("Chưa có bản sao. Khi bạn thay đổi dữ liệu, bản cũ sẽ xuất hiện ở đây.")}`)
     for(const btn of popup.querySelectorAll('[data-version]')){
@@ -6027,7 +6333,7 @@ THE SOFTWARE.
     }
     $('#restore-all').onclick=()=>confirmAction(t("Khôi phục toàn bộ?"),
       t("Hồ sơ hiện tại sẽ được thay bằng bản đã chọn. Finora lưu bản hiện tại trong lịch sử trước khi thay thế."),
-      t("Khôi phục"),()=>restore(prior,t("Đã khôi phục hồ sơ")),true)
+      t("Khôi phục"),()=>restore(prior,tr('Đã khôi phục dữ liệu','Data restored')),true)
   }
   function download(text,name,mime){
     if(/\.(csv|json)$/i.test(name))return VaultUI.plain(()=>saveFile(text,name,mime))
@@ -6041,10 +6347,15 @@ THE SOFTWARE.
     link.click()
     setTimeout(()=>URL.revokeObjectURL(url),30000)
   }
+  function revealReport(selector){
+    const report=$('.report-details')
+    if(report)report.open=true
+    $(selector)?.scrollIntoView({block:'start'})
+  }
   function dataMenu(){
     dialog(tr('Cài đặt','Settings'),Views.dataSettings({
       demo:data.demo,account:!!session,status:sync.status(),backupTitle:VaultUI.backupTitle,
-      passwordTitle:profileId&&VaultUI.changeTitle
+      hidden:state.hidden,passwordTitle:profileId&&VaultUI.changeTitle
     }))
     bindFile($('#file'))
     // Probe metadata only. Keep the import entry if storage discovery is unavailable.
@@ -6113,11 +6424,15 @@ THE SOFTWARE.
       try{localStorage.setItem(guideKey,'done')}catch{}
       render()
     },
-    synchronize:()=>sync.manual(),sync:()=>sync.menu(),close:()=>popup.close(),hide:()=>{
-      state.hidden=!state.hidden
-      try{localStorage.setItem('finora.hidden',state.hidden?'1':'0')}catch{}
-      render()
-    },
+    lockNow:()=>VaultUI.lock(),
+    guide:()=>dialog(tr('Hướng dẫn sử dụng','Getting started'),`<ol>
+      <li><strong>${tr('Nhập dữ liệu tháng đầu tiên','Enter your first month')}</strong><p>${tr('Chọn tháng muốn ghi nhận, rồi nhập tài sản theo nhóm như tiền mặt, tiền gửi và cổ phiếu. Nhập số tiền còn phải trả vào nhóm Nợ phải trả dưới dạng số dương. Finora tự lấy tổng tài sản trừ tổng nợ để tính tài sản ròng. Kiểm tra số dư rồi lưu.','Choose the month you want to record, then enter assets by category, such as cash, deposits, and stocks. Enter outstanding balances under Liabilities as positive amounts. Finora subtracts total liabilities from total assets to calculate net worth. Review the balances and save.')}</p></li>
+      <li><strong>${tr('Cập nhật mỗi tháng','Update each month')}</strong><p>${tr('Chọn tháng mới. Nếu dùng số liệu từ tháng trước làm điểm bắt đầu, kiểm tra lại các khoản đã sao chép, sửa số dư thay đổi và thêm hoặc bỏ khoản nếu cần. Mở Lịch sử để xem lại các tháng đã lưu.','Select the new month. If you start from a previous month, review the copied entries, update balances that changed, and add or remove entries as needed. Open History to revisit saved months.')}</p></li>
+      <li><strong>${tr('Theo dõi tài sản và mục tiêu','Track assets and goals')}</strong><p>${tr('Vào Tổng quan để xem tài sản ròng, xu hướng và tỷ trọng từng nhóm tài sản. Vào Mục tiêu để đặt mức tài sản ròng muốn đạt vào cuối năm và theo dõi tiến độ.','Open Overview to see your net worth, trends, and allocation by asset category. Open Goals to set a year-end net worth target and track your progress.')}</p></li>
+      <li><strong>${tr('Lưu dữ liệu dùng thử vào tài khoản','Keep your trial data')}</strong><p>${tr('Giữ tab mở khi dùng thử. Để lưu lâu dài, đăng nhập Google và xác nhận chuyển dữ liệu dùng thử vào tài khoản. Hãy giữ mật khẩu Finora và lưu mã khôi phục ở nơi an toàn để dùng khi quên mật khẩu.','Keep this tab open during your trial. To keep your data, sign in with Google and confirm the transfer to your account. Keep your Finora password and store the recovery code somewhere safe in case you forget your password.')}</p></li>
+      <li><strong>${tr('Sao lưu và nhập dữ liệu','Back up and import data')}</strong><p>${tr('Trong Cài đặt, chọn Sao lưu dữ liệu để tải tệp .finora có mật khẩu riêng. Khi cần nhập lại, chọn Nhập từ tệp và dùng mật khẩu đã đặt cho tệp đó. Bạn cũng có thể xuất CSV hoặc JSON, nhưng các tệp này không có mật khẩu.','In Settings, select Back up data to download a .finora file with its own password. To import it later, select Import from file and use the password you set for that file. You can also export CSV or JSON files, which have no password.')}</p></li>
+    </ol>`),
+    synchronize:()=>sync.manual(),sync:()=>sync.menu(),close:()=>popup.close(),
     about:()=>dialog(t("Giới thiệu Finora"),`
       <p>${t("Finora giúp bạn theo dõi tài sản và nợ bằng VND, so sánh tài sản ròng theo tháng và đặt mục tiêu cuối năm.")}</p>
       <h3>${t("Liên lạc")}</h3>
@@ -6130,8 +6445,8 @@ THE SOFTWARE.
       state.filter=''
       render()
     },
-    monthly:()=>$('.monthly').scrollIntoView({block:'center'}),
-    details:()=>$('.table-panel')?.scrollIntoView({block:'start'}),
+    monthly:()=>revealReport('.monthly'),
+    details:()=>revealReport('.table-panel'),
     duration:key=>{
       state.count=Number(key)
       render()
@@ -6186,6 +6501,14 @@ THE SOFTWARE.
     import:()=>$('#file').click(),
     recover:async()=>{try{download(await LocalPFM.recover()??'','Finora-recovery.json','application/json')}catch(e){failure(e.message)}}
   }
+  function updatePlanStatus(event){
+    const point=event.target.closest('[data-plan-summary]')
+    if(!point)return
+    const status=point.closest('.trend')?.querySelector('[data-plan-status]')
+    if(status)status.textContent=point.dataset.planSummary
+  }
+  for(const event of ['pointerover','focusin','click'])document.addEventListener(event,updatePlanStatus)
+
   document.addEventListener('click',event=>{
     if(event.target.closest('nav a[aria-current]') && state.filter){
       state.filter=''
@@ -6193,6 +6516,7 @@ THE SOFTWARE.
     }
     const btn=event.target.closest('[data-action]')
     if(btn){
+      if(saving)return
       try{Promise.resolve(handlers[btn.dataset.action](btn.dataset.key)).catch(e=>failure(e.message))}
       catch(error){failure(error.message)}
     }
@@ -6210,14 +6534,17 @@ THE SOFTWARE.
     else return
     render()
   })
-  window.addEventListener('storage',e=>{
-    if(e.key==='finora.hidden'){state.hidden=e.newValue==='1';render()}
-
-  })
+  popup.addEventListener('cancel',event=>{if(saving)event.preventDefault()})
   const sync=createSyncUI({session,popup,dialog,failure,importProfile,blocked:()=>saving||data.demo})
   render()
   sync.start()
   if(profileId)VaultUI.controls()
+  const entry=new URL(location.href)
+  if(entry.searchParams.get('demo')==='1'){
+    entry.searchParams.delete('demo')
+    history.replaceState(history.state,'',entry)
+    if(!popup.open)await showDemo()
+  }
 })()
 
 </script>

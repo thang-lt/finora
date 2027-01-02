@@ -7,22 +7,35 @@
   const formatMonth = month => language==='en' ? PFM.monthText(month) : month.slice(5) + '/' + month.slice(0, 4);
   const validMonth = month => /^\d{4}-(0[1-9]|1[0-2])$/.test(month) &&
     month >= firstMonth && month <= lastMonth;
+  const localized = (vi, en) => language === 'en' ? en : vi;
+  const nameExamples = {
+    bank: localized('Tiết kiệm Vietcombank', 'Vietcombank savings'),
+    stock: localized('Cổ phiếu FPT', 'FPT shares'),
+    gold: localized('Vàng SJC', 'SJC gold'),
+    fund: localized('Quỹ VCBF', 'VCBF fund'),
+    cash: localized('Tiền trong ví', 'Cash on hand'),
+    loan: localized('Cho bạn vay', 'Personal loan to a friend'),
+    property: localized('Căn hộ đang ở', 'Primary residence'),
+    other: localized('Tiền đặt cọc', 'Rental deposit'),
+    debt: localized('Dư nợ thẻ tín dụng', 'Credit card balance')
+  };
 
-  function newItem() {
+  function newItem(category = 'cash') {
     const id = crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-    return { id, name: '', category: 'cash', value: '' };
+    return { id, name: '', category, value: '' };
   }
 
   globalThis.openEditor = function openEditor({ data, month, onSave, onStart, focusItem, draftScope, revision }) {
     const { escape, categories, icon, money } = globalThis.PFM;
     const { previous, totals, shiftMonth } = globalThis.Model;
+    const categoryLabel = key => key === 'loan' ? localized('Cho vay', 'Loans receivable') : categories[key].label;
     const modal = document.createElement('dialog');
     modal.className = 'ed-modal';
     modal.setAttribute('aria-labelledby', 'ed-title');
     modal.innerHTML = `
       <form class="ed-form" novalidate autocomplete="off">
         <header class="ed-header">
-          <h2 id="ed-title">${t("Cập nhật tài sản")}</h2>
+          <h2 id="ed-title">${t('Cập nhật số dư')}</h2>
           ${data.demo ? `<span class="ed-badge">${t("Dữ liệu mẫu")}</span>` : ''}
           <button type="button" class="ed-icon ed-close" aria-label="${t("Đóng")}">${icon('x')}</button>
         </header>
@@ -36,7 +49,7 @@
             <button type="button" class="ed-icon ed-next" aria-label="${t("Tháng sau")}">${icon('chevron-right', 17)}</button>
           </div>
           <span class="ed-hint" aria-live="polite"></span>
-          <button type="button" class="link ed-empty" hidden>${language==='en'?'Start with an empty list':'Nhập danh sách mới'}</button>
+          <button type="button" class="link ed-empty" hidden>${localized('Bắt đầu với danh sách trống', 'Start with an empty list')}</button>
           <button type="button" class="ed-review" hidden></button>
         </div>
         <div class="ed-scroll">
@@ -45,9 +58,11 @@
           </div>
           <div class="ed-rows"></div>
           <div class="ed-actions">
-            <button type="button" class="ed-add">${t("{0} Thêm khoản", icon('plus', 17))}</button>
+            <button type="button" class="ed-add">${icon('plus', 17)}${localized('Thêm tài sản', 'Add asset')}</button>
+            <button type="button" class="ed-add-debt">${icon('plus', 17)}${localized('Thêm khoản nợ', 'Add debt')}</button>
             <button type="button" class="ed-undo" hidden>${t("Hoàn tác xóa")}</button>
           </div>
+          <p class="ed-debt-hint" id="ed-debt-hint">${localized('Nhập số tiền còn nợ bằng số dương.', 'Enter the amount still owed as a positive number.')}</p>
         </div>
         <div class="ed-error" role="alert"></div>
         <div class="ed-totals">
@@ -59,7 +74,7 @@
           <span class="ed-draft-status" role="status"></span>
           ${data.demo && onStart ? `<button type="button" class="ed-start">${t("Thoát chế độ mẫu")}</button>` : ''}
           <button type="button" class="ed-button ed-cancel">${t("Hủy")}</button>
-          <button type="submit" class="ed-button ed-primary ed-save">${t("{0} Lưu cập nhật", icon('check', 18))}</button>
+          <button type="submit" class="ed-button ed-primary ed-save">${icon('check', 18)}${t('Lưu thay đổi')}</button>
         </footer>
       </form>
       <dialog class="ed-confirm" aria-labelledby="ed-question">
@@ -89,6 +104,8 @@
     const prompt = find('.ed-draft');
     const status = find('.ed-draft-status');
     const review = find('.ed-review');
+    const startEmpty = find('.ed-empty');
+    const hint = find('.ed-hint');
     const draftStore = draftScope && LocalPFM.drafts(draftScope);
     const form = find('.ed-form');
     let pendingDraft = Promise.resolve();
@@ -100,22 +117,37 @@
       row.className = item.name ? 'ed-row' : 'ed-row expanded';
       row.dataset.id = item.id;
       row.dataset.initial = item.value;
+      if (item.reviewed === true) row.dataset.reviewed = 'true';
       row.innerHTML = `
         <span class="ed-read-name"></span>
         <span class="ed-read-group"></span>
-        <input class="ed-name" type="text" aria-label="${t("Tên khoản")}" maxlength="100" placeholder="${language==='en'?'Name, e.g. Cash on hand':'Tên khoản, ví dụ Tiền trong ví'}">
-        <label class="ed-category">
-          <span class="ed-symbol" aria-hidden="true"></span>
-          <select aria-label="${t("Nhóm tài sản")}">
-            ${Object.entries(categories).map(([key, category]) =>
-              `<option value="${key}">${escape(category.label)}</option>`).join('')}
-          </select>
-          <span class="ed-arrow" aria-hidden="true">${icon('chevron-right', 15)}</span>
+        <label class="ed-name-field">
+          <span class="ed-field-label">${t('Tên khoản')}</span>
+          <input class="ed-name" type="text" maxlength="100">
         </label>
-        <input class="ed-value" type="text" inputmode="numeric" aria-label="${t("Giá trị (đồng)")}" placeholder="${language==='en'?'Amount (VND)':'Số dư (₫)'}">
-        <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="${t("Sửa tên và nhóm")}" title="${t("Sửa tên và nhóm")}">${icon('pen', 16)}</button>
-        <button type="button" class="ed-icon ed-remove" title="${t("Xóa khoản")}" aria-label="${t("Xóa khoản")}">${icon('trash', 17)}</button></div>
-        <div class="ed-comparison"></div>`;
+        <label class="ed-category">
+          <span class="ed-field-label">${t('Nhóm')}</span>
+          <span class="ed-category-control">
+            <span class="ed-symbol" aria-hidden="true"></span>
+            <select aria-label="${t('Nhóm')}">
+              ${Object.keys(categories).map(key =>
+                `<option value="${key}">${escape(categoryLabel(key))}</option>`).join('')}
+            </select>
+            <span class="ed-arrow" aria-hidden="true">${icon('chevron-right', 15)}</span>
+          </span>
+        </label>
+        <label class="ed-value-field">
+          <span class="ed-field-label"></span>
+          <input class="ed-value" type="text" inputmode="numeric" placeholder="0">
+        </label>
+        <div class="ed-tools">
+          <button type="button" class="ed-modify"></button>
+          <button type="button" class="ed-icon ed-remove" title="${t('Xóa khoản')}" aria-label="${t('Xóa khoản')}">${icon('trash', 17)}</button>
+        </div>
+        <div class="ed-row-status">
+          <div class="ed-comparison"></div>
+          <button type="button" class="ed-check-balance" hidden></button>
+        </div>`;
       row.querySelector('.ed-name').value = item.name;
       row.querySelector('select').value = item.category;
       row.querySelector('.ed-value').value = NumericInput.display(item.value);
@@ -125,16 +157,24 @@
       return row;
     }
     function refreshRow(row){
-      const name=row.querySelector('.ed-name').value.trim();
-      const category=categories[row.querySelector('select').value];
+      const nameInput=row.querySelector('.ed-name');
+      const name=nameInput.value.trim();
+      const key=row.querySelector('select').value;
+      const category=categories[key];
       const expanded=row.classList.contains('expanded');
-      row.querySelector('.ed-value').setAttribute('aria-label',name?(t("Số dư")+" ")+name:t("Giá trị (đồng)"));
+      const value = row.querySelector('.ed-value');
+      const label = key === 'debt' ? localized('Còn nợ (₫)', 'Amount owed (VND)') : t('Số dư (₫)');
+      row.querySelector('.ed-value-field .ed-field-label').textContent = label;
+      value.setAttribute('aria-label', name ? `${label} · ${name}` : label);
+      if (key === 'debt') value.setAttribute('aria-describedby', 'ed-debt-hint');
+      else value.removeAttribute('aria-describedby');
+      nameInput.placeholder = localized('Ví dụ: ', 'e.g. ') + nameExamples[key];
       row.querySelector('.ed-read-name').textContent=name;
-      row.querySelector('.ed-read-group').innerHTML=icon(category.icon,16)+escape(category.label);
+      row.querySelector('.ed-read-group').innerHTML=icon(category.icon,16)+escape(categoryLabel(key));
       const edit=row.querySelector('.ed-modify');
-      edit.innerHTML=icon(expanded?'check':'pen',16);
-      edit.title=expanded?'Xong':t("Sửa tên và nhóm");
-      edit.setAttribute('aria-label',edit.title+' '+name);
+      edit.innerHTML=icon(expanded?'check':'pen',16)+(expanded?localized('Xong', 'Done'):'');
+      edit.title=expanded?localized('Xong', 'Done'):t('Sửa tên và nhóm');
+      edit.setAttribute('aria-label', name ? `${edit.title} · ${name}` : edit.title);
       edit.setAttribute('aria-expanded',String(expanded));
     }
 
@@ -167,6 +207,7 @@
       return Array.from(rows.children, row => {
         const value = selector => row.querySelector(selector).value;
         const entry = {id:row.dataset.id, name:value('.ed-name'), category:value('select'), value:value('.ed-value')};
+        if (row.dataset.reviewed === 'true') entry.reviewed = true;
         if (row.querySelector('.ed-value').readOnly) {
           entry.pricing = {quantity:value('.holding-qty'), unitPrice:value('.holding-price'),
             unit:row.querySelector('.holding-unit')?.value || 'share'};
@@ -277,24 +318,49 @@
         label.textContent = prior ? changeLabel(value,before) : '';
         label.title = prior ? formatMonth(prior.month)+' · '+money(before) : '';
       }
+      const copying = source?.month !== month && !!source?.items.length;
       let unusual = 0;
+      let copied = 0;
+      let changedCopied = 0;
+      let unreviewed = 0;
       items.forEach((item,index) => {
         const row = rows.children[index];
         const before = balances.get(item.id);
         const changed = safe(item.value) && item.value !== before;
         const flag = changed && before > 0 && Math.abs(item.value-before) >= before*0.5;
+        const copiedBalance = copying && before !== undefined;
+        const canConfirm = copiedBalance && item.value === before;
+        const confirmed = canConfirm && row.dataset.reviewed === 'true';
+        if (copiedBalance) {
+          copied++;
+          if (changed) changedCopied++;
+          else if (!confirmed) unreviewed++;
+        }
         if (flag) unusual++;
         row.classList.toggle('is-changed',changed);
         row.classList.toggle('is-unusual',flag);
+        const check = row.querySelector('.ed-check-balance');
+        check.hidden = !canConfirm;
+        check.setAttribute('aria-pressed', String(confirmed));
+        check.textContent = confirmed ? localized('Đã xác nhận số dư', 'Balance confirmed') : localized('Xác nhận số dư', 'Confirm balance');
+        check.setAttribute('aria-label', `${check.textContent} · ${item.name}`);
         const note = row.querySelector('.ed-comparison');
         const label = before === undefined ? (prior ? t("Khoản mới") : '') :
           formatMonth(prior.month)+' · '+money(before)+'  →  '+changeLabel(item.value,before)+(flag?(" "+t("· Kiểm tra biến động ≥ 50%")):'');
         if (note.textContent !== label) note.textContent = label;
       });
+      const message = source?.month === month
+        ? (prior ? t('Đang sửa · So với tháng {0}', formatMonth(prior.month)) : t('Đang sửa số liệu đã lưu.'))
+        : copied
+          ? localized(`Số dư từ tháng ${formatMonth(source.month)}. ${changedCopied} đã sửa · ${unreviewed} chưa kiểm tra.`,
+              `Balances from ${formatMonth(source.month)}. ${changedCopied} changed · ${unreviewed} to review.`)
+          : localized('Nhập số dư của tháng này bằng VND.', 'Enter this month’s balances in VND.');
+      if (hint.textContent !== message) hint.textContent = message;
+      startEmpty.hidden = !copied;
       review.hidden = !unusual;
       review.textContent = (t("Kiểm tra")+" ")+unusual+(" "+t("khoản"));
       if (persist) writeDraft();
-      find('.ed-add').disabled = items.length >= 500;
+      find('.ed-add').disabled = find('.ed-add-debt').disabled = items.length >= 500;
       find('.ed-undo').hidden = !removed.length || items.length >= 500;
       error.textContent = '';
       return { items, assets, debts };
@@ -309,21 +375,6 @@
       prior = previous(data, month);
       balances = new Map(prior?.items.map(item=>[item.id,item.value]));
       source = data.snapshots.find(snapshot => snapshot.month === month) || prior || null;
-      find('.ed-hint').textContent = source?.month === month ?
-        (prior ? t("Đang sửa · So với tháng {0}", formatMonth(prior.month)) : t("Đang sửa số liệu đã lưu.")) :
-        source?.items.length ? (language==='en'?
-          `Using balances from ${formatMonth(source.month)}. Review them before saving this month.`:
-          `Đang dùng số dư từ tháng ${formatMonth(source.month)}. Kiểm tra và sửa trước khi lưu tháng này.`) :
-          (language==='en'?'Enter balances in VND. For debt, enter the amount still owed.':'Nhập số dư bằng VND. Với khoản nợ, nhập số tiền còn phải trả.');
-      const startEmpty=find('.ed-empty');
-      startEmpty.hidden=!(source?.items.length && source.month!==month);
-      startEmpty.onclick=()=>askBeforeDiscard(()=>{
-        removed.length=0;
-        rows.replaceChildren(makeRow(newItem()));
-        startEmpty.hidden=true;
-        find('.ed-hint').textContent=language==='en'?'Enter balances for this month.':'Nhập số dư của tháng này.';
-        updateTotals();
-      });
       removed.length = 0;
       rows.replaceChildren(...(source?.items ?? [newItem()]).map(makeRow));
       baseline = JSON.stringify(capture());
@@ -332,17 +383,17 @@
       offerDraft();
     }
 
-    async function askBeforeDiscard(proceed) {
+    async function askBeforeDiscard(proceed, {keepDraft = true} = {}) {
       if (form.inert) return;
       form.inert = true;
       await pendingDraft;
       form.inert = false;
       if (!modal.open || !modal.isConnected) return;
       if (JSON.stringify(capture()) === baseline) return proceed();
-      find('.ed-keep').hidden = !draftSaved;
-      confirm.querySelector('p').textContent = draftSaved
-        ? (FinoraLocale.language==='en'?'Reloading or closing this tab discards the draft.':'Nháp sẽ mất khi tải lại hoặc đóng tab.')
-        : t("Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.");
+      find('.ed-keep').hidden = !keepDraft || !draftSaved;
+      confirm.querySelector('p').textContent = !keepDraft ? t('Các chỉnh sửa của tháng này sẽ bị mất.')
+        : draftSaved ? localized('Nháp sẽ mất khi tải lại hoặc đóng tab.', 'Reloading or closing this tab discards the draft.')
+        : t('Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.');
       find('.ed-keep').onclick = () => {
         confirm.close();
         proceed();
@@ -416,14 +467,30 @@
       if (event.target === modal) requestClose();
     };
 
-    find('.ed-add').onclick = () => {
-      const row = makeRow(newItem());
+    startEmpty.onclick = () => askBeforeDiscard(() => {
+      removed.length = 0;
+      rows.replaceChildren();
+      updateTotals();
+      find('.ed-add').focus();
+    }, {keepDraft: false});
+    function addRow(category) {
+      const row = makeRow(newItem(category));
       rows.append(row);
       updateTotals();
       row.querySelector('.ed-name').focus();
       row.scrollIntoView({ block: 'nearest' });
-    };
+    }
+    find('.ed-add').onclick = () => addRow('cash');
+    find('.ed-add-debt').onclick = () => addRow('debt');
     rows.onclick = event => {
+      const check = event.target.closest('.ed-check-balance');
+      if (check) {
+        const row = check.closest('.ed-row');
+        if (row.dataset.reviewed === 'true') delete row.dataset.reviewed;
+        else row.dataset.reviewed = 'true';
+        updateTotals();
+        return;
+      }
       const mode=event.target.closest('[data-mode]');
       if(mode){
         const row=mode.closest('.ed-row');
@@ -467,6 +534,7 @@
         Holdings.configure(row);
         updateSymbol(row);
       }
+      if (target.matches('.ed-name, .ed-category select')) refreshRow(row);
       if(target.matches('.holding-price,.holding-qty,.holding-unit'))Holdings.drawTotal(row);
       if(target.matches('.ed-value'))
         target.classList.toggle('ed-changed',String(NumericInput.amount(target.value))!==row.dataset.initial);
