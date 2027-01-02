@@ -98,5 +98,26 @@
   function overview(ctx){
     return !ctx.snapshot?Overview.empty(ctx):summary(ctx)+`<div class="panels">${Charts.trend(ctx)}${Charts.allocation(ctx)}</div>`+categoryTable(ctx)+Charts.monthly(ctx)
   }
-  globalThis.Views={pages,header,heading,overview,assets,history,goals,action}
+  function dataSettings({demo,account,status,backupTitle,passwordTitle}){
+    const tr=(vi,en)=>FinoraLocale.language==='en'?en:vi
+    const item=(key,symbol,title,description='')=>`<button class="data-option" data-action="${key}">${icon(symbol,20)}<span><strong>${title}</strong>${description?`<small>${description}</small>`:''}</span></button>`
+    const group=(title,items)=>`<section class="settings-group"><h3>${title}</h3>${items}</section>`
+    return `<p>${demo?tr('Bạn đang xem dữ liệu mẫu.','You are viewing sample data.'):status}</p>
+      ${demo?'':group(tr('Tài khoản và bảo mật','Account and security'),
+        item('sync','lock',account?tr('Tài khoản','Account'):tr('Đăng nhập để lưu lâu dài','Sign in to keep data'))+
+        (passwordTitle?item('password','lock',passwordTitle):''))}
+      ${group(tr('Sao lưu và khôi phục','Backup and restore'),
+        item('backup','lock',backupTitle,tr('Tệp .finora có mật khẩu riêng','Password-protected .finora file'))+
+        item('pickImport','upload',tr('Nhập từ tệp','Import from file'),'.finora, CSV, JSON')+
+        (account&&!demo?item('versions','history',tr('Khôi phục phiên bản trước','Restore an earlier version')):''))}
+      ${group(tr('Xuất dữ liệu','Export data'),
+        item('csv','download',tr('Xuất bảng tính (.CSV)','Export spreadsheet (.CSV)'))+
+        item('json','download',tr('Xuất dữ liệu nâng cao (.JSON)','Export advanced data (.JSON)'))+
+        `<p>${tr('Tệp CSV và JSON không có mật khẩu. Ai có tệp đều có thể đọc số liệu.','CSV and JSON files have no password. Anyone with the file can read your figures.')}</p>`)}
+      ${group(tr('Trải nghiệm','Explore'),
+        demo?item('start','layers',t('Thoát chế độ mẫu'))+item('personal','plus',tr('Sao chép dữ liệu mẫu','Copy sample data')):
+        item('sample','layers',t('Xem dữ liệu mẫu'))+item('legacy','history',tr('Chuyển dữ liệu từ phiên bản cũ','Import from an earlier version')))}
+      <input type="file" id="file" hidden accept=".finora,.json,.csv">`
+  }
+  globalThis.Views={pages,header,heading,overview,assets,history,goals,action,dataSettings}
 })()

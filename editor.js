@@ -36,6 +36,7 @@
             <button type="button" class="ed-icon ed-next" aria-label="${t("Tháng sau")}">${icon('chevron-right', 17)}</button>
           </div>
           <span class="ed-hint" aria-live="polite"></span>
+          <button type="button" class="link ed-empty" hidden>${language==='en'?'Start with an empty list':'Nhập danh sách mới'}</button>
           <button type="button" class="ed-review" hidden></button>
         </div>
         <div class="ed-scroll">
@@ -88,6 +89,9 @@
     const prompt = find('.ed-draft');
     const status = find('.ed-draft-status');
     const review = find('.ed-review');
+    const draftStore = draftScope && LocalPFM.drafts(draftScope);
+    const form = find('.ed-form');
+    let pendingDraft = Promise.resolve();
     let baseline, prior, balances, source, draftKey, lastDraft, draftSaved;
     const removed = [];
 
@@ -99,7 +103,7 @@
       row.innerHTML = `
         <span class="ed-read-name"></span>
         <span class="ed-read-group"></span>
-        <input class="ed-name" type="text" aria-label="${t("Tên khoản")}" maxlength="100" placeholder="${t("Ví dụ: Sổ tiết kiệm")}">
+        <input class="ed-name" type="text" aria-label="${t("Tên khoản")}" maxlength="100" placeholder="${language==='en'?'Name, e.g. Cash on hand':'Tên khoản, ví dụ Tiền trong ví'}">
         <label class="ed-category">
           <span class="ed-symbol" aria-hidden="true"></span>
           <select aria-label="${t("Nhóm tài sản")}">
@@ -108,7 +112,7 @@
           </select>
           <span class="ed-arrow" aria-hidden="true">${icon('chevron-right', 15)}</span>
         </label>
-        <input class="ed-value" type="text" inputmode="numeric" aria-label="${t("Giá trị (đồng)")}" placeholder="0">
+        <input class="ed-value" type="text" inputmode="numeric" aria-label="${t("Giá trị (đồng)")}" placeholder="${language==='en'?'Amount (VND)':'Số dư (₫)'}">
         <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="${t("Sửa tên và nhóm")}" title="${t("Sửa tên và nhóm")}">${icon('pen', 16)}</button>
         <button type="button" class="ed-icon ed-remove" title="${t("Xóa khoản")}" aria-label="${t("Xóa khoản")}">${icon('trash', 17)}</button></div>
         <div class="ed-comparison"></div>`;
@@ -173,44 +177,55 @@
 
     function writeDraft(clear=false) {
       draftSaved = false;
-      if (!draftKey) return;
+      if (!draftKey) return pendingDraft;
+      const entries = clear ? null : capture();
+      const raw = clear || JSON.stringify(entries) === baseline ? null : JSON.stringify({source,revision,entries});
+      // Serialize saves and removals: a late encryption must never resurrect
+      // a discarded draft or overwrite a newer edit.
+      pendingDraft = pendingDraft.then(() => persistDraft(draftKey, raw));
+      return pendingDraft;
+    }
+
+    async function persistDraft(name, raw) {
+      draftSaved = false;
       try {
-        if (localStorage.getItem(draftKey) !== lastDraft) {
+        const next = raw === null ? null : await draftStore.encode(name, raw);
+        if (draftStore.getItem(name) !== lastDraft) {
           status.textContent = t("Nháp đã đổi ở tab khác.");
           return;
         }
-        const entries = clear ? null : capture();
-        if (clear || JSON.stringify(entries) === baseline) {
-          if (lastDraft !== null) localStorage.removeItem(draftKey);
+        if (next === null) {
+          if (lastDraft !== null) draftStore.removeItem(name);
           lastDraft = null;
           status.textContent = '';
           return;
         }
-        const raw = JSON.stringify({source,revision,entries});
-        localStorage.setItem(draftKey,raw);
-        lastDraft = raw;
+        draftStore.setItem(name,next);
+        lastDraft = next;
         draftSaved = true;
-        status.textContent = t("Đã lưu nháp trên máy");
+        status.textContent = (FinoraLocale.language==='en'?'Draft in this tab until reload':'Nháp trong tab đến khi tải lại');
       } catch {
         status.textContent = t("Không lưu được nháp. Hãy lưu cập nhật.");
       }
     }
 
-    function offerDraft() {
+    async function offerDraft() {
       draftSaved = false;
       status.textContent = '';
-      draftKey = draftScope ? `finora.draft.v1:${encodeURIComponent(draftScope)}:${data.demo?'demo':'personal'}:${month}` : null;
+      draftKey = draftStore ? `${draftStore.prefix}${data.demo?'demo':'personal'}:${month}` : null;
       if (!draftKey) return;
       try {
-        lastDraft = localStorage.getItem(draftKey);
+        lastDraft = draftStore.getItem(draftKey);
       } catch {
+        draftKey = null;
         status.textContent = t("Không đọc được nháp trên máy.");
         return;
       }
       if (lastDraft === null) return;
       let restored;
       try {
-        const draft = JSON.parse(lastDraft);
+        form.inert = true;
+        const draft = JSON.parse(await draftStore.decode(draftKey, lastDraft));
         // Sync may change the profile revision without changing the month we edited.
         if (JSON.stringify(draft.source) === JSON.stringify(source) && Array.isArray(draft.entries) &&
             draft.entries.length <= 500) {
@@ -223,9 +238,11 @@
           });
         }
       } catch { /* Invalid drafts cannot be applied. */ }
+      finally { form.inert = false; }
+      if (!modal.open || !modal.isConnected) return;
       find('#ed-draft-title').textContent = (t("Bản nháp tháng")+" ") + formatMonth(month);
       prompt.querySelector('p').textContent = restored
-        ? t("Bản nháp chỉ có trên thiết bị này. Tiếp tục nhập hoặc xóa để mở số liệu gốc.")
+        ? (FinoraLocale.language==='en'?'Draft in memory only.':'Nháp tạm thời trong tab này.')
         : t("Số liệu gốc đã thay đổi hoặc bản nháp bị lỗi. Đóng để giữ nháp, hoặc xóa nháp để mở số liệu hiện tại.");
       find('.ed-exit').onclick = () => { prompt.close(); modal.close(); };
       find('.ed-resume').disabled = !restored;
@@ -234,8 +251,8 @@
         updateTotals();
         prompt.close();
       };
-      find('.ed-discard').onclick = () => {
-        writeDraft(true);
+      find('.ed-discard').onclick = async () => {
+        await writeDraft(true);
         prompt.close();
       };
       prompt.oncancel = () => modal.close();
@@ -294,7 +311,19 @@
       source = data.snapshots.find(snapshot => snapshot.month === month) || prior || null;
       find('.ed-hint').textContent = source?.month === month ?
         (prior ? t("Đang sửa · So với tháng {0}", formatMonth(prior.month)) : t("Đang sửa số liệu đã lưu.")) :
-        source?.items.length ? t("Đã sao chép từ tháng {0}.", formatMonth(source.month)) : t("Nhập các khoản tài sản và nợ của bạn.");
+        source?.items.length ? (language==='en'?
+          `Using balances from ${formatMonth(source.month)}. Review them before saving this month.`:
+          `Đang dùng số dư từ tháng ${formatMonth(source.month)}. Kiểm tra và sửa trước khi lưu tháng này.`) :
+          (language==='en'?'Enter balances in VND. For debt, enter the amount still owed.':'Nhập số dư bằng VND. Với khoản nợ, nhập số tiền còn phải trả.');
+      const startEmpty=find('.ed-empty');
+      startEmpty.hidden=!(source?.items.length && source.month!==month);
+      startEmpty.onclick=()=>askBeforeDiscard(()=>{
+        removed.length=0;
+        rows.replaceChildren(makeRow(newItem()));
+        startEmpty.hidden=true;
+        find('.ed-hint').textContent=language==='en'?'Enter balances for this month.':'Nhập số dư của tháng này.';
+        updateTotals();
+      });
       removed.length = 0;
       rows.replaceChildren(...(source?.items ?? [newItem()]).map(makeRow));
       baseline = JSON.stringify(capture());
@@ -303,18 +332,23 @@
       offerDraft();
     }
 
-    function askBeforeDiscard(proceed) {
+    async function askBeforeDiscard(proceed) {
+      if (form.inert) return;
+      form.inert = true;
+      await pendingDraft;
+      form.inert = false;
+      if (!modal.open || !modal.isConnected) return;
       if (JSON.stringify(capture()) === baseline) return proceed();
       find('.ed-keep').hidden = !draftSaved;
       confirm.querySelector('p').textContent = draftSaved
-        ? t("Giữ bản nháp trên máy để nhập tiếp sau, hoặc bỏ các chỉnh sửa của tháng này.")
+        ? (FinoraLocale.language==='en'?'Reloading or closing this tab discards the draft.':'Nháp sẽ mất khi tải lại hoặc đóng tab.')
         : t("Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.");
       find('.ed-keep').onclick = () => {
         confirm.close();
         proceed();
       };
-      find('.ed-proceed').onclick = () => {
-        writeDraft(true);
+      find('.ed-proceed').onclick = async () => {
+        await writeDraft(true);
         confirm.close();
         proceed();
       };
@@ -476,13 +510,14 @@
       if (data.snapshots.length >= 1200 && !data.snapshots.some(snapshot => snapshot.month === month)) {
         return report(t("Bạn đã đạt giới hạn lưu trữ 1.200 tháng."));
       }
-      const form = find('.ed-form');
       form.inert = true;
       let saved;
-      try { saved = await onSave({ month, items }); }
+      try {
+        saved = await onSave({ month, items });
+        if (saved) await writeDraft(true);
+      }
       finally { form.inert = false; }
       if (saved) {
-        writeDraft(true);
         modal.close();
       }
       else if (!error.textContent) report(t("Chưa lưu được dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và thử lại."));

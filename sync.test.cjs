@@ -113,3 +113,10 @@ test('a missing server profile cannot reset a linked account',async()=>{
   await assert.rejects(f.run(),/Không tìm thấy/)
   assert.equal(f.cloud(),null)
 })
+
+test('reject cloud rollback before merging or writing',async()=>{
+  const f=fixture(profile([jan]),profile([feb]),{userId:'A',base:profile([jan]),cloudRevision:8})
+  await assert.rejects(f.run(),/cũ hơn/)
+  assert.equal((await LocalPFM.read()).revision,1)
+  assert.deepEqual(f.cloud(),profile([feb]))
+})

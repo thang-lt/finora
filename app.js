@@ -11,18 +11,24 @@
   const blank=()=>({version:1,demo:false,snapshots:[],goals:{}})
   const latest=data=>data.snapshots.at(-1)?.month || now
   const pageKey=()=>Object.hasOwn(Views.pages,location.hash.slice(1))?location.hash.slice(1):'overview'
-  let session=null, unavailable=false
-  if(LocalPFM.canSync){
-    try{session=await CloudPFM.session()}catch{unavailable=true}
-  }
-  let data,loadError,version=null
+  const tr=(vi,en)=>language==='en'?en:vi
+  let session=null,data,loadError,version=null,profileId,saving=false
   try {
-    const record=await LocalPFM.open(session?.userId)
+    if(location.protocol==='file:')throw Error(tr('Hãy mở Finora trên máy chủ để sử dụng.','Open Finora on the server to continue.'))
+    session=await CloudPFM.session()
+    const {id,record}=await VaultUI.open(session)
+    profileId=id
     data=record.data
     version=record.revision
-  } catch(error){loadError=error.message}
+  }catch(error){return VaultUI.stop(session,error)}
+  addEventListener('beforeunload',event=>{
+    if(saving||document.querySelector('.ed-modal[open]')||popup.open&&popup.querySelector('#amount')){
+      event.preventDefault()
+      event.returnValue=true
+    }
+  })
   data ??= blank()
-  const profileScope=session?'account:'+session.userId:'guest'
+  const profileScope=profileId?'account:'+profileId:'guest'
   const guideKey='finora.guide.'+profileScope
   let guide=true
   try{guide=localStorage.getItem(guideKey)!=='done'}catch{}
@@ -52,9 +58,10 @@
       const year=state.month.slice(0,4)
       const tips=document.createElement('section')
       tips.className='next-steps'
-      tips.innerHTML=`<strong>${t("Đã lưu tháng đầu tiên")}</strong>
+      tips.innerHTML=`<strong>${session?t("Đã lưu tháng đầu tiên"):tr('Đã lưu tạm tháng đầu tiên','First month saved temporarily')}</strong>
+        ${session?'':`<button class="link" data-action="sync">${tr('Đăng nhập để giữ dữ liệu vừa nhập','Sign in to keep the data you entered')}</button>`}
         ${data.goals[year]?'':`<button class="link" data-action="goal">${t("Đặt mục tiêu năm")} `+year+'</button>'}
-        <button class="link" data-action="json">${t("Sao lưu JSON")}</button>
+        <button class="link" data-action="backup">${VaultUI.backupTitle}</button>
         ${action('dismissGuide',t("Ẩn gợi ý"),'x')}`
       $('#main .statement').after(tips)
     }
@@ -93,7 +100,7 @@
     $('#footer').innerHTML=`<div class="wrap footer-bar">
       <div class="footer-brand">${Overview.homeLink()}<small>v1.3</small></div>
       <button data-action="about">${icon("info",18)}${t("Giới thiệu & liên lạc")}</button>
-      <button data-action="data">${icon(data.demo?"database":"download",18)}${data.demo?t("Quản lý dữ liệu mẫu"):t("Sao lưu dữ liệu")}</button>
+      <button data-action="data">${icon("database",18)}${tr('Cài đặt','Settings')}</button>
     </div>`
   }
   function navigate(page,filter=''){
@@ -109,7 +116,12 @@
     if(el) el.textContent=message
     else toast(message)
   }
-  async function save(next,month,message,goHome=false,recover=false,label){
+  async function save(next,month,message,goHome=false,recover=false,label,claim){
+    if(saving)return false
+    if(!navigator.onLine&&!next.demo){failure(tr('Chưa lưu được. Hãy giữ trang mở, kết nối lại rồi thử lưu.','Changes were not saved. Keep this page open, reconnect and try again.'));return false}
+    saving=true
+    const saveStatus=$('#save-status')
+    saveStatus.textContent=tr('Đang lưu…','Saving…')
     const wasDemo=data.demo
     const receipt={}
     try{
@@ -117,16 +129,21 @@
       if(sync.busy())throw new Error(t("Đang đồng bộ. Hãy lưu lại sau giây lát."))
       const clean=db.validate(next)
       if(clean.demo)await LocalPFM.demo(clean)
+      else if(claim)version=await LocalPFM.moveGuest(clean,version,claim.revision)
       else version=await LocalPFM.save(clean,version,label,receipt)
       data=clean
       loadError=null
-    }catch(error){failure(error.message);return false}
+    }catch(error){
+      if(error.relock)VaultUI.lock()
+      else failure(tr('Chưa xác nhận lưu thành công. ','Save could not be confirmed. ')+error.message)
+      return false
+    }finally{saving=false;saveStatus.textContent=''}
     state.month=month
     state.filter=''
     if(popup.open) popup.close()
     if(goHome) navigate('overview')
     else render()
-    toast(message)
+    toast(!session&&!data.demo?tr('Đã lưu tạm','Saved temporarily')+' · '+monthText(month):message)
     if(!data.demo){
       if(wasDemo)sync.demo(false)
       else sync.changed()
@@ -216,29 +233,15 @@
     sync.demo(false)
   }
 
-  function importProfile(next,name){
-    showImport({next,name,data,session,loadError,dialog,save,showDemo,failure,latest,confirmAction})
+  function importProfile(next,name,claim){
+    showImport({next,name,data,session,loadError,dialog,save:(...args)=>save(...args,claim),showDemo,failure,latest,confirmAction})
   }
 
   async function versions(){
     const list=await LocalPFM.history()
-    const deleted=list.filter(item=>item.label.startsWith('Trước khi xóa'))
-    dialog(t("Lịch sử phục hồi"),`<p>${t("Các bản sao trên thiết bị này được giữ 30 ngày. Khôi phục sẽ thay toàn bộ hồ sơ hiện tại và lưu lại một bản trước khi thay.")}</p>
-      <div class="version-filter"><button class="btn" id="all-versions" aria-pressed="true">${t("Tất cả ({0})", list.length)}</button>
-      <button class="btn" id="trash" aria-pressed="false">${t("Thùng rác ({0})", deleted.length)}</button></div>
-      <p id="empty-trash" hidden>${t("Chưa có tháng hoặc mục tiêu nào bị xóa trong 30 ngày qua.")}</p>
-      ${list.length?list.map((item,i)=>`<button class="option" data-version="${i}"><span class="tile">${icon('history',17)}</span>
-        <span><strong>${escape(historyLabel(item.label))}</strong><small>${t("{0} · {1} tháng · {2} mục tiêu", new Date(item.time).toLocaleString(locale), item.months, item.goals)}</small></span>${icon('chevron-right',16)}</button>`).join(''):`<p>${t("Chưa có bản sao. Khi bạn thay đổi dữ liệu, bản cũ sẽ xuất hiện ở đây.")}</p>`}`)
-    function filter(deletions){
-      $('#all-versions').setAttribute('aria-pressed',String(!deletions))
-      $('#trash').setAttribute('aria-pressed',String(deletions))
-      $('#empty-trash').hidden=!deletions||deleted.length>0
-      for(const btn of popup.querySelectorAll('[data-version]')){
-        btn.hidden=deletions&&!deleted.includes(list[btn.dataset.version])
-      }
-    }
-    $('#all-versions').onclick=()=>filter(false)
-    $('#trash').onclick=()=>filter(true)
+    dialog(t("Lịch sử phục hồi"),`<p>${tr("Chọn một phiên bản trên máy chủ để xem trước khi khôi phục.","Select a server version to review before restoring.")}</p>
+      ${list.map((item,i)=>`<button class="option" data-version="${i}"><span class="tile">${icon('history',17)}</span>
+        <span><strong>${escape(item.label||String(item.id))}</strong><small>${new Date(item.time).toLocaleString(locale)}</small></span></button>`).join('')||t("Chưa có bản sao. Khi bạn thay đổi dữ liệu, bản cũ sẽ xuất hiện ở đây.")}`)
     for(const btn of popup.querySelectorAll('[data-version]')){
       btn.onclick=()=>review(list[btn.dataset.version]).catch(e=>failure(e.message))
     }
@@ -253,8 +256,8 @@
     const removedMonth=prior.snapshots.find(s=>entry.label==='Trước khi xóa tháng '+s.month)
     const removedYear=Object.keys(prior.goals).find(y=>entry.label==='Trước khi xóa mục tiêu '+y)
     const single=removedMonth&&missing.includes(removedMonth)||removedYear&&goals.includes(removedYear)
-    dialog(t("Khôi phục dữ liệu"),`<p>${escape(historyLabel(entry.label))} · ${new Date(entry.time).toLocaleString(locale)}<br>${t("{0} tháng · {1} mục tiêu.", entry.months, entry.goals)}</p>
-      ${session?`<p>${t("Thay đổi sẽ áp dụng cho tài khoản khi đồng bộ.")}</p>`:''}
+    dialog(t("Khôi phục dữ liệu"),`<p>${escape(historyLabel(entry.label))} · ${new Date(entry.time).toLocaleString(locale)}<br>${t("{0} tháng · {1} mục tiêu.", prior.snapshots.length, Object.keys(prior.goals).length)}</p>
+      ${session?`<p>${tr("Thay đổi sẽ lưu vào tài khoản.","Changes will be saved to your account.")}</p>`:''}
       <button id="download-version" class="btn">${t("Tải bản JSON")}</button>
       ${single?`<button id="recover-one" class="btn primary">${t("Khôi phục")} `+(removedMonth?monthText(removedMonth.month):(t("mục tiêu")+" ")+removedYear)+'</button>':''}
       ${!single&&(missing.length||goals.length)?`<p>${t("Có thể thêm lại {0} tháng và {1} mục tiêu còn thiếu mà vẫn giữ các kỳ hiện có.", missing.length, goals.length)}</p><button id="recover-missing" class="btn primary">${t("Chỉ thêm phần còn thiếu")}</button>`:''}
@@ -275,6 +278,10 @@
       t("Khôi phục"),()=>restore(prior,t("Đã khôi phục hồ sơ")),true)
   }
   function download(text,name,mime){
+    if(/\.(csv|json)$/i.test(name))return VaultUI.plain(()=>saveFile(text,name,mime))
+    saveFile(text,name,mime)
+  }
+  function saveFile(text,name,mime){
     const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}))
     const link=document.createElement('a')
     link.href=url
@@ -283,25 +290,25 @@
     setTimeout(()=>URL.revokeObjectURL(url),30000)
   }
   function dataMenu(){
-    const option=(key,symbol,title,desc)=>`<button class="option" data-action="${key}"><span class="tile">${icon(symbol)}</span>
-      <span><strong>${title}</strong><small>${desc}</small></span>${icon('chevron-right',16)}</button>`
-    dialog(t("Quản lý dữ liệu"),`<p>${t("{0}Dữ liệu được lưu trên thiết bị. Hãy sao lưu trước khi xóa dữ liệu duyệt web hoặc chuyển thiết bị.", data.demo?(t("Đang dùng dữ liệu mẫu.")+" "):'')}</p>
-      ${data.demo?option('start','arrow',t("Thoát chế độ mẫu"),t("Trở về hồ sơ của bạn"))+
-        option('personal','plus',t("Dùng làm dữ liệu cá nhân"),t("Xem lại trước khi thay thế hồ sơ")):
-        !loadError?option('versions','history',t("Lịch sử phục hồi"),t("Hoàn tác và khôi phục trong 30 ngày"))+
-        option('sample','layers',t("Xem dữ liệu mẫu"),t("Bản mẫu lưu riêng trên máy, không đồng bộ")):''}
-      ${data.demo?'':option('sync','lock',t("Đồng bộ thiết bị"),sync.status())}
-      ${option('json','download',t("Xuất JSON"),t("Sao lưu toàn bộ lịch sử và mục tiêu"))}
-      ${option('csv','download',t("Xuất CSV"),t("Mở bằng Excel hoặc ứng dụng bảng tính"))}
-      ${option('import','upload',t("Nhập dữ liệu"),t("Khôi phục từ tệp JSON hoặc CSV của Finora"))}
-      <input hidden type="file" id="file" accept=".json,.csv,application/json,text/csv">
-      <small>${t("Tệp xuất chứa số liệu đầy đủ, kể cả khi chế độ ẩn đang bật. Hãy giữ tệp ở nơi riêng tư.")}</small>`)
+    dialog(tr('Cài đặt','Settings'),Views.dataSettings({
+      demo:data.demo,account:!!session,status:sync.status(),backupTitle:VaultUI.backupTitle,
+      passwordTitle:profileId&&VaultUI.changeTitle
+    }))
     bindFile($('#file'))
+    // Probe metadata only. Keep the import entry if storage discovery is unavailable.
+    const legacy=popup.querySelector('[data-action=legacy]')
+    if(legacy)try{
+      if(!localStorage.getItem(db.key)&&indexedDB.databases){
+        indexedDB.databases().then(dbs=>{
+          if(!dbs.some(item=>item.name==='finora'))legacy.hidden=true
+        }).catch(()=>{})
+      }
+    }catch{}
   }
   function pickImport(){
     const input=document.createElement('input')
     input.type='file'
-    input.accept='.json,.csv,application/json,text/csv'
+    input.accept='.finora,.json,.csv,application/json,text/csv'
     input.hidden=true
     document.body.append(input)
     bindFile(input,true)
@@ -314,10 +321,11 @@
       if(!file) return
       try{
         if(file.size>32*1024*1024)throw new Error(t("Tệp vượt quá 32 MB."))
-        if(!/\.(json|csv)$/i.test(file.name))throw new Error(t("Chỉ hỗ trợ tệp JSON hoặc CSV."))
+        if(!/\.(json|csv|finora)$/i.test(file.name))throw new Error(t("Chỉ hỗ trợ tệp .finora, JSON hoặc CSV."))
         const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
-        const next=/\.csv$/i.test(file.name)?db.fromCSV(content):db.fromJSON(content)
-        if(!input.isConnected||(!direct&&!popup.open))return
+        const next=/\.finora$/i.test(file.name)?await VaultUI.restore(content):/\.csv$/i.test(file.name)?db.fromCSV(content):db.fromJSON(content)
+        input.value=''
+        if(!next||!input.isConnected||(!direct&&!popup.open))return
         importProfile(next,file.name)
       }catch(error){
         input.value=''
@@ -407,6 +415,20 @@
       delete goals[y]
       save({...data,goals},state.month,t("Đã xóa mục tiêu"),false,false,'Trước khi xóa mục tiêu '+y)
     },true),
+    backup:()=>VaultUI.backup(data,download,'Finora-'+now),
+    password:()=>sync.busy()?failure(t("Đang đồng bộ…")):VaultUI.change(session),
+    legacy:async()=>{
+      const options=await LegacyPFM.list(session?.userId)
+      dialog(tr('Dữ liệu cũ','Legacy data'),`<p>${options.length?tr('Xem lại trước khi nhập. Dữ liệu gốc vẫn ở thiết bị.','Review before importing. Originals stay on this device.'):tr('Không tìm thấy hồ sơ cũ.','No old profiles found.')}</p>`+
+        options.map((item,i)=>`<button class="btn" data-legacy="${i}">${escape(item.label)}</button>`).join(''))
+      for(const btn of popup.querySelectorAll('[data-legacy]'))btn.onclick=async()=>{
+        try{
+          const item=options[btn.dataset.legacy]
+          const next=await item.read()
+          if(next)importProfile(next,item.label)
+        }catch(error){failure(error.message)}
+      }
+    },
     json:()=>download(db.toJSON(data),'Finora-'+now+'.json','application/json'),
     csv:()=>download(db.toCSV(data),'Finora-'+now+'.csv','text/csv'),
     import:()=>$('#file').click(),
@@ -438,23 +460,10 @@
   })
   window.addEventListener('storage',e=>{
     if(e.key==='finora.hidden'){state.hidden=e.newValue==='1';render()}
-    if(e.key===db.key||e.key===null)failure(t("Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang."))
+
   })
-  const sync=createSyncUI({session,unavailable,popup,dialog,download,failure,
-    blocked:()=>!!loadError||data.demo,
-    update:record=>{
-      if(data.demo||record.revision===version)return
-      if(document.querySelector('dialog[open]')&&db.toJSON(data)!==db.toJSON(record.data)){
-        failure(t("Dữ liệu đã thay đổi. Hãy tải lại trước khi sửa tiếp."))
-        return
-      }
-      const followLatest=state.month===latest(data)
-      data=record.data
-      version=record.revision
-      if(followLatest)state.month=latest(data)
-      render()
-    }
-  })
+  const sync=createSyncUI({session,popup,dialog,failure,importProfile,blocked:()=>saving||data.demo})
   render()
   sync.start()
+  if(profileId)VaultUI.controls()
 })()

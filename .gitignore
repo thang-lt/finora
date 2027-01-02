@@ -7,3 +7,5 @@ data/
 *.db
 *.db-*
 /docs-internal/
+
+*.fdb

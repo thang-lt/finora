@@ -279,6 +279,11 @@ th{font-weight:550}
 
 #toast.show:has(button){pointer-events:auto}
 #toast button{color:#a5f3cc;font-weight:700;margin-left:14px;padding:5px}
+#save-status:not(:empty){position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:20;background:#153d32;color:white;border-radius:10px;padding:8px 14px}
+.settings-group{margin:16px 0;padding-top:12px;border-top:1px solid #dbe6e0}
+.settings-group h3{margin:0 0 8px;font-size:14px}
+.settings-group .data-option{display:flex;align-items:center;gap:10px;width:100%;text-align:start;min-height:44px;padding:8px}
+.settings-group small{display:block}
 #popup .popup-foot{flex-wrap:wrap}
 #popup .demo-preview,#popup #download-version,#popup #recover-missing{margin-top:14px}
 #popup [data-version]{text-align:left}

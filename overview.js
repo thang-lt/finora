@@ -20,7 +20,7 @@
           aria-label="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}"
           title="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}">${FinoraLocale.language==='en'?'EN':'VI'}</button>
         <button class="icon-btn" data-action="hide" aria-label="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}" title="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}">${icon(hidden?'hidden':'eye')}</button>
-        <button class="data-menu" aria-label="${t("Dữ liệu")}" data-action="data">${icon('database',17)}<span>${t("Dữ liệu")}</span>${icon('down',15)}</button>
+        <button class="data-menu" aria-label="${language==='en'?'Settings':'Cài đặt'}" data-action="data">${icon('settings',17)}<span>${language==='en'?'Settings':'Cài đặt'}</span>${icon('down',15)}</button>
       </div></div>`
   }
   function heading({page,month,snapshot,data,goalYear=month.slice(0,4)}){

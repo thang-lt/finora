@@ -1008,6 +1008,11 @@ th{font-weight:550}
 
 #toast.show:has(button){pointer-events:auto}
 #toast button{color:#a5f3cc;font-weight:700;margin-left:14px;padding:5px}
+#save-status:not(:empty){position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:20;background:#153d32;color:white;border-radius:10px;padding:8px 14px}
+.settings-group{margin:16px 0;padding-top:12px;border-top:1px solid #dbe6e0}
+.settings-group h3{margin:0 0 8px;font-size:14px}
+.settings-group .data-option{display:flex;align-items:center;gap:10px;width:100%;text-align:start;min-height:44px;padding:8px}
+.settings-group small{display:block}
 #popup .popup-foot{flex-wrap:wrap}
 #popup .demo-preview,#popup #download-version,#popup #recover-missing{margin-top:14px}
 #popup [data-version]{text-align:left}
@@ -1150,18 +1155,50 @@ th{font-weight:550}
 }
 
 </style>
+  <style>
+.vault-panel{box-sizing:border-box;width:min(440px,94vw);max-width:none;max-height:92dvh;margin:auto;padding:clamp(20px,5vw,32px);border:none;border-radius:18px;color:var(--ink);background:white;box-shadow:0 20px 72px #0c392d26}
+.vault-panel::backdrop{background:#102f265e;backdrop-filter:blur(5px)}
+.vault-panel form,.vault-panel fieldset{display:grid;gap:15px;border:0;min-width:0;padding:0;margin:0}
+.vault-panel h2{font-size:22px;line-height:1.25}
+.vault-panel p,.vault-panel small{color:#536960;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.vault-panel label{display:grid;gap:7px;font-size:14px;font-weight:600}
+.vault-panel input[type=password]{width:100%;min-width:0;padding:12px;border:1px solid #bdccc6;border-radius:8px;font-size:16px;background:#fff;color:var(--ink)}
+.vault-panel .vault-check{display:flex;align-items:flex-start;gap:10px;font-weight:500;line-height:1.5}
+.vault-panel input[type=checkbox]{flex:none;width:18px;height:18px;accent-color:var(--green)}
+.vault-panel .vault-mark{display:flex;gap:8px;align-items:center;color:var(--green);font-size:15px;font-weight:700}
+.vault-panel .vault-code{font:600 17px/1.6 monospace;background:#edf7f1;padding:14px;overflow-wrap:anywhere;user-select:all;border-radius:8px}
+.vault-panel [role=alert]{font-size:14px;color:#a32940;overflow-wrap:anywhere}
+.vault-panel [role=alert]:empty{display:none}
+.vault-panel .btn{height:auto;min-height:44px;white-space:normal}
+.vault-panel .link{justify-self:center}
+.vault-panel :disabled{cursor:wait;opacity:.72}
+#account-strip .vault-lock{font-size:13px;display:inline-flex;gap:5px;align-items:center;color:var(--green)}
+#account-strip:has(.vault-lock){flex-wrap:wrap}
+
+</style>
 </head>
 <body>
   <header id="top"></header>
-  <section id="account-strip" class="wrap" aria-label="Tài khoản và đồng bộ"></section>
+  <section id="account-strip" class="wrap" aria-label="Tài khoản"></section>
   <main id="main" class="wrap"></main>
   <footer id="footer"></footer>
   <dialog id="popup"></dialog>
   <div id="toast" role="status"></div>
+  <div id="save-status" role="status"></div>
   <noscript>Vui lòng bật JavaScript để dùng Finora. <span lang="en">Enable JavaScript to use Finora.</span></noscript>
   <script>
 (() => {
   const english = {
+    "Bảo mật đã thay đổi. Hãy tải lại trang và mở khóa.": "Security settings changed. Reload and unlock again.",
+    "Phiên bản trên máy chủ cũ hơn lần đồng bộ cuối. Đã dừng đồng bộ.": "The server returned an older revision. Sync paused.",
+    "Tự động khóa sau 15 phút không hoạt động": "Locks automatically after 15 minutes of inactivity",
+    "Hồ sơ khách chưa được mã hóa": "Guest data is currently unencrypted",
+    "Đặt mật khẩu riêng cho tệp .finora": "Set a separate password for the .finora file",
+    "Chỉ hỗ trợ tệp .finora, JSON hoặc CSV.": "Choose a .finora, JSON or CSV file.",
+    "Khôi phục từ tệp .finora, JSON hoặc CSV": "Restore a .finora, JSON or CSV file",
+    "Đã mã hóa": "Encrypted",
+    "Máy chủ chưa bật đăng nhập Google.": "Google sign-in is unavailable on this server.",
+    "Hồ sơ này chỉ lưu trên máy. Để chuyển sang Google, hãy sao lưu tệp .finora, đăng nhập rồi nhập tệp vào tài khoản. Đăng xuất để mở lại hồ sơ trên máy.": "This profile stays on this device. To move it to Google sync, export a .finora backup, sign in and import it. Sign out to reopen the device profile.",
     "Không tìm thấy khoản phù hợp.": "No matching assets found.",
     "Trang chủ Finora": "Finora home",
     "Giới thiệu & liên lạc": "About & contact",
@@ -1502,12 +1539,12 @@ th{font-weight:550}
     "Tiếp tục với Google": "Continue with Google",
     "Chế độ mẫu": "Sample mode",
     "Bản mẫu lưu riêng trên máy. Hãy thoát chế độ mẫu để quản lý tài khoản hoặc vào Dữ liệu để chuyển bản mẫu thành hồ sơ cá nhân.": "Sample data is stored separately on this device. Exit sample mode to manage your account, or open Data to use the sample as your personal profile.",
-    "Hãy mở Finora trên web để đồng bộ. Xuất JSON từ bản này rồi nhập vào bản web để chuyển dữ liệu.": "Open Finora on the web to use sync. To move your data, export a JSON file here and import it in the web app.",
+    "Bản mở trực tiếp lưu dữ liệu chưa mã hóa. Để chuyển sang web, hãy xuất bản sao mã hóa .finora rồi nhập trên web.": "The standalone file stores local data without encryption. Export an encrypted .finora backup and import it on the web to move your data.",
     "Cần khôi phục dữ liệu trên máy trước.": "Restore your local data first.",
     "Đang đồng bộ. Vui lòng đợi.": "Sync is in progress. Please wait.",
     "Cần kết nối mạng để quản lý đồng bộ.": "Connect to the internet to manage sync.",
     "Đang kiểm tra tài khoản…": "Checking account…",
-    "Máy chủ chưa bật đăng nhập Google. Bạn có thể chuyển dữ liệu bằng bản sao JSON.": "Google sign-in is unavailable on this server. You can move your data using a JSON backup.",
+    "Máy chủ chưa bật đăng nhập Google. Bạn có thể chuyển dữ liệu bằng bản sao mã hóa .finora.": "Google sign-in is unavailable on this server. You can move your data using an encrypted .finora backup.",
     "Hồ sơ trên máy đã liên kết với tài khoản khác. Hãy đăng xuất và chọn đúng tài khoản.": "The local profile is linked to another account. Sign out and choose the correct account.",
     "Bạn đang dùng hồ sơ riêng của tài khoản trên thiết bị này. Chọn Đồng bộ ngay để kết nối với máy chủ.": "You are using this account’s local profile. Select Sync now to connect to the server.",
     "Đã đăng nhập ·": "Signed in ·",
@@ -2169,7 +2206,30 @@ th{font-weight:550}
     return validate({ version: 1, demo: meta[4] === 'Mẫu', goals, snapshots });
   }
 
-  globalThis.StoragePFM = Object.freeze({ key, load, save, fromJSON, toJSON, fromCSV, toCSV, validate });
+  // Persistence partitions only. Backups and the UI keep the v1 profile.
+  function splitYears(data) {
+    const years = {};
+    for (const [year, goal] of Object.entries(data.goals)) years[year] = {goal, snapshots:[]};
+    for (const snapshot of data.snapshots) {
+      const year = snapshot.month.slice(0, 4);
+      (years[year] ??= {snapshots:[]}).snapshots.push(snapshot);
+    }
+    return years;
+  }
+
+  function joinYears(years) {
+    const goals = {}, snapshots = [];
+    for (const [year, part] of Object.entries(years)) {
+      check(yearPattern.test(year) && record(part) && Array.isArray(part.snapshots) &&
+        part.snapshots.every(item => item.month.slice(0, 4) === year) &&
+        (Object.hasOwn(part, 'goal') || part.snapshots.length), 'Invalid year');
+      if (Object.hasOwn(part, 'goal')) goals[year] = part.goal;
+      snapshots.push(...part.snapshots);
+    }
+    return validate({version:1, demo:false, goals, snapshots});
+  }
+
+  globalThis.StoragePFM = Object.freeze({ splitYears, joinYears, key, ...(typeof document === "undefined" ? {load,save} : {}), fromJSON, toJSON, fromCSV, toCSV, validate });
 })();
 
 </script>
@@ -2182,6 +2242,7 @@ th{font-weight:550}
     history:'<path d="M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l3 2"/>',
     target:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="1.6"/>',
     database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+    settings:'<path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 3v6m8 0v6m-6 0v6"/>',
     eye:'<path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     hidden:'<path d="M3 3l18 18M9 5c5-2 10 1 13 7l-2 3M6 6l-4 6q7 11 16 5M10 10a3 3 0 0 0 4 4"/>',
     'chevron-left':'<path d="M15 6l-6 6 6 6"/>','chevron-right':'<path d="M9 6l6 6-6 6"/>',
@@ -2488,7 +2549,7 @@ th{font-weight:550}
           aria-label="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}"
           title="${FinoraLocale.language==='en'?'Chuyển sang tiếng Việt':'Switch to English'}">${FinoraLocale.language==='en'?'EN':'VI'}</button>
         <button class="icon-btn" data-action="hide" aria-label="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}" title="${hidden?t("Hiện số liệu"):t("Ẩn số liệu")}">${icon(hidden?'hidden':'eye')}</button>
-        <button class="data-menu" aria-label="${t("Dữ liệu")}" data-action="data">${icon('database',17)}<span>${t("Dữ liệu")}</span>${icon('down',15)}</button>
+        <button class="data-menu" aria-label="${language==='en'?'Settings':'Cài đặt'}" data-action="data">${icon('settings',17)}<span>${language==='en'?'Settings':'Cài đặt'}</span>${icon('down',15)}</button>
       </div></div>`
   }
   function heading({page,month,snapshot,data,goalYear=month.slice(0,4)}){
@@ -2623,6 +2684,7 @@ th{font-weight:550}
             <button type="button" class="ed-icon ed-next" aria-label="${t("Tháng sau")}">${icon('chevron-right', 17)}</button>
           </div>
           <span class="ed-hint" aria-live="polite"></span>
+          <button type="button" class="link ed-empty" hidden>${language==='en'?'Start with an empty list':'Nhập danh sách mới'}</button>
           <button type="button" class="ed-review" hidden></button>
         </div>
         <div class="ed-scroll">
@@ -2675,6 +2737,9 @@ th{font-weight:550}
     const prompt = find('.ed-draft');
     const status = find('.ed-draft-status');
     const review = find('.ed-review');
+    const draftStore = draftScope && LocalPFM.drafts(draftScope);
+    const form = find('.ed-form');
+    let pendingDraft = Promise.resolve();
     let baseline, prior, balances, source, draftKey, lastDraft, draftSaved;
     const removed = [];
 
@@ -2686,7 +2751,7 @@ th{font-weight:550}
       row.innerHTML = `
         <span class="ed-read-name"></span>
         <span class="ed-read-group"></span>
-        <input class="ed-name" type="text" aria-label="${t("Tên khoản")}" maxlength="100" placeholder="${t("Ví dụ: Sổ tiết kiệm")}">
+        <input class="ed-name" type="text" aria-label="${t("Tên khoản")}" maxlength="100" placeholder="${language==='en'?'Name, e.g. Cash on hand':'Tên khoản, ví dụ Tiền trong ví'}">
         <label class="ed-category">
           <span class="ed-symbol" aria-hidden="true"></span>
           <select aria-label="${t("Nhóm tài sản")}">
@@ -2695,7 +2760,7 @@ th{font-weight:550}
           </select>
           <span class="ed-arrow" aria-hidden="true">${icon('chevron-right', 15)}</span>
         </label>
-        <input class="ed-value" type="text" inputmode="numeric" aria-label="${t("Giá trị (đồng)")}" placeholder="0">
+        <input class="ed-value" type="text" inputmode="numeric" aria-label="${t("Giá trị (đồng)")}" placeholder="${language==='en'?'Amount (VND)':'Số dư (₫)'}">
         <div class="ed-tools"><button type="button" class="ed-icon ed-modify" aria-label="${t("Sửa tên và nhóm")}" title="${t("Sửa tên và nhóm")}">${icon('pen', 16)}</button>
         <button type="button" class="ed-icon ed-remove" title="${t("Xóa khoản")}" aria-label="${t("Xóa khoản")}">${icon('trash', 17)}</button></div>
         <div class="ed-comparison"></div>`;
@@ -2760,44 +2825,55 @@ th{font-weight:550}
 
     function writeDraft(clear=false) {
       draftSaved = false;
-      if (!draftKey) return;
+      if (!draftKey) return pendingDraft;
+      const entries = clear ? null : capture();
+      const raw = clear || JSON.stringify(entries) === baseline ? null : JSON.stringify({source,revision,entries});
+      // Serialize saves and removals: a late encryption must never resurrect
+      // a discarded draft or overwrite a newer edit.
+      pendingDraft = pendingDraft.then(() => persistDraft(draftKey, raw));
+      return pendingDraft;
+    }
+
+    async function persistDraft(name, raw) {
+      draftSaved = false;
       try {
-        if (localStorage.getItem(draftKey) !== lastDraft) {
+        const next = raw === null ? null : await draftStore.encode(name, raw);
+        if (draftStore.getItem(name) !== lastDraft) {
           status.textContent = t("Nháp đã đổi ở tab khác.");
           return;
         }
-        const entries = clear ? null : capture();
-        if (clear || JSON.stringify(entries) === baseline) {
-          if (lastDraft !== null) localStorage.removeItem(draftKey);
+        if (next === null) {
+          if (lastDraft !== null) draftStore.removeItem(name);
           lastDraft = null;
           status.textContent = '';
           return;
         }
-        const raw = JSON.stringify({source,revision,entries});
-        localStorage.setItem(draftKey,raw);
-        lastDraft = raw;
+        draftStore.setItem(name,next);
+        lastDraft = next;
         draftSaved = true;
-        status.textContent = t("Đã lưu nháp trên máy");
+        status.textContent = (FinoraLocale.language==='en'?'Draft in this tab until reload':'Nháp trong tab đến khi tải lại');
       } catch {
         status.textContent = t("Không lưu được nháp. Hãy lưu cập nhật.");
       }
     }
 
-    function offerDraft() {
+    async function offerDraft() {
       draftSaved = false;
       status.textContent = '';
-      draftKey = draftScope ? `finora.draft.v1:${encodeURIComponent(draftScope)}:${data.demo?'demo':'personal'}:${month}` : null;
+      draftKey = draftStore ? `${draftStore.prefix}${data.demo?'demo':'personal'}:${month}` : null;
       if (!draftKey) return;
       try {
-        lastDraft = localStorage.getItem(draftKey);
+        lastDraft = draftStore.getItem(draftKey);
       } catch {
+        draftKey = null;
         status.textContent = t("Không đọc được nháp trên máy.");
         return;
       }
       if (lastDraft === null) return;
       let restored;
       try {
-        const draft = JSON.parse(lastDraft);
+        form.inert = true;
+        const draft = JSON.parse(await draftStore.decode(draftKey, lastDraft));
         // Sync may change the profile revision without changing the month we edited.
         if (JSON.stringify(draft.source) === JSON.stringify(source) && Array.isArray(draft.entries) &&
             draft.entries.length <= 500) {
@@ -2810,9 +2886,11 @@ th{font-weight:550}
           });
         }
       } catch { /* Invalid drafts cannot be applied. */ }
+      finally { form.inert = false; }
+      if (!modal.open || !modal.isConnected) return;
       find('#ed-draft-title').textContent = (t("Bản nháp tháng")+" ") + formatMonth(month);
       prompt.querySelector('p').textContent = restored
-        ? t("Bản nháp chỉ có trên thiết bị này. Tiếp tục nhập hoặc xóa để mở số liệu gốc.")
+        ? (FinoraLocale.language==='en'?'Draft in memory only.':'Nháp tạm thời trong tab này.')
         : t("Số liệu gốc đã thay đổi hoặc bản nháp bị lỗi. Đóng để giữ nháp, hoặc xóa nháp để mở số liệu hiện tại.");
       find('.ed-exit').onclick = () => { prompt.close(); modal.close(); };
       find('.ed-resume').disabled = !restored;
@@ -2821,8 +2899,8 @@ th{font-weight:550}
         updateTotals();
         prompt.close();
       };
-      find('.ed-discard').onclick = () => {
-        writeDraft(true);
+      find('.ed-discard').onclick = async () => {
+        await writeDraft(true);
         prompt.close();
       };
       prompt.oncancel = () => modal.close();
@@ -2881,7 +2959,19 @@ th{font-weight:550}
       source = data.snapshots.find(snapshot => snapshot.month === month) || prior || null;
       find('.ed-hint').textContent = source?.month === month ?
         (prior ? t("Đang sửa · So với tháng {0}", formatMonth(prior.month)) : t("Đang sửa số liệu đã lưu.")) :
-        source?.items.length ? t("Đã sao chép từ tháng {0}.", formatMonth(source.month)) : t("Nhập các khoản tài sản và nợ của bạn.");
+        source?.items.length ? (language==='en'?
+          `Using balances from ${formatMonth(source.month)}. Review them before saving this month.`:
+          `Đang dùng số dư từ tháng ${formatMonth(source.month)}. Kiểm tra và sửa trước khi lưu tháng này.`) :
+          (language==='en'?'Enter balances in VND. For debt, enter the amount still owed.':'Nhập số dư bằng VND. Với khoản nợ, nhập số tiền còn phải trả.');
+      const startEmpty=find('.ed-empty');
+      startEmpty.hidden=!(source?.items.length && source.month!==month);
+      startEmpty.onclick=()=>askBeforeDiscard(()=>{
+        removed.length=0;
+        rows.replaceChildren(makeRow(newItem()));
+        startEmpty.hidden=true;
+        find('.ed-hint').textContent=language==='en'?'Enter balances for this month.':'Nhập số dư của tháng này.';
+        updateTotals();
+      });
       removed.length = 0;
       rows.replaceChildren(...(source?.items ?? [newItem()]).map(makeRow));
       baseline = JSON.stringify(capture());
@@ -2890,18 +2980,23 @@ th{font-weight:550}
       offerDraft();
     }
 
-    function askBeforeDiscard(proceed) {
+    async function askBeforeDiscard(proceed) {
+      if (form.inert) return;
+      form.inert = true;
+      await pendingDraft;
+      form.inert = false;
+      if (!modal.open || !modal.isConnected) return;
       if (JSON.stringify(capture()) === baseline) return proceed();
       find('.ed-keep').hidden = !draftSaved;
       confirm.querySelector('p').textContent = draftSaved
-        ? t("Giữ bản nháp trên máy để nhập tiếp sau, hoặc bỏ các chỉnh sửa của tháng này.")
+        ? (FinoraLocale.language==='en'?'Reloading or closing this tab discards the draft.':'Nháp sẽ mất khi tải lại hoặc đóng tab.')
         : t("Chưa lưu được nháp. Nếu bỏ thay đổi, các chỉnh sửa của tháng này sẽ bị mất.");
       find('.ed-keep').onclick = () => {
         confirm.close();
         proceed();
       };
-      find('.ed-proceed').onclick = () => {
-        writeDraft(true);
+      find('.ed-proceed').onclick = async () => {
+        await writeDraft(true);
         confirm.close();
         proceed();
       };
@@ -3063,13 +3158,14 @@ th{font-weight:550}
       if (data.snapshots.length >= 1200 && !data.snapshots.some(snapshot => snapshot.month === month)) {
         return report(t("Bạn đã đạt giới hạn lưu trữ 1.200 tháng."));
       }
-      const form = find('.ed-form');
       form.inert = true;
       let saved;
-      try { saved = await onSave({ month, items }); }
+      try {
+        saved = await onSave({ month, items });
+        if (saved) await writeDraft(true);
+      }
       finally { form.inert = false; }
       if (saved) {
-        writeDraft(true);
         modal.close();
       }
       else if (!error.textContent) report(t("Chưa lưu được dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và thử lại."));
@@ -3188,301 +3284,1863 @@ th{font-weight:550}
   function overview(ctx){
     return !ctx.snapshot?Overview.empty(ctx):summary(ctx)+`<div class="panels">${Charts.trend(ctx)}${Charts.allocation(ctx)}</div>`+categoryTable(ctx)+Charts.monthly(ctx)
   }
-  globalThis.Views={pages,header,heading,overview,assets,history,goals,action}
+  function dataSettings({demo,account,status,backupTitle,passwordTitle}){
+    const tr=(vi,en)=>FinoraLocale.language==='en'?en:vi
+    const item=(key,symbol,title,description='')=>`<button class="data-option" data-action="${key}">${icon(symbol,20)}<span><strong>${title}</strong>${description?`<small>${description}</small>`:''}</span></button>`
+    const group=(title,items)=>`<section class="settings-group"><h3>${title}</h3>${items}</section>`
+    return `<p>${demo?tr('Bạn đang xem dữ liệu mẫu.','You are viewing sample data.'):status}</p>
+      ${demo?'':group(tr('Tài khoản và bảo mật','Account and security'),
+        item('sync','lock',account?tr('Tài khoản','Account'):tr('Đăng nhập để lưu lâu dài','Sign in to keep data'))+
+        (passwordTitle?item('password','lock',passwordTitle):''))}
+      ${group(tr('Sao lưu và khôi phục','Backup and restore'),
+        item('backup','lock',backupTitle,tr('Tệp .finora có mật khẩu riêng','Password-protected .finora file'))+
+        item('pickImport','upload',tr('Nhập từ tệp','Import from file'),'.finora, CSV, JSON')+
+        (account&&!demo?item('versions','history',tr('Khôi phục phiên bản trước','Restore an earlier version')):''))}
+      ${group(tr('Xuất dữ liệu','Export data'),
+        item('csv','download',tr('Xuất bảng tính (.CSV)','Export spreadsheet (.CSV)'))+
+        item('json','download',tr('Xuất dữ liệu nâng cao (.JSON)','Export advanced data (.JSON)'))+
+        `<p>${tr('Tệp CSV và JSON không có mật khẩu. Ai có tệp đều có thể đọc số liệu.','CSV and JSON files have no password. Anyone with the file can read your figures.')}</p>`)}
+      ${group(tr('Trải nghiệm','Explore'),
+        demo?item('start','layers',t('Thoát chế độ mẫu'))+item('personal','plus',tr('Sao chép dữ liệu mẫu','Copy sample data')):
+        item('sample','layers',t('Xem dữ liệu mẫu'))+item('legacy','history',tr('Chuyển dữ liệu từ phiên bản cũ','Import from an earlier version')))}
+      <input type="file" id="file" hidden accept=".finora,.json,.csv">`
+  }
+  globalThis.Views={pages,header,heading,overview,assets,history,goals,action,dataSettings}
 })()
 
 </script>
   <script>
-// One active profile per tab. The guest slot is never an account fallback.
+/* Bundled @noble/hashes 2.5.1 via bundle-argon2.cjs
+The MIT License (MIT)
+
+Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+(() => {
+  // node_modules/@noble/hashes/utils.js
+  function isBytes(a) {
+    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in a && a.BYTES_PER_ELEMENT === 1;
+  }
+  var atitle = (title) => title ? `"${title}" ` : "";
+  var hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  function anumber(n, title = "") {
+    if (typeof n !== "number")
+      throw new TypeError(atitle(title) + "expected number, got " + typeof n);
+    if (!Number.isSafeInteger(n) || n < 0)
+      throw new RangeError(atitle(title) + "expected integer >= 0, got " + n);
+    return n;
+  }
+  function _checkOutputLength(length, title = "outputLen") {
+    anumber(length, title);
+    if (length >= 2 ** 29)
+      throw new RangeError(atitle(title) + "expected fewer than 2^29 bytes");
+    return length;
+  }
+  function abytes(value, length, title = "") {
+    if (isBytes(value) && (length === void 0 || value.length === length))
+      return value;
+    if (length !== void 0)
+      anumber(length, "length");
+    const bytes = isBytes(value);
+    const ofLen = length !== void 0 ? ` of length ${length}` : "";
+    const got = bytes ? `length=${value.length}` : `type=${typeof value}`;
+    const message = atitle(title) + "expected Uint8Array" + ofLen + ", got " + got;
+    if (!bytes)
+      throw new TypeError(message);
+    throw new RangeError(message);
+  }
+  function copyBytes(bytes) {
+    return Uint8Array.from(abytes(bytes));
+  }
+  var aobject = (value, label) => {
+    if (value === null || typeof value !== "object" || Array.isArray(value) || Object.prototype.toString.call(value) !== "[object Object]")
+      throw new TypeError(atitle(label === "object" ? "" : label) + "expected object, got type=" + typeof value);
+  };
+  var aopts = (value, label) => {
+    aobject(value, label);
+    if (ArrayBuffer.isView(value))
+      throw new TypeError(`"${label}" expected object, got ArrayBuffer view`);
+    if (hasOwn(value, "__proto__"))
+      throw new TypeError(`"${label}.__proto__" is not allowed`);
+  };
+  function aexists(instance, checkFinished = true) {
+    if (checkFinished !== true && checkFinished !== false)
+      throw new TypeError('"checkFinished" expected boolean, got type=' + typeof checkFinished);
+    if (instance.destroyed)
+      throw new Error("hash was destroyed");
+    if (checkFinished && instance.finished)
+      throw new Error("digest() was already called");
+  }
+  function aoutput(out, instance) {
+    abytes(out, void 0, "output");
+    const min = instance.outputLen;
+    if (!(out.length >= min)) {
+      throw new RangeError('"output" expected length >= ' + min);
+    }
+  }
+  function u8(arr) {
+    return new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength);
+  }
+  function u32(arr) {
+    return new Uint32Array(arr.buffer, arr.byteOffset, Math.floor(arr.byteLength / 4));
+  }
+  function clean(...arrays) {
+    for (let i = 0; i < arrays.length; i++) {
+      arrays[i].fill(0);
+    }
+  }
+  var isLE = /* @__PURE__ */ (() => new Uint8Array(new Uint32Array([287454020]).buffer)[0] === 68)();
+  function byteSwap(word) {
+    return word << 24 & 4278190080 | word << 8 & 16711680 | word >>> 8 & 65280 | word >>> 24 & 255;
+  }
+  var swap8IfBE = isLE ? (n) => n : (n) => byteSwap(n) >>> 0;
+  function byteSwap32(arr) {
+    for (let i = 0; i < arr.length; i++) {
+      arr[i] = byteSwap(arr[i]);
+    }
+    return arr;
+  }
+  var swap32IfBE = isLE ? (u) => u : byteSwap32;
+  function nextTick(onReject) {
+    const host = globalThis;
+    if (typeof host.scheduler?.yield === "function") {
+      const promise = host.scheduler.yield();
+      if (onReject)
+        promise.catch(onReject);
+      return promise;
+    }
+    return new Promise((resolve) => host.setTimeout(resolve, 0));
+  }
+  function utf8ToBytes(str) {
+    if (typeof str !== "string")
+      throw new TypeError("string expected");
+    const encoded = new TextEncoder().encode(str);
+    try {
+      return new Uint8Array(encoded);
+    } finally {
+      clean(encoded);
+    }
+  }
+  function kdfInputToBytes(data, errorTitle = "") {
+    if (typeof data === "string")
+      return utf8ToBytes(data);
+    return abytes(data, void 0, errorTitle);
+  }
+  function checkOpts(defaults, opts, title = "opts", keys = []) {
+    aopts(defaults, "defaults");
+    if (opts !== void 0)
+      aopts(opts, title);
+    const merged = Object.assign(/* @__PURE__ */ Object.create(null), defaults, opts);
+    if (opts === void 0)
+      return merged;
+    const proto = Object.getPrototypeOf(opts);
+    if ((proto === Object.prototype || proto === null) && Object.getOwnPropertyNames(opts).length === Object.keys(opts).length)
+      return merged;
+    for (const k of keys.concat(Object.keys(defaults))) {
+      if (hasOwn(opts, k)) {
+        if (!Object.prototype.propertyIsEnumerable.call(opts, k))
+          merged[k] = opts[k];
+      } else if (k in opts) {
+        for (let p = proto; p !== null; p = Object.getPrototypeOf(p)) {
+          if (!hasOwn(p, k))
+            continue;
+          if (p === Object.prototype)
+            break;
+          throw new TypeError(`"${k}" option must be an own property`);
+        }
+      }
+    }
+    return merged;
+  }
+  function _initHasher(hashC, hashCons, info) {
+    const tmp = hashCons(void 0);
+    hashC.outputLen = tmp.outputLen;
+    hashC.blockLen = tmp.blockLen;
+    hashC.canXOF = tmp.canXOF;
+    hashC.create = (opts) => hashCons(opts);
+    if (info)
+      Object.assign(hashC, info);
+    return Object.freeze(hashC);
+  }
+  function _createHasher(hashCons, info) {
+    const hashC = (msg, opts) => {
+      const h = hashCons(opts);
+      try {
+        return h.update(msg).digest();
+      } catch (error) {
+        h.destroy();
+        throw error;
+      }
+    };
+    return _initHasher(hashC, hashCons, info);
+  }
+
+  // node_modules/@noble/hashes/_blake.js
+  var BSIGMA = /* @__PURE__ */ (() => {
+    const hex = "0123456789abcdefea489fd61c02b753b8c052fdae3671947931dcbe265a40f8905724afe1bc683d2c6a0b834d75fe19c51fed4a0763928bdb7ec13950f4862a6fe9b308c2d714a5a2847615fb9e3cd0";
+    const t = new Uint8Array(256);
+    for (let i = 0; i < 256; i++)
+      t[i] = parseInt(hex[i % 160], 16);
+    return t;
+  })();
+
+  // node_modules/@noble/hashes/blake2.js
+  var B2_KEYS = ["dkLen", "key", "salt", "personalization"];
+  var B2B_IV = /* @__PURE__ */ Int32Array.from([
+    4089235720,
+    1779033703,
+    2227873595,
+    3144134277,
+    4271175723,
+    1013904242,
+    1595750129,
+    2773480762,
+    2917565137,
+    1359893119,
+    725511199,
+    2600822924,
+    4215389547,
+    528734635,
+    327033209,
+    1541459225
+  ]);
+  var BSIGMA2 = /* @__PURE__ */ (() => {
+    const t = new Uint8Array(192);
+    for (let i = 0; i < 192; i++)
+      t[i] = BSIGMA[i] << 1;
+    return t;
+  })();
+  var swapWordsIfBE = swap32IfBE;
+  function checkBlake2Opts(outputLen, opts = {}, keyLen, saltLen, persLen) {
+    anumber(keyLen);
+    if (outputLen <= 0 || outputLen > keyLen)
+      throw new Error('"dkLen" must be 1..' + keyLen + ", got " + outputLen);
+    const { key, salt, personalization } = opts;
+    if (key !== void 0) {
+      abytes(key, void 0, "key");
+      if (key.length < 1 || key.length > keyLen)
+        throw new Error('"key" expected to be undefined or of length=1..' + keyLen);
+    }
+    if (salt !== void 0)
+      abytes(salt, saltLen, "salt");
+    if (personalization !== void 0)
+      abytes(personalization, persLen, "personalization");
+  }
+  var _BLAKE2 = class {
+    S;
+    buffer;
+    buffer32;
+    words;
+    finished = false;
+    destroyed = false;
+    length = 0;
+    pos = 0;
+    blockLen;
+    outputLen;
+    canXOF = false;
+    constructor(blockLen, outputLen, words) {
+      anumber(blockLen);
+      anumber(outputLen);
+      this.blockLen = blockLen;
+      this.outputLen = outputLen;
+      this.buffer = new Uint8Array(blockLen);
+      this.words = words || Uint32Array;
+      this.buffer32 = new this.words(this.buffer.buffer, 0, blockLen >>> 2);
+    }
+    update(data) {
+      aexists(this);
+      abytes(data);
+      const { blockLen, buffer, buffer32 } = this;
+      const len = data.length;
+      const offset = data.byteOffset;
+      const buf = data.buffer;
+      for (let pos = 0; pos < len; ) {
+        if (this.pos === blockLen) {
+          swapWordsIfBE(buffer32);
+          this.compress(buffer32, 0, false);
+          swapWordsIfBE(buffer32);
+          this.pos = 0;
+        }
+        const take = Math.min(blockLen - this.pos, len - pos);
+        const dataOffset = offset + pos;
+        if (isLE && take === blockLen && !(dataOffset % 4) && pos + take < len) {
+          const data32 = new this.words(buf, dataOffset, Math.floor((len - pos) / 4));
+          for (let pos32 = 0; pos + blockLen < len; pos32 += buffer32.length, pos += blockLen) {
+            this.length += blockLen;
+            this.compress(data32, pos32, false);
+          }
+          continue;
+        }
+        buffer.set(pos === 0 && take === len ? data : data.subarray(pos, pos + take), this.pos);
+        this.pos += take;
+        this.length += take;
+        pos += take;
+      }
+      return this;
+    }
+    digestInto(out) {
+      aexists(this);
+      aoutput(out, this);
+      if (out.byteOffset & 3)
+        throw new RangeError('"output" expected 4-byte aligned byteOffset, got ' + out.byteOffset);
+      const { pos, buffer32 } = this;
+      this.finished = true;
+      this.buffer.fill(0, pos);
+      swapWordsIfBE(buffer32);
+      this.compress(buffer32, 0, true);
+      swapWordsIfBE(buffer32);
+      const state = this.get();
+      const out32 = out === this.buffer ? buffer32 : u32(out);
+      const full = Math.floor(this.outputLen / 4);
+      for (let i = 0; i < full; i++)
+        out32[i] = swap8IfBE(state[i]);
+      const tail = this.outputLen % 4;
+      if (!tail)
+        return;
+      const off = full * 4;
+      const word = state[full];
+      for (let i = 0; i < tail; i++)
+        out[off + i] = word >>> 8 * i;
+    }
+    digest() {
+      const { buffer, outputLen } = this;
+      this.digestInto(buffer);
+      const res = buffer.slice(0, outputLen);
+      this.destroy();
+      return res;
+    }
+    _cloneInto(to) {
+      const { buffer, length, finished, destroyed, outputLen, pos } = this;
+      to ||= new this.constructor({ dkLen: outputLen });
+      if (this.S)
+        to.S.set(this.S);
+      to.buffer.set(buffer);
+      to.destroyed = destroyed;
+      to.finished = finished;
+      to.length = length;
+      to.pos = pos;
+      to.outputLen = outputLen;
+      return to;
+    }
+    clone() {
+      return this._cloneInto();
+    }
+  };
+  var _BLAKE2b = class extends _BLAKE2 {
+    // Same IV words as SHA-512 / BLAKE2b, encoded as LE u32 low/high halves.
+    S = B2B_IV.slice();
+    constructor(opts = {}) {
+      opts = checkOpts({}, opts, "opts", B2_KEYS);
+      const olen = opts.dkLen === void 0 ? 64 : opts.dkLen;
+      super(128, olen, Int32Array);
+      checkBlake2Opts(olen, opts, 64, 16, 16);
+      let { key, personalization, salt } = opts;
+      let keyLength = 0;
+      if (key !== void 0) {
+        abytes(key, void 0, "key");
+        keyLength = key.length;
+      }
+      const H = this.S;
+      H[0] ^= this.outputLen | keyLength << 8 | 1 << 16 | 1 << 24;
+      if (salt !== void 0) {
+        const slt = u32(copyBytes(salt));
+        for (let i = 0; i < 4; i++)
+          H[8 + i] ^= swap8IfBE(slt[i]);
+      }
+      if (personalization !== void 0) {
+        const pers = u32(copyBytes(personalization));
+        for (let i = 0; i < 4; i++)
+          H[12 + i] ^= swap8IfBE(pers[i]);
+      }
+      if (key !== void 0) {
+        const tmp = new Uint8Array(this.blockLen);
+        tmp.set(key);
+        this.update(tmp);
+        clean(tmp);
+      }
+    }
+    get() {
+      return this.S;
+    }
+    // BEGIN generated BLAKE2b compression
+    // Generated by test/misc/unrolled-blake2.js from RFC 7693 SIGMA. Do not edit by hand.
+    // Work vector in 32 scalar locals, one round body looped twelve times with pure int32
+    // unsigned-compare carries and pre-doubled BSIGMA2 (avoids float64 carries and divisions).
+    // prettier-ignore
+    compress(msg, offset, isLast) {
+      const length = this.length, H = this.S;
+      let v0l = H[0], v0h = H[1];
+      let v1l = H[2], v1h = H[3];
+      let v2l = H[4], v2h = H[5];
+      let v3l = H[6], v3h = H[7];
+      let v4l = H[8], v4h = H[9];
+      let v5l = H[10], v5h = H[11];
+      let v6l = H[12], v6h = H[13];
+      let v7l = H[14], v7h = H[15];
+      let v8l = B2B_IV[0], v8h = B2B_IV[1];
+      let v9l = B2B_IV[2], v9h = B2B_IV[3];
+      let v10l = B2B_IV[4], v10h = B2B_IV[5];
+      let v11l = B2B_IV[6], v11h = B2B_IV[7];
+      let v12l = B2B_IV[8] ^ (length | 0), v12h = B2B_IV[9] ^ (length / 4294967296 | 0);
+      let v13l = B2B_IV[10], v13h = B2B_IV[11];
+      let v14l = isLast ? ~B2B_IV[12] : B2B_IV[12], v14h = isLast ? ~B2B_IV[13] : B2B_IV[13];
+      let v15l = B2B_IV[14], v15h = B2B_IV[15];
+      let xh = 0, xl = 0, m = 0;
+      const S = BSIGMA2;
+      for (let j = 0; j < 192; j += 16) {
+        m = S[j];
+        xl = v0l + v4l | 0;
+        xh = +(xl >>> 0 < v0l >>> 0);
+        v0l = xl + msg[offset + m] | 0;
+        xh = xh + +(v0l >>> 0 < xl >>> 0) | 0;
+        v0h = ((v0h + v4h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v12h ^ v0h;
+        xl = v12l ^ v0l;
+        v12h = xl;
+        v12l = xh;
+        xl = v8l + v12l | 0;
+        v8h = (v8h + v12h | 0) + +(xl >>> 0 < v8l >>> 0) | 0;
+        v8l = xl;
+        xh = v4h ^ v8h;
+        xl = v4l ^ v8l;
+        v4h = xh >>> 24 | xl << 8;
+        v4l = xh << 8 | xl >>> 24;
+        m = S[j + 1];
+        xl = v0l + v4l | 0;
+        xh = +(xl >>> 0 < v0l >>> 0);
+        v0l = xl + msg[offset + m] | 0;
+        xh = xh + +(v0l >>> 0 < xl >>> 0) | 0;
+        v0h = ((v0h + v4h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v12h ^ v0h;
+        xl = v12l ^ v0l;
+        v12h = xh >>> 16 | xl << 16;
+        v12l = xh << 16 | xl >>> 16;
+        xl = v8l + v12l | 0;
+        v8h = (v8h + v12h | 0) + +(xl >>> 0 < v8l >>> 0) | 0;
+        v8l = xl;
+        xh = v4h ^ v8h;
+        xl = v4l ^ v8l;
+        v4h = xh << 1 | xl >>> 31;
+        v4l = xh >>> 31 | xl << 1;
+        m = S[j + 2];
+        xl = v1l + v5l | 0;
+        xh = +(xl >>> 0 < v1l >>> 0);
+        v1l = xl + msg[offset + m] | 0;
+        xh = xh + +(v1l >>> 0 < xl >>> 0) | 0;
+        v1h = ((v1h + v5h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v13h ^ v1h;
+        xl = v13l ^ v1l;
+        v13h = xl;
+        v13l = xh;
+        xl = v9l + v13l | 0;
+        v9h = (v9h + v13h | 0) + +(xl >>> 0 < v9l >>> 0) | 0;
+        v9l = xl;
+        xh = v5h ^ v9h;
+        xl = v5l ^ v9l;
+        v5h = xh >>> 24 | xl << 8;
+        v5l = xh << 8 | xl >>> 24;
+        m = S[j + 3];
+        xl = v1l + v5l | 0;
+        xh = +(xl >>> 0 < v1l >>> 0);
+        v1l = xl + msg[offset + m] | 0;
+        xh = xh + +(v1l >>> 0 < xl >>> 0) | 0;
+        v1h = ((v1h + v5h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v13h ^ v1h;
+        xl = v13l ^ v1l;
+        v13h = xh >>> 16 | xl << 16;
+        v13l = xh << 16 | xl >>> 16;
+        xl = v9l + v13l | 0;
+        v9h = (v9h + v13h | 0) + +(xl >>> 0 < v9l >>> 0) | 0;
+        v9l = xl;
+        xh = v5h ^ v9h;
+        xl = v5l ^ v9l;
+        v5h = xh << 1 | xl >>> 31;
+        v5l = xh >>> 31 | xl << 1;
+        m = S[j + 4];
+        xl = v2l + v6l | 0;
+        xh = +(xl >>> 0 < v2l >>> 0);
+        v2l = xl + msg[offset + m] | 0;
+        xh = xh + +(v2l >>> 0 < xl >>> 0) | 0;
+        v2h = ((v2h + v6h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v14h ^ v2h;
+        xl = v14l ^ v2l;
+        v14h = xl;
+        v14l = xh;
+        xl = v10l + v14l | 0;
+        v10h = (v10h + v14h | 0) + +(xl >>> 0 < v10l >>> 0) | 0;
+        v10l = xl;
+        xh = v6h ^ v10h;
+        xl = v6l ^ v10l;
+        v6h = xh >>> 24 | xl << 8;
+        v6l = xh << 8 | xl >>> 24;
+        m = S[j + 5];
+        xl = v2l + v6l | 0;
+        xh = +(xl >>> 0 < v2l >>> 0);
+        v2l = xl + msg[offset + m] | 0;
+        xh = xh + +(v2l >>> 0 < xl >>> 0) | 0;
+        v2h = ((v2h + v6h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v14h ^ v2h;
+        xl = v14l ^ v2l;
+        v14h = xh >>> 16 | xl << 16;
+        v14l = xh << 16 | xl >>> 16;
+        xl = v10l + v14l | 0;
+        v10h = (v10h + v14h | 0) + +(xl >>> 0 < v10l >>> 0) | 0;
+        v10l = xl;
+        xh = v6h ^ v10h;
+        xl = v6l ^ v10l;
+        v6h = xh << 1 | xl >>> 31;
+        v6l = xh >>> 31 | xl << 1;
+        m = S[j + 6];
+        xl = v3l + v7l | 0;
+        xh = +(xl >>> 0 < v3l >>> 0);
+        v3l = xl + msg[offset + m] | 0;
+        xh = xh + +(v3l >>> 0 < xl >>> 0) | 0;
+        v3h = ((v3h + v7h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v15h ^ v3h;
+        xl = v15l ^ v3l;
+        v15h = xl;
+        v15l = xh;
+        xl = v11l + v15l | 0;
+        v11h = (v11h + v15h | 0) + +(xl >>> 0 < v11l >>> 0) | 0;
+        v11l = xl;
+        xh = v7h ^ v11h;
+        xl = v7l ^ v11l;
+        v7h = xh >>> 24 | xl << 8;
+        v7l = xh << 8 | xl >>> 24;
+        m = S[j + 7];
+        xl = v3l + v7l | 0;
+        xh = +(xl >>> 0 < v3l >>> 0);
+        v3l = xl + msg[offset + m] | 0;
+        xh = xh + +(v3l >>> 0 < xl >>> 0) | 0;
+        v3h = ((v3h + v7h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v15h ^ v3h;
+        xl = v15l ^ v3l;
+        v15h = xh >>> 16 | xl << 16;
+        v15l = xh << 16 | xl >>> 16;
+        xl = v11l + v15l | 0;
+        v11h = (v11h + v15h | 0) + +(xl >>> 0 < v11l >>> 0) | 0;
+        v11l = xl;
+        xh = v7h ^ v11h;
+        xl = v7l ^ v11l;
+        v7h = xh << 1 | xl >>> 31;
+        v7l = xh >>> 31 | xl << 1;
+        m = S[j + 8];
+        xl = v0l + v5l | 0;
+        xh = +(xl >>> 0 < v0l >>> 0);
+        v0l = xl + msg[offset + m] | 0;
+        xh = xh + +(v0l >>> 0 < xl >>> 0) | 0;
+        v0h = ((v0h + v5h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v15h ^ v0h;
+        xl = v15l ^ v0l;
+        v15h = xl;
+        v15l = xh;
+        xl = v10l + v15l | 0;
+        v10h = (v10h + v15h | 0) + +(xl >>> 0 < v10l >>> 0) | 0;
+        v10l = xl;
+        xh = v5h ^ v10h;
+        xl = v5l ^ v10l;
+        v5h = xh >>> 24 | xl << 8;
+        v5l = xh << 8 | xl >>> 24;
+        m = S[j + 9];
+        xl = v0l + v5l | 0;
+        xh = +(xl >>> 0 < v0l >>> 0);
+        v0l = xl + msg[offset + m] | 0;
+        xh = xh + +(v0l >>> 0 < xl >>> 0) | 0;
+        v0h = ((v0h + v5h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v15h ^ v0h;
+        xl = v15l ^ v0l;
+        v15h = xh >>> 16 | xl << 16;
+        v15l = xh << 16 | xl >>> 16;
+        xl = v10l + v15l | 0;
+        v10h = (v10h + v15h | 0) + +(xl >>> 0 < v10l >>> 0) | 0;
+        v10l = xl;
+        xh = v5h ^ v10h;
+        xl = v5l ^ v10l;
+        v5h = xh << 1 | xl >>> 31;
+        v5l = xh >>> 31 | xl << 1;
+        m = S[j + 10];
+        xl = v1l + v6l | 0;
+        xh = +(xl >>> 0 < v1l >>> 0);
+        v1l = xl + msg[offset + m] | 0;
+        xh = xh + +(v1l >>> 0 < xl >>> 0) | 0;
+        v1h = ((v1h + v6h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v12h ^ v1h;
+        xl = v12l ^ v1l;
+        v12h = xl;
+        v12l = xh;
+        xl = v11l + v12l | 0;
+        v11h = (v11h + v12h | 0) + +(xl >>> 0 < v11l >>> 0) | 0;
+        v11l = xl;
+        xh = v6h ^ v11h;
+        xl = v6l ^ v11l;
+        v6h = xh >>> 24 | xl << 8;
+        v6l = xh << 8 | xl >>> 24;
+        m = S[j + 11];
+        xl = v1l + v6l | 0;
+        xh = +(xl >>> 0 < v1l >>> 0);
+        v1l = xl + msg[offset + m] | 0;
+        xh = xh + +(v1l >>> 0 < xl >>> 0) | 0;
+        v1h = ((v1h + v6h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v12h ^ v1h;
+        xl = v12l ^ v1l;
+        v12h = xh >>> 16 | xl << 16;
+        v12l = xh << 16 | xl >>> 16;
+        xl = v11l + v12l | 0;
+        v11h = (v11h + v12h | 0) + +(xl >>> 0 < v11l >>> 0) | 0;
+        v11l = xl;
+        xh = v6h ^ v11h;
+        xl = v6l ^ v11l;
+        v6h = xh << 1 | xl >>> 31;
+        v6l = xh >>> 31 | xl << 1;
+        m = S[j + 12];
+        xl = v2l + v7l | 0;
+        xh = +(xl >>> 0 < v2l >>> 0);
+        v2l = xl + msg[offset + m] | 0;
+        xh = xh + +(v2l >>> 0 < xl >>> 0) | 0;
+        v2h = ((v2h + v7h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v13h ^ v2h;
+        xl = v13l ^ v2l;
+        v13h = xl;
+        v13l = xh;
+        xl = v8l + v13l | 0;
+        v8h = (v8h + v13h | 0) + +(xl >>> 0 < v8l >>> 0) | 0;
+        v8l = xl;
+        xh = v7h ^ v8h;
+        xl = v7l ^ v8l;
+        v7h = xh >>> 24 | xl << 8;
+        v7l = xh << 8 | xl >>> 24;
+        m = S[j + 13];
+        xl = v2l + v7l | 0;
+        xh = +(xl >>> 0 < v2l >>> 0);
+        v2l = xl + msg[offset + m] | 0;
+        xh = xh + +(v2l >>> 0 < xl >>> 0) | 0;
+        v2h = ((v2h + v7h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v13h ^ v2h;
+        xl = v13l ^ v2l;
+        v13h = xh >>> 16 | xl << 16;
+        v13l = xh << 16 | xl >>> 16;
+        xl = v8l + v13l | 0;
+        v8h = (v8h + v13h | 0) + +(xl >>> 0 < v8l >>> 0) | 0;
+        v8l = xl;
+        xh = v7h ^ v8h;
+        xl = v7l ^ v8l;
+        v7h = xh << 1 | xl >>> 31;
+        v7l = xh >>> 31 | xl << 1;
+        m = S[j + 14];
+        xl = v3l + v4l | 0;
+        xh = +(xl >>> 0 < v3l >>> 0);
+        v3l = xl + msg[offset + m] | 0;
+        xh = xh + +(v3l >>> 0 < xl >>> 0) | 0;
+        v3h = ((v3h + v4h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v14h ^ v3h;
+        xl = v14l ^ v3l;
+        v14h = xl;
+        v14l = xh;
+        xl = v9l + v14l | 0;
+        v9h = (v9h + v14h | 0) + +(xl >>> 0 < v9l >>> 0) | 0;
+        v9l = xl;
+        xh = v4h ^ v9h;
+        xl = v4l ^ v9l;
+        v4h = xh >>> 24 | xl << 8;
+        v4l = xh << 8 | xl >>> 24;
+        m = S[j + 15];
+        xl = v3l + v4l | 0;
+        xh = +(xl >>> 0 < v3l >>> 0);
+        v3l = xl + msg[offset + m] | 0;
+        xh = xh + +(v3l >>> 0 < xl >>> 0) | 0;
+        v3h = ((v3h + v4h | 0) + msg[offset + m + 1] | 0) + xh | 0;
+        xh = v14h ^ v3h;
+        xl = v14l ^ v3l;
+        v14h = xh >>> 16 | xl << 16;
+        v14l = xh << 16 | xl >>> 16;
+        xl = v9l + v14l | 0;
+        v9h = (v9h + v14h | 0) + +(xl >>> 0 < v9l >>> 0) | 0;
+        v9l = xl;
+        xh = v4h ^ v9h;
+        xl = v4l ^ v9l;
+        v4h = xh << 1 | xl >>> 31;
+        v4l = xh >>> 31 | xl << 1;
+      }
+      H[0] ^= v0l ^ v8l;
+      H[1] ^= v0h ^ v8h;
+      H[2] ^= v1l ^ v9l;
+      H[3] ^= v1h ^ v9h;
+      H[4] ^= v2l ^ v10l;
+      H[5] ^= v2h ^ v10h;
+      H[6] ^= v3l ^ v11l;
+      H[7] ^= v3h ^ v11h;
+      H[8] ^= v4l ^ v12l;
+      H[9] ^= v4h ^ v12h;
+      H[10] ^= v5l ^ v13l;
+      H[11] ^= v5h ^ v13h;
+      H[12] ^= v6l ^ v14l;
+      H[13] ^= v6h ^ v14h;
+      H[14] ^= v7l ^ v15l;
+      H[15] ^= v7h ^ v15h;
+    }
+    // END generated BLAKE2b compression
+    destroy() {
+      this.destroyed = true;
+      clean(this.buffer32, this.S);
+    }
+  };
+  var blake2b = /* @__PURE__ */ _createHasher((opts) => new _BLAKE2b(opts));
+
+  // node_modules/@noble/hashes/argon2.js
+  var AT = { Argon2d: 0, Argon2i: 1, Argon2id: 2 };
+  var ARGON2_SYNC_POINTS = 4;
+  var abytesOrZero = (buf, errorTitle = "") => {
+    if (buf === void 0)
+      return Uint8Array.of();
+    return kdfInputToBytes(buf, errorTitle);
+  };
+  var A2_BUF = /* @__PURE__ */ new Int32Array(768);
+  var fHi = (a, b, rl) => ((a >>> 0) + 0.5) * 4656612873077393e-25 * ((b >>> 0) + 0.5) - (rl ^ -2147483648) * 23283064365386963e-26 | 0;
+  function P(s, d) {
+    s &= 511;
+    d &= 1023;
+    let rl = 0, xl = 0, xh = 0;
+    let V00l = A2_BUF[s], V00h = A2_BUF[s + 1];
+    let V01l = A2_BUF[s + 2], V01h = A2_BUF[s + 3];
+    let V02l = A2_BUF[s + 4], V02h = A2_BUF[s + 5];
+    let V03l = A2_BUF[s + 6], V03h = A2_BUF[s + 7];
+    let V04l = A2_BUF[s + 8], V04h = A2_BUF[s + 9];
+    let V05l = A2_BUF[s + 10], V05h = A2_BUF[s + 11];
+    let V06l = A2_BUF[s + 12], V06h = A2_BUF[s + 13];
+    let V07l = A2_BUF[s + 14], V07h = A2_BUF[s + 15];
+    let V08l = A2_BUF[s + 16], V08h = A2_BUF[s + 17];
+    let V09l = A2_BUF[s + 18], V09h = A2_BUF[s + 19];
+    let V10l = A2_BUF[s + 20], V10h = A2_BUF[s + 21];
+    let V11l = A2_BUF[s + 22], V11h = A2_BUF[s + 23];
+    let V12l = A2_BUF[s + 24], V12h = A2_BUF[s + 25];
+    let V13l = A2_BUF[s + 26], V13h = A2_BUF[s + 27];
+    let V14l = A2_BUF[s + 28], V14h = A2_BUF[s + 29];
+    let V15l = A2_BUF[s + 30], V15h = A2_BUF[s + 31];
+    for (let r = 0; ; r++) {
+      rl = (V00l + V04l | 0) + (Math.imul(V00l, V04l) << 1) | 0;
+      V00h = (V00h + V04h | 0) + fHi(V00l, V04l, rl) | 0;
+      V00l = rl;
+      xh = V12h ^ V00h;
+      V12h = V12l ^ V00l;
+      V12l = xh;
+      rl = (V01l + V05l | 0) + (Math.imul(V01l, V05l) << 1) | 0;
+      V01h = (V01h + V05h | 0) + fHi(V01l, V05l, rl) | 0;
+      V01l = rl;
+      xh = V13h ^ V01h;
+      V13h = V13l ^ V01l;
+      V13l = xh;
+      rl = (V02l + V06l | 0) + (Math.imul(V02l, V06l) << 1) | 0;
+      V02h = (V02h + V06h | 0) + fHi(V02l, V06l, rl) | 0;
+      V02l = rl;
+      xh = V14h ^ V02h;
+      V14h = V14l ^ V02l;
+      V14l = xh;
+      rl = (V03l + V07l | 0) + (Math.imul(V03l, V07l) << 1) | 0;
+      V03h = (V03h + V07h | 0) + fHi(V03l, V07l, rl) | 0;
+      V03l = rl;
+      xh = V15h ^ V03h;
+      V15h = V15l ^ V03l;
+      V15l = xh;
+      rl = (V08l + V12l | 0) + (Math.imul(V08l, V12l) << 1) | 0;
+      V08h = (V08h + V12h | 0) + fHi(V08l, V12l, rl) | 0;
+      V08l = rl;
+      xh = V04h ^ V08h;
+      xl = V04l ^ V08l;
+      V04h = xh >>> 24 | xl << 8;
+      V04l = xh << 8 | xl >>> 24;
+      rl = (V09l + V13l | 0) + (Math.imul(V09l, V13l) << 1) | 0;
+      V09h = (V09h + V13h | 0) + fHi(V09l, V13l, rl) | 0;
+      V09l = rl;
+      xh = V05h ^ V09h;
+      xl = V05l ^ V09l;
+      V05h = xh >>> 24 | xl << 8;
+      V05l = xh << 8 | xl >>> 24;
+      rl = (V10l + V14l | 0) + (Math.imul(V10l, V14l) << 1) | 0;
+      V10h = (V10h + V14h | 0) + fHi(V10l, V14l, rl) | 0;
+      V10l = rl;
+      xh = V06h ^ V10h;
+      xl = V06l ^ V10l;
+      V06h = xh >>> 24 | xl << 8;
+      V06l = xh << 8 | xl >>> 24;
+      rl = (V11l + V15l | 0) + (Math.imul(V11l, V15l) << 1) | 0;
+      V11h = (V11h + V15h | 0) + fHi(V11l, V15l, rl) | 0;
+      V11l = rl;
+      xh = V07h ^ V11h;
+      xl = V07l ^ V11l;
+      V07h = xh >>> 24 | xl << 8;
+      V07l = xh << 8 | xl >>> 24;
+      rl = (V00l + V04l | 0) + (Math.imul(V00l, V04l) << 1) | 0;
+      V00h = (V00h + V04h | 0) + fHi(V00l, V04l, rl) | 0;
+      V00l = rl;
+      xh = V12h ^ V00h;
+      xl = V12l ^ V00l;
+      V12h = xh >>> 16 | xl << 16;
+      V12l = xh << 16 | xl >>> 16;
+      rl = (V01l + V05l | 0) + (Math.imul(V01l, V05l) << 1) | 0;
+      V01h = (V01h + V05h | 0) + fHi(V01l, V05l, rl) | 0;
+      V01l = rl;
+      xh = V13h ^ V01h;
+      xl = V13l ^ V01l;
+      V13h = xh >>> 16 | xl << 16;
+      V13l = xh << 16 | xl >>> 16;
+      rl = (V02l + V06l | 0) + (Math.imul(V02l, V06l) << 1) | 0;
+      V02h = (V02h + V06h | 0) + fHi(V02l, V06l, rl) | 0;
+      V02l = rl;
+      xh = V14h ^ V02h;
+      xl = V14l ^ V02l;
+      V14h = xh >>> 16 | xl << 16;
+      V14l = xh << 16 | xl >>> 16;
+      rl = (V03l + V07l | 0) + (Math.imul(V03l, V07l) << 1) | 0;
+      V03h = (V03h + V07h | 0) + fHi(V03l, V07l, rl) | 0;
+      V03l = rl;
+      xh = V15h ^ V03h;
+      xl = V15l ^ V03l;
+      V15h = xh >>> 16 | xl << 16;
+      V15l = xh << 16 | xl >>> 16;
+      rl = (V08l + V12l | 0) + (Math.imul(V08l, V12l) << 1) | 0;
+      V08h = (V08h + V12h | 0) + fHi(V08l, V12l, rl) | 0;
+      V08l = rl;
+      xh = V04h ^ V08h;
+      xl = V04l ^ V08l;
+      V04h = xh << 1 | xl >>> 31;
+      V04l = xh >>> 31 | xl << 1;
+      rl = (V09l + V13l | 0) + (Math.imul(V09l, V13l) << 1) | 0;
+      V09h = (V09h + V13h | 0) + fHi(V09l, V13l, rl) | 0;
+      V09l = rl;
+      xh = V05h ^ V09h;
+      xl = V05l ^ V09l;
+      V05h = xh << 1 | xl >>> 31;
+      V05l = xh >>> 31 | xl << 1;
+      rl = (V10l + V14l | 0) + (Math.imul(V10l, V14l) << 1) | 0;
+      V10h = (V10h + V14h | 0) + fHi(V10l, V14l, rl) | 0;
+      V10l = rl;
+      xh = V06h ^ V10h;
+      xl = V06l ^ V10l;
+      V06h = xh << 1 | xl >>> 31;
+      V06l = xh >>> 31 | xl << 1;
+      rl = (V11l + V15l | 0) + (Math.imul(V11l, V15l) << 1) | 0;
+      V11h = (V11h + V15h | 0) + fHi(V11l, V15l, rl) | 0;
+      V11l = rl;
+      xh = V07h ^ V11h;
+      xl = V07l ^ V11l;
+      V07h = xh << 1 | xl >>> 31;
+      V07l = xh >>> 31 | xl << 1;
+      if (r)
+        break;
+      xl = V04l;
+      V04l = V05l;
+      V05l = V06l;
+      V06l = V07l;
+      V07l = xl;
+      xh = V04h;
+      V04h = V05h;
+      V05h = V06h;
+      V06h = V07h;
+      V07h = xh;
+      xl = V08l;
+      V08l = V10l;
+      V10l = xl;
+      xl = V09l;
+      V09l = V11l;
+      V11l = xl;
+      xh = V08h;
+      V08h = V10h;
+      V10h = xh;
+      xh = V09h;
+      V09h = V11h;
+      V11h = xh;
+      xl = V15l;
+      V15l = V14l;
+      V14l = V13l;
+      V13l = V12l;
+      V12l = xl;
+      xh = V15h;
+      V15h = V14h;
+      V14h = V13h;
+      V13h = V12h;
+      V12h = xh;
+    }
+    A2_BUF[d] = V00l;
+    A2_BUF[d + 1] = V00h;
+    A2_BUF[d + 2] = V01l;
+    A2_BUF[d + 3] = V01h;
+    A2_BUF[d + 32] = V02l;
+    A2_BUF[d + 33] = V02h;
+    A2_BUF[d + 34] = V03l;
+    A2_BUF[d + 35] = V03h;
+    A2_BUF[d + 64] = V07l;
+    A2_BUF[d + 65] = V07h;
+    A2_BUF[d + 66] = V04l;
+    A2_BUF[d + 67] = V04h;
+    A2_BUF[d + 96] = V05l;
+    A2_BUF[d + 97] = V05h;
+    A2_BUF[d + 98] = V06l;
+    A2_BUF[d + 99] = V06h;
+    A2_BUF[d + 128] = V10l;
+    A2_BUF[d + 129] = V10h;
+    A2_BUF[d + 130] = V11l;
+    A2_BUF[d + 131] = V11h;
+    A2_BUF[d + 160] = V08l;
+    A2_BUF[d + 161] = V08h;
+    A2_BUF[d + 162] = V09l;
+    A2_BUF[d + 163] = V09h;
+    A2_BUF[d + 192] = V13l;
+    A2_BUF[d + 193] = V13h;
+    A2_BUF[d + 194] = V14l;
+    A2_BUF[d + 195] = V14h;
+    A2_BUF[d + 224] = V15l;
+    A2_BUF[d + 225] = V15h;
+    A2_BUF[d + 226] = V12l;
+    A2_BUF[d + 227] = V12h;
+  }
+  function block(x, xPos, yPos, outPos, xorOut) {
+    xPos &= 1073741823;
+    yPos &= 1073741823;
+    outPos &= 1073741823;
+    for (let i = 0; i < 256; i += 4) {
+      A2_BUF[i] = x[xPos + i] ^ x[yPos + i];
+      A2_BUF[i + 1] = x[xPos + i + 1] ^ x[yPos + i + 1];
+      A2_BUF[i + 2] = x[xPos + i + 2] ^ x[yPos + i + 2];
+      A2_BUF[i + 3] = x[xPos + i + 3] ^ x[yPos + i + 3];
+    }
+    P(0, 256);
+    P(32, 260);
+    P(64, 264);
+    P(96, 268);
+    P(128, 272);
+    P(160, 276);
+    P(192, 280);
+    P(224, 284);
+    P(256, 512);
+    P(288, 516);
+    P(320, 520);
+    P(352, 524);
+    P(384, 528);
+    P(416, 532);
+    P(448, 536);
+    P(480, 540);
+    if (xorOut) {
+      for (let i = 0; i < 256; i += 4) {
+        x[outPos + i] ^= A2_BUF[i] ^ A2_BUF[512 + i];
+        x[outPos + i + 1] ^= A2_BUF[i + 1] ^ A2_BUF[513 + i];
+        x[outPos + i + 2] ^= A2_BUF[i + 2] ^ A2_BUF[514 + i];
+        x[outPos + i + 3] ^= A2_BUF[i + 3] ^ A2_BUF[515 + i];
+      }
+    } else {
+      for (let i = 0; i < 256; i += 4) {
+        x[outPos + i] = A2_BUF[i] ^ A2_BUF[512 + i];
+        x[outPos + i + 1] = A2_BUF[i + 1] ^ A2_BUF[513 + i];
+        x[outPos + i + 2] = A2_BUF[i + 2] ^ A2_BUF[514 + i];
+        x[outPos + i + 3] = A2_BUF[i + 3] ^ A2_BUF[515 + i];
+      }
+    }
+  }
+  function Hp(A, dkLen) {
+    const A8 = u8(A);
+    const T = new Uint32Array(1);
+    const T8 = u8(T);
+    T[0] = swap8IfBE(dkLen);
+    const first = blake2b.create({ dkLen: Math.min(dkLen, 64) });
+    let V;
+    try {
+      V = first.update(T8).update(A8).digest();
+    } catch (error) {
+      first.destroy();
+      throw error;
+    }
+    if (dkLen <= 64)
+      return V;
+    let out;
+    try {
+      out = new Uint8Array(dkLen);
+      out.set(V.subarray(0, 32));
+      let pos = 32;
+      const init = blake2b.create();
+      const Vh = blake2b.create();
+      try {
+        for (; dkLen - pos > 64; pos += 32) {
+          init._cloneInto(Vh).update(V).digestInto(V);
+          out.set(V.subarray(0, 32), pos);
+        }
+      } finally {
+        Vh.destroy();
+        init.destroy();
+      }
+      const last = blake2b.create({ dkLen: dkLen - pos });
+      try {
+        last.update(V).digestInto(out.subarray(pos));
+      } finally {
+        last.destroy();
+      }
+      return out;
+    } catch (error) {
+      if (out)
+        clean(out);
+      throw error;
+    } finally {
+      clean(V, T);
+    }
+  }
+  function indexAlpha(r, s, laneLen, segmentLen, index, randL, sameLane = false) {
+    let area;
+    if (r === 0) {
+      if (s === 0)
+        area = index - 1;
+      else if (sameLane)
+        area = s * segmentLen + index - 1;
+      else
+        area = s * segmentLen + (index == 0 ? -1 : 0);
+    } else if (sameLane)
+      area = laneLen - segmentLen + index - 1;
+    else
+      area = laneLen - segmentLen + (index == 0 ? -1 : 0);
+    const startPos = r !== 0 && s !== ARGON2_SYNC_POINTS - 1 ? (s + 1) * segmentLen : 0;
+    const randLow = Math.imul(randL, randL);
+    const randHigh = (randL * randL - (randLow >>> 0)) * 23283064365386963e-26 + 0.5 >>> 0;
+    const areaLow = Math.imul(area, randHigh);
+    const areaHigh = (area * randHigh - (areaLow >>> 0)) * 23283064365386963e-26 + 0.5 | 0;
+    const pos = startPos + (area - 1 - areaHigh);
+    return pos >= laneLen ? pos - laneLen : pos;
+  }
+  var maxUint32 = 4294967296;
+  var ARGON2_DEFAULT_MEMORY = 1048576;
+  var ARGON2_DEFAULT_MAXMEM = 1073741824;
+  function isU32(num) {
+    return Number.isSafeInteger(num) && num >= 0 && num < maxUint32;
+  }
+  var ARGON2_KEYS = [
+    "t",
+    "m",
+    "p",
+    "version",
+    "key",
+    "personalization",
+    "dkLen",
+    "asyncTick",
+    "maxmem",
+    "onProgress"
+  ];
+  function argon2Opts(opts = {}) {
+    opts = checkOpts({}, opts, "opts", ARGON2_KEYS);
+    const merged = Object.assign(/* @__PURE__ */ Object.create(null), {
+      t: 3,
+      m: ARGON2_DEFAULT_MEMORY,
+      p: 1,
+      version: 19,
+      dkLen: 32,
+      maxmem: ARGON2_DEFAULT_MAXMEM,
+      asyncTick: 10
+    });
+    for (let [k, v] of Object.entries(opts))
+      if (v !== void 0)
+        merged[k] = v;
+    const { dkLen, p, m, t, version, onProgress, asyncTick } = merged;
+    anumber(dkLen, "dkLen");
+    anumber(p, "p");
+    anumber(m, "m");
+    anumber(t, "t");
+    if (!isU32(dkLen) || dkLen < 4)
+      throw new RangeError('"dkLen" must be 4..');
+    _checkOutputLength(dkLen, "dkLen");
+    if (!isU32(p) || p < 1 || p >= Math.pow(2, 24))
+      throw new RangeError('"p" must be 1..2^24');
+    if (!isU32(m))
+      throw new RangeError('"m" must be 0..2^32');
+    if (!isU32(t) || t < 1)
+      throw new RangeError('"t" (iterations) must be 1..2^32');
+    if (onProgress !== void 0 && typeof onProgress !== "function")
+      throw new TypeError('"onProgress" must be a function');
+    anumber(asyncTick, "asyncTick");
+    if (!isU32(m) || m < 8 * p)
+      throw new RangeError('"m" (memory) must be at least 8*p bytes');
+    anumber(version, "version");
+    if (version !== 16 && version !== 19)
+      throw new RangeError('"version" must be 0x10 or 0x13, got ' + version);
+    return merged;
+  }
+  function argon2InitialHash(password, salt, type, opts) {
+    const ownedInputs = [];
+    const BUF = new Uint32Array(1);
+    const BUF8 = u8(BUF);
+    let h;
+    let H0;
+    let succeeded = false;
+    const rememberOwned = (input, bytes) => {
+      if (typeof input === "string")
+        ownedInputs.push(bytes);
+      return bytes;
+    };
+    try {
+      const passwordBytes = rememberOwned(password, kdfInputToBytes(password, "password"));
+      const saltBytes = rememberOwned(salt, kdfInputToBytes(salt, "salt"));
+      if (!isU32(passwordBytes.length))
+        throw new RangeError('"password" must be less of length 1..4Gb');
+      if (!isU32(saltBytes.length) || saltBytes.length < 8)
+        throw new RangeError('"salt" must be of length 8..4Gb');
+      if (!Object.values(AT).includes(type))
+        throw new Error('"type" was invalid');
+      let { p, dkLen, m, t, version, key, personalization, maxmem, onProgress, asyncTick } = argon2Opts(opts);
+      const keyInput = key;
+      key = rememberOwned(keyInput, abytesOrZero(keyInput, "key"));
+      const personalizationInput = personalization;
+      personalization = rememberOwned(personalizationInput, abytesOrZero(personalizationInput, "personalization"));
+      if (!isU32(key.length))
+        throw new RangeError('"key" must be of length 0..4Gb');
+      if (!isU32(personalization.length))
+        throw new RangeError('"personalization" must be of length 0..4Gb');
+      h = blake2b.create();
+      for (let item of [p, dkLen, m, t, version, type]) {
+        BUF[0] = swap8IfBE(item);
+        h.update(BUF8);
+      }
+      for (let i of [passwordBytes, saltBytes, key, personalization]) {
+        BUF[0] = swap8IfBE(i.length);
+        h.update(BUF8).update(i);
+      }
+      H0 = new Uint32Array(18);
+      h.digestInto(u8(H0));
+      succeeded = true;
+      return { H0, p, dkLen, m, t, version, maxmem, onProgress, asyncTick };
+    } finally {
+      if (h)
+        h.destroy();
+      clean(BUF, ...ownedInputs);
+      if (!succeeded && H0)
+        clean(H0);
+    }
+  }
+  function argon2Init(password, salt, type, opts) {
+    const { H0, p, dkLen, m, t, version, maxmem, onProgress, asyncTick } = argon2InitialHash(password, salt, type, opts);
+    let B;
+    try {
+      const lanes = p;
+      const mP = 4 * p * Math.floor(m / (ARGON2_SYNC_POINTS * p));
+      const laneLen = Math.floor(mP / p);
+      const segmentLen = Math.floor(laneLen / ARGON2_SYNC_POINTS);
+      const memUsed = mP * 1024;
+      anumber(maxmem, "maxmem");
+      if (!isU32(maxmem))
+        throw new RangeError('"maxmem" expected <2**32, got ' + maxmem);
+      if (memUsed > maxmem)
+        throw new RangeError('"maxmem" limit was hit: memUsed(mP*1024)=' + memUsed + ", maxmem=" + maxmem);
+      if (dkLen > maxmem)
+        throw new RangeError('"maxmem" limit was hit: dkLen=' + dkLen + ", maxmem=" + maxmem);
+      B = new Int32Array(memUsed / 4);
+      for (let l = 0; l < p; l++) {
+        const i = 256 * laneLen * l;
+        H0[17] = swap8IfBE(l);
+        for (let j = 0; j < 2; j++) {
+          H0[16] = swap8IfBE(j);
+          const block2 = Hp(H0, 1024);
+          try {
+            B.set(swap32IfBE(u32(block2)), i + j * 256);
+          } finally {
+            clean(block2);
+          }
+        }
+      }
+      let perBlock;
+      if (onProgress) {
+        const totalBlock = t * ARGON2_SYNC_POINTS * p * segmentLen - 2 * p;
+        const callbackPer = Math.max(Math.floor(totalBlock / 1e4), 1);
+        let blockCnt = 0;
+        perBlock = () => {
+          blockCnt++;
+          if (onProgress && (!(blockCnt % callbackPer) || blockCnt === totalBlock))
+            onProgress(blockCnt / totalBlock);
+        };
+      }
+      return { type, mP, p, t, version, B, laneLen, lanes, segmentLen, dkLen, perBlock, asyncTick };
+    } catch (error) {
+      if (B)
+        clean(B);
+      throw error;
+    } finally {
+      clean(H0);
+    }
+  }
+  function argon2Output(B, p, laneLen, dkLen) {
+    const B_final = new Uint32Array(256);
+    try {
+      for (let l = 0; l < p; l++)
+        for (let j = 0; j < 256; j++)
+          B_final[j] ^= B[256 * (laneLen * l + laneLen - 1) + j];
+      return Hp(swap32IfBE(B_final), dkLen);
+    } finally {
+      clean(B_final);
+    }
+  }
+  async function argon2Async(type, password, salt, opts) {
+    const address = new Int32Array(4 * 256);
+    const ctx = argon2Init(password, salt, type, opts);
+    const { mP, p, t, version, B, laneLen, lanes, segmentLen, perBlock, asyncTick } = ctx;
+    try {
+      address[256 + 6] = mP;
+      address[256 + 8] = t;
+      address[256 + 10] = type;
+      let ts = Date.now();
+      for (let r = 0; r < t; r++) {
+        const xorOut = r > 0 && version === 19;
+        address[256 + 0] = r;
+        for (let s = 0; s < ARGON2_SYNC_POINTS; s++) {
+          address[256 + 4] = s;
+          const dataIndependent = type == AT.Argon2i || type == AT.Argon2id && r === 0 && s < 2;
+          for (let l = 0; l < p; l++) {
+            address[256 + 2] = l;
+            address[256 + 12] = 0;
+            let startPos = 0;
+            if (r === 0 && s === 0) {
+              startPos = 2;
+              if (dataIndependent) {
+                address[256 + 12]++;
+                block(address, 256, 2 * 256, 3 * 256, false);
+                block(address, 3 * 256, 2 * 256, 0, false);
+              }
+            }
+            const laneStart = l * laneLen;
+            const laneEnd = laneStart + laneLen - 1;
+            let offset = laneStart + s * segmentLen + startPos;
+            let prev = offset === laneStart ? laneEnd : offset - 1;
+            for (let index = startPos; index < segmentLen; index++, offset++) {
+              if (perBlock) {
+                clean(A2_BUF);
+                perBlock();
+              }
+              let randL, randH;
+              if (dataIndependent) {
+                const i128 = index & 127;
+                if (i128 === 0) {
+                  address[256 + 12]++;
+                  block(address, 256, 2 * 256, 3 * 256, false);
+                  block(address, 3 * 256, 2 * 256, 0, false);
+                }
+                randL = address[2 * i128] >>> 0;
+                randH = address[2 * i128 + 1] >>> 0;
+              } else {
+                const T = 256 * prev;
+                randL = B[T] >>> 0;
+                randH = B[T + 1] >>> 0;
+              }
+              const refLane = r === 0 && s === 0 ? l : lanes === 1 ? 0 : randH % lanes;
+              const refPos = indexAlpha(r, s, laneLen, segmentLen, index, randL, refLane === l);
+              const refBlock = laneLen * refLane + refPos;
+              block(B, 256 * prev, 256 * refBlock, offset * 256, xorOut);
+              prev = offset;
+              const diff = Date.now() - ts;
+              if (diff >= 0 && diff < asyncTick)
+                continue;
+              clean(A2_BUF);
+              await nextTick();
+              ts = Date.now();
+            }
+          }
+        }
+      }
+      return argon2Output(B, p, laneLen, ctx.dkLen);
+    } finally {
+      clean(A2_BUF, address, B);
+    }
+  }
+  var argon2idAsync = (password, salt, opts = {}) => argon2Async(AT.Argon2id, password, salt, opts);
+
+  // <stdin>
+  globalThis.FinoraArgon2id = argon2idAsync;
+})();
+
+</script>
+  <script>
+// v1 is a protocol. Never change its KDF, encoding or AAD in place.
 (() => {
   'use strict'
-  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
-  const codec = globalThis.StoragePFM
-  const canSync = globalThis.location?.protocol !== 'file:'
-  const changed = t("Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang trước khi lưu.")
-  const lifetime = 30 * 86400000
-  const account = id => 'account:' + id
-  const fileHistory = codec.key + '.history'
-  const fileDemo = codec.key + '.demo'
-  let key = 'current', viewer = null
-  const empty = () => ({raw:null, revision:0, meta:{}, history:[]})
+  const encoder = new TextEncoder()
+  const decoder = new TextDecoder('utf-8', {fatal:true})
+  const aes = {name:'AES-GCM', length:256}
+  const kdf = Object.freeze({m:65536, t:3, p:1, dkLen:32})
+  const random = length => crypto.getRandomValues(new Uint8Array(length))
+  const translate = (vi, en) => globalThis.FinoraLocale?.language === 'en' ? en : vi
+  const invalid = () => new Error(translate('Dữ liệu mã hóa không hợp lệ.', 'Invalid encrypted data.'))
+  const locked = () => new Error(translate('Hồ sơ đã khóa.', 'The profile is locked.'))
+  const denied = () => new Error(translate('Sai thông tin mở khóa hoặc dữ liệu đã bị thay đổi.',
+    'Incorrect credentials or modified data.'))
+  let active = null, keys = new WeakMap()
 
-  async function open(userId = null) {
-    if (!canSync) return read()
-    viewer = userId
-    key = viewer ? account(viewer) : 'current'
-    await access('readwrite', (record, put, store) => {
-      // Migrate v1 linked profiles before exposing the guest slot.
-      if (record?.meta?.userId) {
-        store.add(record, account(record.meta.userId))
-        put({...empty(), revision:record.revision + 1})
-      } else if (!record) {
-        const raw = localStorage.getItem(codec.key)
-        if (raw !== null) put({...empty(), raw})
-      }
-    }, 'current', false, true)
-    return read()
+  // Keep compatibility with browsers without Uint8Array.toBase64. Avoid spreading
+  // a multi-megabyte profile as function arguments or silently truncating it.
+  function encode(bytes) {
+    if (bytes.toBase64) return bytes.toBase64()
+    const chunks = []
+    for (let i = 0; i < bytes.length; i += 8192)
+      chunks.push(String.fromCharCode(...bytes.subarray(i, i + 8192)))
+    return btoa(chunks.join(''))
   }
-  let connection, fileRevision = 0, fileData
-
-  function connect() {
-    if (!connection) connection = new Promise((resolve, reject) => {
-      const request = indexedDB.open('finora', 1)
-      request.onupgradeneeded = () => request.result.createObjectStore('profile')
-      request.onerror = () => reject(request.error)
-      request.onsuccess = () => {
-        const database = request.result
-        database.onversionchange = () => {
-          database.close()
-          connection = null
-        }
-        resolve(database)
+  function decode(text, length) {
+    if (typeof text !== 'string' || !text.length || text.length % 4 ||
+        (length && text.length !== 4 * Math.ceil(length / 3))) throw invalid()
+    let bytes
+    try {
+      if (Uint8Array.fromBase64) bytes = Uint8Array.fromBase64(text)
+      else {
+        const binary = atob(text)
+        bytes = new Uint8Array(binary.length)
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
       }
-    }).catch(error => {
-      connection = null
-      throw error
-    })
-    return connection
+    } catch { throw invalid() }
+    if ((length && bytes.length !== length) || encode(bytes) !== text) throw invalid()
+    return bytes
   }
-
-  // Read and compare inside the same transaction as the write, even across tabs.
-  async function access(mode, action, slot = key, includeGuest = false, migrating = false) {
-    const database = await connect()
-    return new Promise((resolve, reject) => {
-      const transaction = database.transaction('profile', mode)
-      const store = transaction.objectStore('profile')
-      const guestRequest = includeGuest && store.get('current')
-      const request = store.get(slot)
-      let result, failure
-      transaction.oncomplete = () => resolve(result)
-      transaction.onabort = () => reject(failure || transaction.error || new Error(t("Không thể lưu dữ liệu.")))
-      request.onsuccess = () => {
+  function shape(value, fields) {
+    if (!value || typeof value !== 'object' || Array.isArray(value) ||
+        Object.keys(value).length !== fields.length || !fields.every(k => Object.hasOwn(value,k))) throw invalid()
+  }
+  function validateWrap(wrap) {
+    shape(wrap, ['iv','ct'])
+    decode(wrap.iv,12)
+    decode(wrap.ct,48)
+    return Object.freeze({iv:wrap.iv, ct:wrap.ct})
+  }
+  function validate(envelope) {
+    shape(envelope, ['v','id','salt','password','recovery'])
+    const {v,id,salt,password,recovery} = envelope
+    if (v !== 1) throw invalid()
+    decode(id,16)
+    decode(salt,16)
+    return Object.freeze({v,id,salt,password:validateWrap(password),recovery:validateWrap(recovery)})
+  }
+  function checkUser(userId) {
+    if (typeof userId !== 'string' || !userId) throw invalid()
+    if (!globalThis.crypto?.subtle || !globalThis.FinoraArgon2id)
+      throw new Error(translate('Cần HTTPS và trình duyệt hỗ trợ mã hóa.', 'Use HTTPS and a browser with encryption support.'))
+  }
+  function checkPassword(password) {
+    if (typeof password !== 'string' || password.length > 2048 || [...password].length < 7 ||
+        [...password].length > 1024 || !password.trim() || decoder.decode(encoder.encode(password)) !== password)
+      throw new Error(translate('Mật khẩu cần từ 7 đến 1.024 ký tự.', 'Use 7 to 1,024 characters for your password.'))
+  }
+  function params(iv, ...context) {
+    return {name:aes.name, iv, tagLength:128, additionalData:encoder.encode(JSON.stringify(['Finora',1,...context]))}
+  }
+  async function importWrapper(bytes) {
+    try {
+      return await crypto.subtle.importKey('raw', bytes, aes, false, ['wrapKey','unwrapKey'])
+    } finally { bytes.fill(0) }
+  }
+  async function derive(password, salt) {
+    checkPassword(password)
+    const input = encoder.encode(password)
+    try {
+      return await importWrapper(await globalThis.FinoraArgon2id(input, decode(salt,16), kdf))
+    } finally { input.fill(0) }
+  }
+  function readRecovery(code) {
+    if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(code)) throw denied()
+    return decode(code.replaceAll('-', '+').replaceAll('_', '/') + '=', 32)
+  }
+  // Keep the wrappable data key private to this module. Only wrapped copies
+  // leave it, and neither the password nor the recovery code is persisted.
+  async function protect(session, key, userId, id, password) {
+    const salt = encode(random(16))
+    async function wrap(wrapper, role) {
+      const iv = random(12)
+      const ct = await crypto.subtle.wrapKey('raw', key, wrapper, params(iv,'wrap',userId,id,salt,role))
+      return {iv:encode(iv), ct:encode(new Uint8Array(ct))}
+    }
+    const pwd = await wrap(await derive(password,salt),'password')
+    const bytes = random(32)
+    const recovery = encode(bytes).replaceAll('+','-').replaceAll('/','_').slice(0,-1)
+    const backup = await wrap(await importWrapper(bytes),'recovery')
+    const envelope = validate({v:1,id,salt,password:pwd,recovery:backup})
+    return {box:makeBox(session,key,userId,envelope), recovery}
+  }
+  async function create(userId, password) {
+    checkUser(userId)
+    checkPassword(password)
+    const session = keys
+    const key = await crypto.subtle.generateKey(aes,true,['encrypt','decrypt'])
+    return protect(session,key,userId,encode(random(16)),password)
+  }
+  async function unlock(userId, input, secret, recover = false) {
+    checkUser(userId)
+    const session = keys
+    const envelope = validate(input)
+    const {id,salt} = envelope
+    const role = recover ? 'recovery' : 'password'
+    const {iv,ct} = envelope[role]
+    const wrapper = recover ? await importWrapper(readRecovery(secret)) : await derive(secret,salt)
+    let key
+    try {
+      key = await crypto.subtle.unwrapKey('raw',decode(ct,48),wrapper,
+        params(decode(iv,12),'wrap',userId,id,salt,role),aes,true,['encrypt','decrypt'])
+    } catch { throw denied() }
+    return makeBox(session,key,userId,envelope)
+  }
+  function getKey(box) {
+    const key = keys.get(box)
+    if (!key) throw locked()
+    return key
+  }
+  function makeBox(session, key, userId, envelope) {
+    if (session !== keys) throw locked()
+    const box = api(userId,envelope)
+    keys.set(box,key)
+    return box
+  }
+  function api(userId,envelope) {
+    function profile(iv,purpose) {
+      if (typeof purpose !== 'string' || !purpose) throw invalid()
+      // The stable id lets password changes preserve offline data and history.
+      return params(iv,'data',userId,envelope.id,purpose)
+    }
+    const box = Object.freeze({
+      userId, envelope,
+      rewrap: password => protect(keys,getKey(box),userId,envelope.id,password),
+      async seal(value,purpose) {
+        const iv = random(12)
+        const json = JSON.stringify(value)
+        if (json === undefined) throw invalid()
+        const bytes = encoder.encode(json)
         try {
-          const row = request.result
-          if (row?.meta?.userId && slot !== account(row.meta.userId) && !migrating)
-            throw new Error(changed)
-          result = action(row, record => store.put(record, slot), store, guestRequest?.result)
-        } catch (error) {
-          failure = error
-          transaction.abort()
-        }
+          const ct = await crypto.subtle.encrypt(profile(iv,purpose),getKey(box),bytes)
+          getKey(box)
+          return {iv:encode(iv),ct:encode(new Uint8Array(ct))}
+        } finally { bytes.fill(0) }
+      },
+      async open(packet,purpose) {
+        shape(packet,['iv','ct'])
+        const algorithm = profile(decode(packet.iv,12),purpose)
+        const key = getKey(box)
+        let bytes
+        try {
+          bytes = new Uint8Array(await crypto.subtle.decrypt(algorithm,key,decode(packet.ct)))
+          getKey(box)
+          return JSON.parse(decoder.decode(bytes))
+        } catch { throw invalid() }
+        finally { bytes?.fill(0) }
       }
     })
+    return box
   }
-
-  function decode(record) {
-    return {data:record.raw === null ? null : codec.fromJSON(record.raw), revision:record.revision}
-  }
-
-  function retain(row, store) {
-    const cutoff = Date.now() - lifetime
-    row.history = (row.history || []).filter(entry => {
-      if (entry.time > cutoff) return true
-      if (store) store.delete(entry.id)
-      return false
-    })
-  }
-
-  function archive(row, store, raw, label) {
-    if (!raw) return
-    const data = codec.fromJSON(raw)
-    const time = Date.now()
-    const id = 'version:' + key + ':' + row.revision + ':' + time + ':' + row.history.length
-    const entry = {id, time, label, months:data.snapshots.length, goals:Object.keys(data.goals).length}
-    if (store) store.add(raw, id)
-    else entry.raw = raw
-    row.history.unshift(entry)
-    return id
-  }
-
-  function fileVersions() {
-    const row = {history:JSON.parse(localStorage.getItem(fileHistory) || '[]')}
-    const before = row.history.length
-    retain(row)
-    if (before !== row.history.length) localStorage.setItem(fileHistory, JSON.stringify(row.history))
-    return row.history
-  }
-
-  async function read() {
-    if (!canSync) {
-      let data = codec.load()
-      if (data?.demo) {
-        localStorage.setItem(fileDemo, codec.toJSON(data))
-        data = {version:1,demo:false,goals:{},snapshots:[]}
-        codec.save(data)
-      }
-      const raw = data && codec.toJSON(data)
-      if (fileData !== raw) {
-        fileData = raw
-        fileRevision++
-      }
-      return {data, revision:fileRevision}
+  globalThis.VaultPFM = Object.freeze({
+    create, unlock, validate,
+    async wrapForSession(box, secret) {
+      const key = getKey(box)
+      const wrapper = await importWrapper(decode(secret,32))
+      const iv = random(12)
+      const ct = await crypto.subtle.wrapKey('raw',key,wrapper,
+        params(iv,'tab-session',box.userId,box.envelope))
+      getKey(box)
+      return {iv:encode(iv),ct:encode(new Uint8Array(ct))}
+    },
+    async resumeSession(userId, input, secret, packet) {
+      checkUser(userId)
+      const session = keys
+      const envelope = validate(input)
+      const {iv,ct} = validateWrap(packet)
+      const wrapper = await importWrapper(decode(secret,32))
+      const key = await crypto.subtle.unwrapKey('raw',decode(ct,48),wrapper,
+        params(decode(iv,12),'tab-session',userId,envelope),aes,true,['encrypt','decrypt'])
+      return makeBox(session,key,userId,envelope)
+    },
+    activate(box) {
+      getKey(box)
+      active = box
+    },
+    box(userId) {
+      if (!active || active.userId !== userId) throw locked()
+      return active
+    },
+    lock() {
+      active = null
+      keys = new WeakMap()
     }
-    return access('readwrite', (record, put, store) => {
-      const row = record || empty()
-      const before = row.history?.length || 0
-      retain(row, store)
-      let migrated = false
-      const current = decode(row)
-      if (current.data?.demo) {
-        row.demoRaw = row.raw
-        row.raw = null
-        row.revision++
-        migrated = true
-      }
-      if (!record || migrated || before !== row.history.length) put(row)
-      return migrated ? decode(row) : current
-    })
-  }
-
-  function upgradeDemoStocks(data) {
-    if (!data.demo) return data
-    let changed = false
-    const snapshots = data.snapshots.map(snapshot => {
-      const {items} = snapshot
-      const legacy = items.find(item => item.id === 'stocks' && item.category === 'stock' &&
-        ['Danh mục cổ phiếu', 'Stock portfolio'].includes(item.name))
-      if (!legacy || items.some(item => item.id === 'hpg' || item.id === 'vic')) return snapshot
-
-      changed = true
-      const hpg = {...legacy, id:'hpg', name:'HPG'}
-      const stocks = [hpg]
-      if (legacy.pricing?.quantity === '5000' && legacy.pricing.unit === 'share') {
-        const {unitPrice} = legacy.pricing
-        hpg.value = 3000 * unitPrice
-        hpg.pricing = {...legacy.pricing, quantity:'3000'}
-        stocks.push({...hpg, id:'vic', name:'VIC', value:2000 * unitPrice,
-          pricing:{...legacy.pricing, quantity:'2000'}})
-      }
-      return {...snapshot, items:items.flatMap(item => item === legacy ? stocks : [item])}
-    })
-    return changed ? {...data, snapshots} : data
-  }
-
-  function loadDemo(raw, write) {
-    if (!raw) return PFM.sample()
-    const saved = codec.fromJSON(raw)
-    const upgraded = upgradeDemoStocks(saved)
-    if (upgraded !== saved) write(codec.toJSON(upgraded))
-    return upgraded
-  }
-
-  async function demo(data) {
-    if (data && !data.demo) throw new Error(t("Chỉ lưu dữ liệu mẫu ở đây."))
-    const raw = data && codec.toJSON(data)
-    if (!canSync) {
-      if (raw) {
-        localStorage.setItem(fileDemo, raw)
-        return codec.fromJSON(raw)
-      }
-      return loadDemo(localStorage.getItem(fileDemo), demoRaw => localStorage.setItem(fileDemo, demoRaw))
-    }
-    return access('readwrite', (row, put) => {
-      if (!row) throw new Error(changed)
-      if (raw) {
-        put({...row, demoRaw:raw})
-        return data
-      }
-      return loadDemo(row.demoRaw, demoRaw => put({...row, demoRaw}))
-    })
-  }
-
-  async function history() {
-    const list = canSync ? await access('readonly', row => row?.history || []) : fileVersions()
-    return list.filter(item => item.time > Date.now() - lifetime).map(({raw,...item}) => item)
-  }
-
-  async function restore(id) {
-    if (!canSync) return codec.fromJSON(fileVersions().find(item => item.id === id)?.raw)
-    const request = await access('readonly', (row, put, store) => {
-      if (!row?.history?.some(item => item.id === id && item.time > Date.now() - lifetime))
-        throw new Error(t("Bản sao đã hết hạn hoặc không thuộc hồ sơ này."))
-      return store.get(id)
-    })
-    return codec.fromJSON(request.result)
-  }
-
-  async function write(data, expected, {meta, label = 'Trước khi đồng bộ', guestRevision, receipt, cloud} = {}) {
-    const raw = codec.toJSON(data)
-    if (data.demo) throw new Error(t("Hãy lưu bản mẫu riêng."))
-    if (!canSync) {
-      if (meta !== undefined) throw new Error(t("Đồng bộ cần phiên bản web của Finora."))
-      if (expected !== null && (await read()).revision !== expected) throw new Error(changed)
-      if (fileData && fileData !== raw) {
-        const row = {history:fileVersions(), revision:fileRevision}
-        const id = archive(row, null, fileData, label)
-        if (receipt) receipt.id = id
-        localStorage.setItem(fileHistory, JSON.stringify(row.history))
-      }
-      codec.save(data)
-      fileData = raw
-      return ++fileRevision
-    }
-    if (meta?.userId && meta.userId !== viewer) throw new Error(changed)
-    return access('readwrite', (record, put, store, guest) => {
-      if (expected === null) {
-        if (record) {
-          let valid = true
-          try { decode(record) } catch { valid = false }
-          if (valid) throw new Error(changed)
-        }
-      } else if (!record || record.revision !== expected) throw new Error(changed)
-      const row = record || empty()
-      retain(row, store)
-      if (cloud) {
-        const previous = codec.toJSON(cloud)
-        if (previous !== row.raw && previous !== raw)
-          archive(row, store, previous, 'Bản máy chủ trước khi đồng bộ')
-      }
-      if (expected !== null && row.raw !== raw) {
-        const id = archive(row, store, row.raw, label)
-        if (receipt) receipt.id = id
-      }
-      if (guestRevision !== undefined) {
-        if (!viewer || !guest || guest.revision !== guestRevision || guest.meta?.userId ||
-            !guest.raw || decode(guest).data.demo) throw new Error(changed)
-        retain(guest, store)
-        archive(row, store, guest.raw, 'Hồ sơ khách trước khi chuyển')
-        row.history.push(...guest.history)
-        store.put({...empty(), revision:guest.revision + 1, demoRaw:guest.demoRaw}, 'current')
-      }
-      const revision = row.revision + 1
-      put({...row, raw, revision, meta:meta ?? row.meta})
-      return revision
-    }, key, guestRevision !== undefined)
-  }
-
-  async function guest() {
-    if (!viewer) return null
-    return access('readonly', row => {
-      if (!row?.raw || row.meta?.userId) return null
-      const record = decode(row)
-      return record.data.demo ? null : record
-    }, 'current')
-  }
-
-  async function recover() {
-    return canSync ? access('readonly', row => row?.raw ?? null) : localStorage.getItem(codec.key)
-  }
-
-  globalThis.LocalPFM = Object.freeze({
-    canSync, open, read, recover, demo, history, restore, guest,
-    save: (data, expected, label = 'Trước khi chỉnh sửa', receipt) => write(data, expected, {label, receipt}),
-    moveGuest: (data, expected, guestRevision) => write(data, expected, {label:'Trước khi chuyển dữ liệu khách', guestRevision}),
-    commit: (data, expected, meta, cloud) => write(data, expected, {meta, cloud}),
-    meta: async () => canSync ? access('readonly', row => row?.meta ?? {}) : {}
   })
 })()
 
 </script>
   <script>
-﻿(() => {
+(() => {
+  'use strict'
+  const {language}=FinoraLocale
+  const tr=(vi,en)=>language==='en'?en:vi
+  const {escape,icon}=PFM
+  const vault=VaultPFM
+  const retry=tr('Tải lại trang','Reload page')
+  const cancel=tr('Hủy','Cancel')
+  const enter=tr('Mở khóa','Unlock')
+  const change=tr('Đổi mật khẩu Finora','Change Finora password')
+  const recovery=tr('Mã khôi phục đã lưu','Saved recovery code')
+  const pass=tr('Mật khẩu Finora','Finora password')
+  const filePass=tr('Mật khẩu tệp sao lưu','Backup file password')
+  const passwordFields=(label=tr('Mật khẩu Finora mới','New Finora password'))=>
+    field('new',label+tr(' · ít nhất 7 ký tự',' · at least 7 characters'))+
+    field('repeat',tr('Nhập lại mật khẩu','Confirm password'))
+  const field=(id,label)=>`<label>${label}<input type="password" id="vault-${id}" autocomplete="off" required maxlength="2048"></label>`
+  const check=label=>`<label class="vault-check"><input type="checkbox" required id="vault-confirm">${label}</label>`
+  const action=(id,label)=>`<button type="button" class="link" id="vault-${id}">${label}</button>`
+  const exit=action('logout',tr('Đăng xuất Google','Sign out of Google'))
+  const invalid=tr('Không mở được dữ liệu. Kiểm tra mật khẩu, mã khôi phục hoặc bản sao lưu.','Cannot unlock. Check your password, recovery code or backup.')
+  const pause=tr('Đang xử lý…','Working…')
+  const migrationError=error=>error.name==='QuotaExceededError'
+    ?tr('Không đủ chỗ để hoàn tất mã hóa. Dữ liệu cũ có thể vẫn chưa mã hóa. Đừng xóa dữ liệu Finora. Hãy giải phóng dung lượng rồi thử lại.',
+        'Not enough storage to finish encryption. Existing data may still be unencrypted. Keep Finora data, free up space and retry.')
+    :error.message||invalid
+  const channel=globalThis.BroadcastChannel?new BroadcastChannel('finora-vault'):null
+  const sessionSlot='finora.vault.session.v1'
+  const lockSlot='finora.lock'
+  const lockMarker=()=>localStorage.getItem(lockSlot)
+  function forgetSession(){
+    try{sessionStorage.removeItem(sessionSlot)}catch{}
+  }
+  let active,closing=false,discarded=false
+  addEventListener('pagehide',event=>{
+    if(event.persisted||active||document.querySelector('.vault-panel')){
+      discarded=true
+      LocalPFM.clear?.(); vault.lock()
+      document.body.replaceChildren()
+    }
+  })
+  addEventListener('pageshow',e=>{if(e.persisted&&discarded)location.reload()})
+  const byId=id=>document.getElementById('vault-'+id)
+  function lock(broadcast=true){
+    if(closing)return
+    closing=true
+    forgetSession()
+    if(broadcast){
+      channel?.postMessage('lock')
+      try{localStorage.setItem(lockSlot,crypto.randomUUID())}catch{}
+    }
+    LocalPFM.clear?.(); vault.lock()
+    document.body.replaceChildren()
+    location.reload()
+  }
+  if(channel)channel.onmessage=()=>lock(false)
+  addEventListener('storage',e=>{if(e.key===lockSlot&&active)lock(false)})
+
+  // Use a separate modal above the editor or backup dialog. Never submit a
+  // password to a URL, persist its value or leave it in a closed dialog.
+  function panel({title,html='',submit,run,buttons={},optional=false,step}){
+    return new Promise(resolve=>{
+      const node=document.createElement('dialog')
+      node.className='vault-panel'
+      node.setAttribute('aria-labelledby','vault-title')
+      const stage=step?tr('Bước '+step+' / 2','Step '+step+' of 2'):''
+      node.innerHTML=`<form><div class="vault-mark">${icon('lock',18)} Finora
+        ${step?`<span class="vault-stage">${stage}</span>`:''}</div>
+        ${step?`<div class="vault-progress" aria-hidden="true"><i></i><i class="${step===2?'complete':''}"></i></div>`:''}
+        <h2 id="vault-title">${title}</h2><fieldset>${html}
+        <button class="btn primary" id="vault-submit">${submit}</button>
+        ${Object.entries(buttons).map(([id,label])=>action(id,label)).join('')}
+        ${optional?action('cancel',cancel):''}</fieldset><div role="alert"></div></form>`
+      document.body.append(node)
+      const form=node.querySelector('form'),group=form.querySelector('fieldset')
+      const error=form.querySelector('[role=alert]')
+      const copy=node.querySelector('#vault-copy')
+      if(copy)copy.onclick=async()=>{
+        const code=node.querySelector('.vault-code')
+        const status=node.querySelector('#vault-copy-status')
+        try{
+          await navigator.clipboard.writeText(code.textContent)
+          status.textContent=tr('Đã sao chép. Dán mã vào nơi cất giữ an toàn.','Copied. Paste it somewhere safe.')
+        }catch{
+          const selection=getSelection()
+          selection?.selectAllChildren(code)
+          status.textContent=tr('Hãy sao chép thủ công hoặc ghi lại mã.','Copy the code manually or write it down.')
+        }
+      }
+      const timeout=setTimeout(()=>location.reload(),15*60*1000)
+      const done=value=>{clearTimeout(timeout);node.close();node.remove();resolve(value)}
+      node.oncancel=e=>{e.preventDefault();if(optional&&!group.disabled)done(null)}
+      if(optional)byId('cancel').onclick=()=>done(null)
+      for(const id of Object.keys(buttons))byId(id).onclick=()=>done(id)
+      if(byId('logout'))byId('logout').onclick=async()=>{
+        group.disabled=true
+        try{await CloudPFM.signOut();lock()}
+        catch(e){error.textContent=e.message;group.disabled=false}
+      }
+      form.onsubmit=async event=>{
+        event.preventDefault()
+        if(group.disabled)return
+        group.disabled=true
+        const primary=byId('submit')
+        primary.textContent=pause
+        error.textContent=''
+        try{
+          const result=await run(id=>byId(id)?.value)
+          if(node.isConnected)done(result)
+        }catch(e){
+          error.textContent=e.message||invalid
+          if(node.querySelector('.vault-code')){
+            primary.type='button'
+            primary.onclick=()=>lock(false)
+            byId('cancel')?.remove()
+            form.onsubmit=e=>{e.preventDefault();lock(false)}
+            node.oncancel=e=>e.preventDefault()
+            submit=retry
+            error.textContent+=' '+tr('Giữ cả thông tin cũ và mới đến khi xác nhận mở khóa thành công.','Keep both sets of credentials until you confirm you can unlock.')
+          }
+          primary.textContent=submit
+          group.disabled=false
+          node.querySelector('input')?.focus()
+        }
+      }
+      node.showModal()
+    })
+  }
+
+  function password(get){
+    const value=get('new')
+    if(value!==get('repeat'))throw Error(tr('Hai mật khẩu chưa khớp.','Passwords do not match.'))
+    if([...value.trim()].length<7||[...value].length>1024)
+      throw Error(tr('Dùng từ 7 đến 1.024 ký tự.','Use 7 to 1,024 characters.'))
+    return value
+  }
+  async function showCode(result,save,optional){
+    return panel({title:tr('Lưu mã khôi phục Finora','Save your Finora recovery code'),optional,step:2,
+      html:`<p>${tr('Mã chỉ hiện một lần. Hãy ghi lại và cất riêng với mật khẩu. Bạn cần mã này để đặt lại mật khẩu Finora.','This code appears only once. Save it separately from your password. You’ll need it to reset your Finora password.')}</p>
+      <div class="vault-copy-group"><div class="vault-code" dir="ltr">${escape(result.recovery)}</div>
+        ${action('copy',tr('Sao chép mã','Copy code'))}
+        <small id="vault-copy-status" role="status"></small></div>
+      <p class="vault-notice">${tr('Nếu mất cả mật khẩu và mã này, bạn sẽ không thể mở lại hồ sơ bằng Google.','If you lose both your password and this code, Google sign-in cannot restore access.')}</p>
+      ${check(tr('Tôi đã lưu mã khôi phục.','I saved my recovery code.'))}`,
+      submit:tr('Xác nhận và lưu mật khẩu','Confirm and save password'),
+      run:async()=>{await save(result.box);return result.box}})
+  }
+  const setup=tr('Tạo mật khẩu Finora','Create a Finora password')
+  async function enroll(id,info,save,optional=false){
+    const result=await panel({title:setup,step:1,optional,html:`${info}${passwordFields()}${optional?'':exit}`,
+      submit:tr('Tiếp tục để nhận mã khôi phục','Continue to recovery code'),
+      run:get=>vault.create(id,password(get))})
+    if(result)return showCode(result,save,optional)
+  }
+
+  async function unlock(id,header,label,verify,save,changing=false){
+    let recover=false,failures=0
+    for(;;){
+      const reset=changing||recover
+      const result=await panel({title:recover?tr('Đặt lại mật khẩu Finora','Reset Finora password'):changing?change:tr('Mở hồ sơ Finora','Unlock your Finora profile'),
+        optional:changing,step:reset?1:null,
+        html:`<p class="vault-identity">${escape(label)}</p>
+          ${reset?'':`<p>${tr('Bạn đã đăng nhập Google. Nhập mật khẩu riêng của Finora để xem dữ liệu đã mã hóa.','You’re signed in with Google. Enter your separate Finora password to open your encrypted data.')}</p>`}
+          ${recover?`<p>${tr('Nhập mã bạn đã lưu khi tạo hoặc đổi mật khẩu Finora gần nhất.','Enter the code you saved when you last set your Finora password.')}</p>`:''}
+          ${field('secret',recover?recovery:changing?tr('Mật khẩu Finora hiện tại','Current Finora password'):pass)}
+          ${reset?`<small>${tr('Sau khi xác nhận, mã khôi phục mới sẽ thay mã cũ. Các tệp sao lưu vẫn dùng mật khẩu riêng ban đầu.','Once confirmed, the new recovery code replaces the old one. Existing backup files keep their original passwords.')}</small>${passwordFields()}`:''}
+          ${!changing?exit:''}`,
+        submit:reset?tr('Tạo mã khôi phục mới','Generate new recovery code'):enter,
+        buttons:{toggle:recover?tr('Dùng mật khẩu Finora','Use Finora password'):tr('Quên mật khẩu? Dùng mã khôi phục','Forgot password? Use recovery code')},
+        run:async get=>{
+          const next=reset&&password(get)
+          let box
+          try{box=await vault.unlock(id,header,recover?get('secret').trim():get('secret'),recover)}
+          catch{
+            // A local delay limits rapid retries in the UI. Offline password
+            // guessing is resisted by the KDF, not this timer.
+            failures++
+            if(failures>=3)await new Promise(resolve=>setTimeout(resolve,Math.min(30000,1000*2**(failures-3))))
+            throw Error(recover?tr('Hãy kiểm tra lại mã khôi phục Finora gần nhất.','Check your latest Finora recovery code.'):tr('Hãy kiểm tra lại mật khẩu Finora.','Check your Finora password.'))
+          }
+          await verify(box)
+          return reset?box.rewrap(next):box
+        }})
+      if(result==='toggle'){recover=!recover;continue}
+      if(!reset||!result)return result
+      return showCode(result,save,changing)
+    }
+  }
+
+  async function access(session,changing=false){
+    const id=session.userId, label=session.email
+    const remote=CloudPFM.forUser(id)
+    const row=await remote.inspect()
+    const header=row.data?.vault
+    if(header)vault.validate(header)
+    if(changing&&JSON.stringify(vault.validate(header))!==JSON.stringify(vault.box(id).envelope))return lock()
+    let marker
+    try{marker=lockMarker()}catch{}
+    let original=row.data
+    const verify=async box=>{original=await remote.decrypt(row,box)}
+    const save=async box=>{
+      await remote.upload(original||{version:1,demo:false,goals:{},snapshots:[]},row.revision,box)
+      if(header)channel?.postMessage('lock')
+    }
+    let box
+    if(!changing&&header&&marker!==undefined){
+      try{
+        const cached=JSON.parse(sessionStorage.getItem(sessionSlot))
+        if(cached?.marker===marker){
+          const resumed=await vault.resumeSession(id,header,session.unlockKey,cached.packet)
+          await verify(resumed)
+          box=resumed
+        }
+      }catch{}
+      if(!box)forgetSession()
+    }
+    box??=header?await unlock(id,header,label,verify,save,changing):
+      await enroll(id,`<p class="vault-identity">${icon('check',16)} ${escape(label)}</p>
+        <p>${tr('Google xác nhận tài khoản của bạn. Hãy tạo mật khẩu riêng để mã hóa và mở hồ sơ Finora. Không nhập mật khẩu Google.','Google verifies your account. Create a separate password to encrypt and open your Finora profile. Do not enter your Google password.')}</p>`,save)
+    if(!box)return null
+    if(changing)return lock()
+    if(closing||discarded)return null
+    try{
+      const packet=await vault.wrapForSession(box,session.unlockKey)
+      if(marker!==lockMarker())return lock(false)
+      if(!closing&&!discarded)sessionStorage.setItem(sessionSlot,JSON.stringify({marker,packet}))
+    }catch{}
+    if(closing||discarded)return null
+    vault.activate(box)
+    active=id
+    return id
+  }
+
+  async function legacyKey(id,header){
+    return panel({title:tr('Mở hồ sơ thiết bị cũ','Unlock old device profile'),optional:true,
+      html:field('secret',pass),submit:enter,
+      run:get=>vault.unlock(id,header,get('secret'))})
+  }
+  function stop(session,error){
+    if(error.relock)forgetSession()
+    LocalPFM.clear?.(); vault.lock()
+    return panel({title:tr('Đã dừng mở hồ sơ','Profile access stopped'),
+      html:`<p>${escape(migrationError(error))}</p>${session?exit:''}`,submit:retry,run:()=>lock(false)})
+  }
+
+  const backupId='finora:portable-backup'
+  const backupTitle=tr('Tải bản sao lưu có mật khẩu','Download a password-protected backup')
+  const purpose=box=>'backup:'+JSON.stringify(box.envelope)
+  async function backup(data,download,name){
+    await panel({title:backupTitle,optional:true,submit:tr('Tải tệp .finora','Download .finora file'),
+      html:`<p>${tr('Tệp .finora chứa tất cả các tháng và mục tiêu đã lưu. Hãy đặt mật khẩu riêng và lưu lại để mở tệp sau này. Nếu quên, bạn không thể dùng mã khôi phục Finora để mở tệp.','The .finora file includes all saved months and goals. Set a separate password and keep it to open this file later. Your Finora recovery code cannot unlock the file.')}</p>${passwordFields(filePass)}`,
+      run:async get=>{
+        const {box}=await vault.create(backupId,password(get))
+        const body=await box.seal(StoragePFM.validate(data),purpose(box))
+        const content=JSON.stringify({vault:box.envelope,body})
+        download(content,name+'.finora','application/octet-stream')
+      }})
+  }
+  async function restore(content){
+    let file
+    try{
+      file=JSON.parse(content)
+      vault.validate(file.vault)
+      if(!file.body)throw Error()
+    }catch{throw Error(tr('Tệp sao lưu .finora không hợp lệ.','Invalid .finora backup file.'))}
+    return panel({title:tr('Mở tệp sao lưu','Open backup file'),optional:true,
+      html:`<p>${tr('Nhập mật khẩu bạn đã đặt khi tải tệp này xuống.','Enter the password you chose when you downloaded this file.')}</p>`+field('secret',filePass),submit:enter,
+      run:async get=>{
+        try{
+          const box=await vault.unlock(backupId,file.vault,get('secret'))
+          return StoragePFM.validate(await box.open(file.body,purpose(box)))
+        }catch{throw Error(tr('Không mở được tệp. Hãy kiểm tra mật khẩu tệp sao lưu hoặc thử bản sao khác.','Could not open the file. Check the backup file password or try another copy.'))}
+      }})
+  }
+  async function plain(run){
+    return panel({title:tr('Tệp này không được mã hóa','This file is unencrypted'),optional:true,
+      html:`<p>${tr('Ai có tệp cũng có thể đọc toàn bộ số liệu, kể cả khi chế độ ẩn đang bật.','Anyone with this file can read all amounts, even in privacy mode.')}</p>`,
+      submit:tr('Vẫn xuất tệp','Export anyway'),run})
+  }
+
+  async function open(session){
+    if(!session)forgetSession()
+    const id=session?await access(session):null
+    return {id,record:await LocalPFM.open(id)}
+  }
+
+  function controls(){
+    const strip=document.querySelector('#account-strip')
+    const button=document.createElement('button')
+    button.className='vault-lock'
+    button.id='vault-lock'
+    button.innerHTML=icon('lock',15)+tr('Khóa ngay','Lock now')
+    button.onclick=()=>lock()
+    strip.append(button)
+  }
+  globalThis.VaultUI=Object.freeze({open,stop,legacyKey,controls,backup,restore,plain,lock,
+    change:session=>access(session,true),changeTitle:change,backupTitle,setup,
+    protected:()=>!!active})
+})()
+
+</script>
+  <script>
+// Explicit, read-only import. Never create a database or delete originals.
+(() => {
+  const tr=(vi,en)=>FinoraLocale.language==='en'?en:vi
+  const codec=StoragePFM
+  async function get(key){
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('finora')
+      request.onupgradeneeded=()=>request.transaction.abort()
+      request.onerror=()=>request.error.name==='AbortError'?resolve(null):reject(request.error)
+      request.onsuccess=()=>resolve(request.result)
+    })
+    if(!db)return
+    try{
+      return await new Promise((resolve,reject)=>{
+        const read=db.transaction('profile','readonly').objectStore('profile').get(key)
+        read.onsuccess=()=>resolve(read.result)
+        read.onerror=()=>reject(read.error)
+      })
+    }finally{db.close()}
+  }
+
+  async function list(userId){
+    const options=[]
+    const guest=await get('current')
+    const device='local-only:device'
+    const header=await get('device-header')
+    for(const id of [userId,header&&device].filter(Boolean)){
+      const slot='account:'+id
+      const row=await get(slot) || (guest?.meta?.userId===id?guest:null)
+      if(!row)continue
+      const label=id===device?tr('Thiết bị có khóa','Locked device'):tr('Bản tài khoản cũ','Old account copy')
+      options.push({label,async read(){
+        if(!row.sealed)return codec.fromJSON(row.raw)
+        const box=id===device?await VaultUI.legacyKey(id,header):VaultPFM.box(id)
+        if(!box)return null
+        const index=await box.open(row.sealed,row.annual===2?'annual:'+slot:slot)
+        if(index.annual!==2)return codec.fromJSON(index.raw)
+        const parts={}
+        for(const [year,key] of Object.entries(index.row.raw||{})){
+          if(!key.startsWith('year:'+slot+':'+year+':'))throw Error(label)
+          parts[year]=await box.open(await get(key),key)
+        }
+        return codec.joinYears(parts)
+      }})
+    }
+    if(!guest?.meta?.userId&&guest?.raw)options.push({label:tr('Hồ sơ khách cũ','Old guest profile'),read:()=>codec.fromJSON(guest.raw)})
+    const file=localStorage.getItem(codec.key)
+    if(file&&file!==guest?.raw)options.push({label:tr('Bản lưu HTML cũ','Old HTML save'),read:()=>codec.fromJSON(file)})
+    return options
+  }
+  globalThis.LegacyPFM={list}
+})()
+
+</script>
+  <script>
+(() => {
   'use strict'
   const {t} = globalThis.FinoraLocale ?? require('./locale.js')
 
-  async function request(path, body, userId) {
+  const commit = Symbol('commit')
+  async function request(path, body, userId, since, guestId) {
     const headers = { Accept: 'application/json' }
+    if (since) headers['X-Finora-Since'] = String(since)
     if (userId) headers['X-Finora-User'] = userId
+    if (guestId) headers['X-Finora-Guest'] = guestId
     if (body) headers['Content-Type'] = 'application/json'
     let response
     try {
@@ -3494,15 +5152,20 @@ th{font-weight:550}
     } catch {
       throw new Error(t("Không kết nối được máy chủ Finora. Hãy thử lại khi có mạng."))
     }
-    if (response.status === 409) throw new Error(t("Dữ liệu đã thay đổi trên thiết bị khác. Hãy đồng bộ lại."))
+    if (response.status === 409) throw Object.assign(new Error(
+      globalThis.FinoraLocale?.language==='en' ? 'Data changed. Reload before saving.' :
+        'Dữ liệu đã thay đổi. Hãy tải lại trang trước khi lưu.'),{status:409})
     if (response.status === 401 || response.status === 403)
-      throw new Error(t("Phiên đăng nhập đã thay đổi. Hãy kiểm tra tài khoản Google."))
+      throw Object.assign(new Error(t("Phiên đăng nhập đã thay đổi. Hãy kiểm tra tài khoản Google.")),{relock:!!userId})
     if (path === '/api/config' && response.status === 404) return {configured:false}
     if (!response.ok) throw new Error((t("Máy chủ từ chối yêu cầu (HTTP")+" ") + response.status + ').')
     if (response.status === 204) return null
     if (!response.headers.get('content-type')?.includes('application/json'))
       throw new Error(t("Trang này chưa hỗ trợ đồng bộ Finora."))
-    return response.json()
+    const result=await response.json()
+    const id=response.headers.get('X-Finora-Commit')
+    if(id && result && typeof result==='object')Object.defineProperty(result,commit,{value:id})
+    return result
   }
 
   async function session() {
@@ -3523,347 +5186,434 @@ th{font-weight:550}
     })
     const target = new URL(result.url)
     if (target.origin !== 'https://accounts.google.com') throw new Error(t("Địa chỉ đăng nhập Google không hợp lệ."))
-    // Only resume an explicit sync request in the tab that initiated sign-in.
-    try { sessionStorage.setItem('finora.connectAt', String(Date.now())) } catch {}
     location.assign(target.href)
   }
 
+  // Only ciphertext is cached across reads. A different unlocked box
+  // (including after recovery) starts with a complete read.
+  const cache = new WeakMap()
+  const yearPurpose = (year,revision) => 'year:'+year+':'+revision
+
   function forUser(userId) {
-    async function read() {
-      const row = await request('/api/profile', undefined, userId)
-      if (row?.revision === 0 && row.data === null) return row
-      if (!Number.isSafeInteger(row?.revision) || row.revision < 1 || row.data?.demo !== false)
-        throw new Error(t("Hồ sơ đồng bộ không hợp lệ."))
-      return {data:StoragePFM.validate(row.data), revision:row.revision}
+    const invalid=()=>new Error(t("Hồ sơ đồng bộ không hợp lệ."))
+    const header=box=>JSON.stringify(VaultPFM.validate(box.envelope))
+    const purpose=(box,revision)=>'profile:'+revision+':'+header(box)
+    const personal=data=>{
+      const clean=StoragePFM.validate(data)
+      if(clean.demo)throw invalid()
+      return clean
     }
-    async function write(data, expectedRevision) {
-      const payload = StoragePFM.validate(data)
-      if (payload.demo) throw new Error(t("Không thể đồng bộ dữ liệu mẫu."))
-      const result = await request('/api/profile', {data:payload,expectedRevision}, userId)
-      if (result?.revision !== expectedRevision + 1) throw new Error(t("Chưa xác nhận được phiên bản đã lưu."))
+
+    // Legacy plaintext is accepted only during first-time enrollment.
+    let previous, pending
+    async function inspect(box){
+      const cached=box && cache.get(box)
+      const row=await request('/api/profile',undefined,userId,cached?.revision)
+      if(row?.data?.format===2){
+        for(const [year,part] of Object.entries(row.data.years)){
+          if(part.body)continue
+          const old=cached?.years[year]
+          if(!old || old.revision!==part.revision)throw invalid()
+          part.body=old.body
+        }
+      }
+      if(row?.revision===0&&row.data===null)return row
+      if(!Number.isSafeInteger(row?.revision)||row.revision<1)throw invalid()
+      if(row.data?.vault){
+        VaultPFM.validate(row.data.vault)
+        if(!row.data.body)throw invalid()
+      }else{
+        personal(row.data)
+        previous={revision:row.revision,years:{},parts:{},commit:row[commit]}
+      }
+      return row
+    }
+
+    async function decrypt(row,box,historical=false){
+      const envelope=row.data?.vault && VaultPFM.validate(row.data.vault)
+      if(box.userId!==userId||!row.data?.vault||
+          (historical ? envelope.id!==box.envelope.id : JSON.stringify(envelope)!==header(box)))
+        throw Object.assign(new Error(t("Bảo mật đã thay đổi. Hãy tải lại trang và mở khóa.")),{relock:true})
+      // Reads of old snapshots authenticate their original envelope using
+      // the currently unlocked data key. Never replace the active baseline.
+      const opened=await box.open(row.data.body,purpose({envelope},row.revision))
+      if(row.data.format!==2){
+        const data=personal(opened)
+        if(!historical)previous={revision:row.revision,years:{},parts:{},commit:row[commit]}
+        return data
+      }
+      const years=row.data.years
+      const parts={}
+      if(opened.format!==2 || Object.keys(opened.index).length!==Object.keys(years).length)throw invalid()
+      for(const [year,{revision,body}] of Object.entries(years)){
+        const ref=opened.index[year]
+        if(!ref || ref.revision!==revision || ref.iv!==body.iv ||
+            !Number.isSafeInteger(revision) || revision<1 || revision>row.revision)throw invalid()
+        parts[year]=await box.open(body,yearPurpose(year,revision))
+      }
+      const data=StoragePFM.joinYears(parts)
+      if(historical)return data
+      previous={revision:row.revision,years,parts,commit:row[commit]}
+      cache.set(box,{revision:row.revision,years})
+      return data
+    }
+
+    async function upload(data,expectedRevision,box,guest){
+      if(box.userId!==userId||!Number.isSafeInteger(expectedRevision+1))throw invalid()
+      const clean=personal(data)
+      if(expectedRevision && previous?.revision!==expectedRevision){
+        const row=await inspect(box)
+        if(row.revision!==expectedRevision)throw invalid()
+        if(row.data?.vault)await decrypt(row,box)
+      }
+      const old=previous?.revision===expectedRevision ? previous : null
+      const parts=StoragePFM.splitYears(clean)
+      const fingerprint=JSON.stringify([expectedRevision,old?.commit,header(box),parts,guest])
+      if(pending?.fingerprint===fingerprint)return submit(pending,box)
+      const changes={},years={},index={}
+      const revision=expectedRevision+1
+      for(const [year,part] of Object.entries(parts)){
+        const json=JSON.stringify(part)
+        if(old && JSON.stringify(old.parts[year])===json){
+          years[year]=old.years[year]
+        }else{
+          const context=yearPurpose(year,revision)
+          const body=await box.seal(part,context)
+          if(JSON.stringify(await box.open(body,context))!==json)throw invalid()
+          years[year]=changes[year]={revision,body}
+        }
+        index[year]={revision:years[year].revision,iv:years[year].body.iv}
+      }
+      for(const year of Object.keys(old?.years??{}))if(!parts[year])changes[year]=null
+      const manifest={format:2,index}
+      const context=purpose(box,revision)
+      const body=await box.seal(manifest,context)
+      if(JSON.stringify(await box.open(body,context))!==JSON.stringify(manifest) ||
+          JSON.stringify(StoragePFM.joinYears(parts))!==JSON.stringify(clean))throw invalid()
+      const payload={format:2,vault:box.envelope,body,years:changes}
+      const bodyRequest={data:payload,expectedRevision,requestId:crypto.randomUUID()}
+      if(old?.commit)bodyRequest.expectedCommitId=old.commit
+      if(guest)bodyRequest.guestRevision=guest.revision
+      pending={bodyRequest,guestId:guest?.id,years,parts,fingerprint}
+      return submit(pending,box)
+    }
+
+    async function submit(operation,box){
+      const {bodyRequest,guestId,years,parts}=operation
+      const {expectedRevision}=bodyRequest
+      const result=await request('/api/profile',bodyRequest,userId,undefined,guestId)
+      if(result?.revision!==expectedRevision+1)throw new Error(t("Chưa xác nhận được phiên bản đã lưu."))
+      previous={revision:result.revision,years,parts,commit:result[commit]}
+      cache.set(box,{revision:result.revision,years})
+      pending=null
       return result.revision
     }
-    return {read,write}
+
+    async function read(){
+      const box=VaultPFM.box(userId)
+      const row=await inspect(box)
+      const data=await decrypt(row,box)
+      return {revision:row.revision,data,...(row.data.format===2?{}:{legacy:true})}
+    }
+    async function restore(id){
+      if(!Number.isSafeInteger(id)||id<1)throw invalid()
+      const row=await request('/api/history/'+id,undefined,userId)
+      if(row?.revision!==id)throw invalid()
+      return decrypt(row,VaultPFM.box(userId),true)
+    }
+    return {inspect,decrypt,read,upload,restore,
+      history:()=>request('/api/history',undefined,userId),
+      write:(data,revision,guest)=>upload(data,revision,VaultPFM.box(userId),guest)}
   }
 
   globalThis.CloudPFM = Object.freeze({
     configured:async () => (await request('/api/config'))?.configured === true,
     signIn, session, forUser,
+    guest:(id,payload)=>request('/api/guest',payload,undefined,undefined,id),
     signOut:() => request('/api/auth/sign-out', {})
   })
 })()
 
 </script>
   <script>
-// Compare each month and goal with the last state acknowledged by both sides.
+// Server-authoritative profiles. Never publish a change until the server
+// acknowledges it. Only the temporary guest secret survives an OAuth redirect.
 (() => {
   'use strict'
-  const {t} = globalThis.FinoraLocale ?? require('./locale.js')
-  const empty = () => ({version:1,demo:false,goals:{},snapshots:[]})
-  const personal = data => data && !data.demo
-  const populated = data => data.snapshots.length || Object.keys(data.goals).length
-  const equal = (a,b) => JSON.stringify(a)===JSON.stringify(b)
+  const tr = (vi,en) => FinoraLocale.language === 'en' ? en : vi
+  const changed = () => new Error(tr('Dữ liệu đã thay đổi. Hãy tải lại trang trước khi lưu.',
+    'The data changed. Reload the page before saving.'))
+  const invalid = () => new Error(tr('Không thể xác minh dữ liệu khách.', 'Cannot verify guest data.'))
+  const guestSlot = 'finora.guest.key.v1'
+  const encoder = new TextEncoder()
+  const decoder = new TextDecoder('utf-8', {fatal:true})
+  const codec = StoragePFM
+  const empty = () => ({data:null,revision:0})
+  const labels = new Map(), draftMap = new Map()
+  let viewer, remote, sample, current, saving, candidate
 
-  function merge(base,local,cloud) {
-    const conflicts=[]
-    const merged=empty()
-    for(const kind of ['month','goal']){
-      const records=data=>kind==='month'
-        ? new Map(data.snapshots.map(snapshot=>[snapshot.month,snapshot]))
-        : new Map(Object.entries(data.goals))
-      const original=records(base), mine=records(local), theirs=records(cloud)
-      const keys=new Set([...original.keys(),...mine.keys(),...theirs.keys()])
-      for(const key of Array.from(keys).sort()){
-        const before=original.get(key), left=mine.get(key), right=theirs.get(key)
-        let value=left
-        if(equal(left,before)) value=right
-        else if(!equal(right,before) && !equal(left,right)) conflicts.push({kind,key})
-        // A missing month represents a deletion, an empty month is a real record.
-        if(value===undefined) continue
-        if(kind==='month') merged.snapshots.push(value)
-        else merged.goals[key]=value
+  function base64(bytes) {
+    let text = ''
+    for (let i=0; i<bytes.length; i+=8192)
+      text += String.fromCharCode(...bytes.subarray(i,i+8192))
+    return btoa(text)
+  }
+  const bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0))
+  function guestSecret(create = false) {
+    const stored = sessionStorage.getItem(guestSlot)
+    if (stored) {
+      const secret = JSON.parse(stored)
+      if (!secret?.id || !secret.key || bytes(secret.key).length !== 32) throw invalid()
+      return secret
+    }
+    if (!create) return null
+    const secret = {id:crypto.randomUUID(),key:base64(crypto.getRandomValues(new Uint8Array(32)))}
+    sessionStorage.setItem(guestSlot,JSON.stringify(secret))
+    return secret
+  }
+  const guestKey = secret => crypto.subtle.importKey('raw',bytes(secret.key),'AES-GCM',false,['encrypt','decrypt'])
+  const params = (secret,revision,iv) => ({
+    name:'AES-GCM',iv,additionalData:encoder.encode(JSON.stringify(['Finora','guest',1,secret.id,revision]))
+  })
+
+  async function decodeGuest(secret, row) {
+    if (!Number.isSafeInteger(row?.revision) || row.revision < 1 || !row.body) throw invalid()
+    const iv = bytes(row.body.iv)
+    if (iv.length !== 12) throw invalid()
+    const raw = new Uint8Array(await crypto.subtle.decrypt(params(secret,row.revision,iv),
+      await guestKey(secret),bytes(row.body.ct)))
+    try {
+      const data = codec.fromJSON(decoder.decode(raw))
+      if (data.demo) throw invalid()
+      return {revision:row.revision,data,expiresAt:row.expiresAt}
+    } finally { raw.fill(0) }
+  }
+
+  async function guest() {
+    const secret = guestSecret()
+    if (!secret) return null
+    const row = await CloudPFM.guest(secret.id)
+    if (!row) {
+      if (guestSecret()?.id === secret.id) sessionStorage.removeItem(guestSlot)
+      return null
+    }
+    const record = await decodeGuest(secret,row)
+    candidate = {id:secret.id,revision:record.revision}
+    return record
+  }
+
+  async function saveGuest(data, expectedRevision) {
+    const secret = guestSecret(!expectedRevision)
+    if (!secret || (expectedRevision && candidate?.id !== secret.id)) throw changed()
+    const raw = encoder.encode(codec.toJSON(data))
+    if (raw.length > 1024*1024)
+      throw new Error(tr('Dữ liệu khách vượt 1 MiB. Hãy đăng nhập trước khi lưu.',
+        'Guest data exceeds 1 MiB. Sign in before saving.'))
+    const revision = expectedRevision + 1
+    const iv = crypto.getRandomValues(new Uint8Array(12))
+    let body
+    try {
+      const encrypted = await crypto.subtle.encrypt(params(secret,revision,iv),await guestKey(secret),raw)
+      body = {iv:base64(iv),ct:base64(new Uint8Array(encrypted))}
+    } finally { raw.fill(0) }
+    await decodeGuest(secret,{body,revision})
+    let result
+    try {
+      result = await CloudPFM.guest(secret.id,{body,expectedRevision})
+    } catch (error) {
+      // A lost acknowledgement may already have committed. Only accept a
+      // server copy with the exact expected revision and authenticated data.
+      const row = await CloudPFM.guest(secret.id).catch(() => null)
+      if (row?.revision !== revision ||
+          codec.toJSON((await decodeGuest(secret,row)).data) !== codec.toJSON(data)) throw error
+      result = row
+    }
+    if (result?.revision !== revision) throw changed()
+    candidate = {id:secret.id,revision}
+    return {revision,data,expiresAt:result.expiresAt}
+  }
+
+  function clear() {
+    viewer = remote = sample = current = candidate = null
+    labels.clear()
+    draftMap.clear()
+  }
+
+  async function open(id = null) {
+    if (saving) throw changed()
+    clear()
+    viewer = id
+    if (id) {
+      remote = CloudPFM.forUser(id)
+      const row = await remote.read()
+      if (row.legacy) row.revision = await remote.write(row.data,row.revision)
+      current = {data:row.data,revision:row.revision}
+    } else current = await guest() || empty()
+    return read()
+  }
+
+  function read() {
+    if (!current) throw changed()
+    if (viewer) VaultPFM.box(viewer)
+    return structuredClone(current)
+  }
+
+  async function save(data,expected,label,receipt,claim) {
+    if (saving || !current || current.revision !== expected || data.demo) throw changed()
+    const clean = codec.validate(data)
+    const before = current
+    saving = true
+    try {
+      const next = remote ? {data:clean,revision:await remote.write(clean,expected,claim)} :
+        await saveGuest(clean,expected)
+      if (before !== current) throw changed()
+      current = next
+      if (remote && expected) {
+        const id = String(expected)
+        if (label) labels.set(id,label)
+        if (receipt) receipt.id = id
       }
-    }
-    return {merged,conflicts}
+      if (claim) {
+        candidate = null
+        if (guestSecret()?.id === claim.id) sessionStorage.removeItem(guestSlot)
+      }
+      return current.revision
+    } finally { saving = false }
   }
 
-  async function run({userId,remote,resolve}) {
-    if(!userId) throw new Error(t("Cần đăng nhập lại để đồng bộ."))
-    const db=globalThis.LocalPFM
-    const {validate}=globalThis.StoragePFM
-    const current=await db.read()
-    const meta=await db.meta()
-    if(meta.userId && meta.userId!==userId)
-      throw new Error(t("Dữ liệu trên máy đã liên kết với tài khoản khác."))
-
-    const server=await remote.read()
-    if(server.data?.demo) throw new Error(t("Không thể đồng bộ dữ liệu mẫu."))
-    if(meta.base && !server.data)
-      throw new Error(t("Không tìm thấy hồ sơ đã đồng bộ. Hãy kiểm tra tài khoản trước khi tiếp tục."))
-    const cloud=server.data?validate(server.data):empty()
-    const base=meta.base?validate(meta.base):empty()
-    // A missing or demo profile has no personal edits. An explicitly saved
-    // empty personal profile, however, can contain intentional deletions.
-    const local=personal(current.data)?validate(current.data):base
-    const {merged,conflicts}=merge(base,local,cloud)
-    const preview=conflicts.length || (!meta.base && populated(local) && populated(cloud) && !equal(local,cloud))
-    const choice=preview ? await resolve({local,cloud,merged,conflicts}) : merged
-    if(!choice) throw new Error(t("Đã hủy hợp nhất dữ liệu."))
-    const data=validate(choice)
-    if(data.demo) throw new Error(t("Không thể đồng bộ dữ liệu mẫu."))
-
-    // Persist the merge and its rollback point together before uploading.
-    // Compare retries with the cloud state the user has just reviewed.
-    let revision=current.revision
-    const next={...meta,userId}
-    if(preview) next.backup={local,cloud}
-    let cloudRevision=server.revision
-    if(!server.data || !equal(data,cloud)){
-      if(server.data) Object.assign(next,{base:cloud,cloudRevision})
-      revision=await db.commit(data,revision,next,server.data)
-      cloudRevision=await remote.write(data,server.revision)
-    }else if(equal(data,current.data) && equal(data,meta.base) && cloudRevision===meta.cloudRevision){
-      return {data,revision}
-    }
-    revision=await db.commit(data,revision,{...next,base:data,cloudRevision})
-    return {data,revision}
+  async function moveGuest(data,expected,guestRevision) {
+    if (!remote || !candidate || candidate.revision !== guestRevision || guestSecret()?.id !== candidate.id)
+      throw changed()
+    return save(data,expected,undefined,undefined,candidate)
   }
 
-  globalThis.SyncPFM=Object.freeze({run,merge})
+  async function history() {
+    if (!remote) return []
+    VaultPFM.box(viewer)
+    return (await remote.history()).map(({revision,time}) => {
+      const id = String(revision)
+      return {id,time,label:labels.get(id) || tr('Phiên bản ','Version ') + id}
+    })
+  }
+
+  function drafts(scope) {
+    const prefix = scope + ':'
+    return {
+      prefix,encode:(_,raw) => raw,decode:(_,raw) => raw,
+      getItem:key => draftMap.get(key) ?? null,
+      setItem:(key,value) => draftMap.set(key,value),
+      removeItem:key => draftMap.delete(key)
+    }
+  }
+
+  function demo(next) {
+    if (next && !next.demo) throw changed()
+    if (next) sample = codec.validate(next)
+    return structuredClone(sample ??= PFM.sample())
+  }
+
+  globalThis.LocalPFM = Object.freeze({
+    canSync:true,open,clear,read,save,guest,moveGuest,history,demo,drafts,
+    busy:() => !!saving,
+    restore:id => remote.restore(Number(id)),
+    recover:() => current?.data ? codec.toJSON(read().data) : null,
+    meta:() => ({userId:viewer,cloudRevision:current?.revision,expiresAt:current?.expiresAt})
+  })
 })()
 
 </script>
   <script>
-﻿(() => {
-  'use strict'
-  const {t,locale} = globalThis.FinoraLocale ?? require('./locale.js')
-  const {escape}=PFM
-  const cloud=CloudPFM
-  const local=LocalPFM
-  const button=(id,label)=>`<button class="btn" id="${id}">${label}</button>`
-  const summary=data=>t("{0} tháng, {1} mục tiêu", data.snapshots.length, Object.keys(data.goals).length)
-  function describe(data,{kind,key}){
-    if(kind==='goal') return data.goals[key]?.toLocaleString(locale) ?? t("Không có")
-    const month=data.snapshots.find(m=>m.month===key)
-    return month?month.items.map(i=>escape(i.name)+' '+escape(i.variant||'')+' · '+i.value.toLocaleString(locale)+' ₫').join('<br>')||t("Tháng trống"):t("Không có")
-  }
-  globalThis.createSyncUI=({session:identity,unavailable,popup,dialog,download,failure,blocked,update})=>{
+// Account controls only. No background merge or persistent client database.
+(() => {
+  const {language,t}=FinoraLocale
+  const tr=(vi,en)=>language==='en'?en:vi
+  const {escape,icon}=PFM
+  globalThis.createSyncUI=({session,popup,dialog,failure,importProfile,blocked})=>{
+    const strip=document.querySelector('#account-strip')
     const find=id=>popup.querySelector('#'+id)
-    let demoMode=false
-    let message=identity?t("Chưa đồng bộ"):t("Chỉ lưu trên máy"),busy=false,pending=false,detail=''
-
-    function status(text){
-      message=text
-      document.querySelector('#cloud-state').textContent=text
+    let demoMode=false, busy=false, checking=false
+    const guestLabel=tr('Lưu tạm tối đa 24 giờ · Giữ tab mở','Temporary storage up to 24h · Keep this tab open')
+    const action=session?tr('Tải lại','Reload'):tr('Đăng nhập để lưu lâu dài','Sign in to keep data')
+    function status(){
+      if(!navigator.onLine)return tr('Mất mạng · chưa thể lưu','Offline · saving unavailable')
+      if(demoMode)return tr('Dữ liệu mẫu','Sample data')
+      return session?tr('Đã mã hóa trên trình duyệt','Encrypted in browser'):guestLabel
     }
-    function preview({local,cloud,merged,conflicts,transfer=false}){
-      return new Promise(resolve=>{
-        dialog(transfer?t("Chuyển hồ sơ khách"):t("Xem trước hợp nhất"),`${transfer?`<p>${t("Chuyển dữ liệu và lịch sử của khách vào tài khoản")} `+escape(identity.email)+`${t(". Sau khi chuyển, hồ sơ khách sẽ trống. Finora sẽ đồng bộ sau khi lưu.")}</p>`:''}<p>${t("{0} có {1}. {2} có {3}. Dự kiến giữ {4} nếu ưu tiên {5} khi trùng kỳ.", transfer?t("Hồ sơ khách"):t("Trên máy"), summary(local), transfer?t("Hồ sơ tài khoản trên máy"):t("Tài khoản"), summary(cloud), summary(merged), transfer?t("bản khách"):t("bản trên máy"))}</p>
-          ${conflicts.map((c,i)=>`<fieldset><legend>${c.kind==='month'?t("Tháng"):t("Mục tiêu")} ${escape(c.key)}</legend>
-          <p>${transfer?t("Khách"):t("Trên máy")}<br>${describe(local,c)}</p><p>${transfer?t("Tài khoản trên máy"):t("Đám mây")}<br>${describe(cloud,c)}</p>
-          <select aria-label="${t("Giữ bản cho {0}", escape(c.key))}" id="choice${i}"><option value="">${t("Chọn bản giữ lại")}</option><option value="local">${transfer?t("Khách"):t("Trên máy")}</option><option value="cloud">${transfer?t("Tài khoản trên máy"):t("Đám mây")}</option></select></fieldset>`).join('')}
-          <div class="popup-foot">${button('apply',transfer?t("Xác nhận chuyển"):t("Xác nhận hợp nhất"))}</div>`)
-        popup.addEventListener('close',()=>resolve(null),{once:true})
-        find('apply').onclick=()=>{
-          const result=structuredClone(merged)
-          for(const [i,c] of conflicts.entries()){
-            const choice=find('choice'+i).value
-            if(!choice)return failure(t("Hãy chọn bản giữ lại cho từng kỳ."))
-            const source=choice==='cloud'?cloud:local
-            if(c.kind==='month'){
-              result.snapshots=result.snapshots.filter(m=>m.month!==c.key).concat(source.snapshots.filter(m=>m.month===c.key))
-            }else if(Object.hasOwn(source.goals,c.key))result.goals[c.key]=source.goals[c.key]
-            else delete result.goals[c.key]
-          }
-          resolve(result)
-          popup.close()
-        }
-      })
-    }
-    const channel=local.canSync&&globalThis.BroadcastChannel?new BroadcastChannel('finora-session'):null
-    function reset(){
-      document.body.replaceChildren()
-      location.reload()
-    }
-    if(channel)channel.onmessage=reset
-    async function refresh(){
-      if(document.hidden)return
-      try{
-        const current=await cloud.session()
-        if(current?.userId!==identity?.userId)return reset()
-      }catch{if(identity)status(t("Không kết nối · Chờ đồng bộ"));return}
-      run()
+    function changed(){
+      strip.querySelector('#cloud-state').textContent=status()
     }
     function demo(active){
       demoMode=active
-      const button=document.querySelector('.manual-sync')
-      if(!button.dataset.original)button.dataset.original=button.innerHTML
-      button.innerHTML=active?t("Thoát chế độ mẫu"):button.dataset.original
+      const button=strip.querySelector('.manual-sync')
       button.dataset.action=active?'start':'synchronize'
-      status(active?t("Dữ liệu mẫu · Không đồng bộ"):identity?t("Chưa đồng bộ"):t("Chỉ lưu trên máy"))
-      if(!active)run()
+      button.textContent=active?t('Thoát chế độ mẫu'):action
+      changed()
     }
-
-    async function transfer(guest){
-      if(busy||blocked())return
-      busy=true
-      try{
-        const current=await local.read()
-        const incoming=guest.data
-        const mine=current.data||{version:1,demo:false,goals:{},snapshots:[]}
-        const {merged,conflicts}=SyncPFM.merge({goals:{},snapshots:[]},incoming,mine)
-        const selected=await preview({local:incoming,cloud:mine,merged,conflicts,transfer:true})
-        if(!selected)return
-        if((await cloud.session())?.userId!==identity.userId)return reset()
-        const clean=StoragePFM.validate(selected)
-        const revision=await local.moveGuest(clean,current.revision,guest.revision)
-        update({data:clean,revision})
-        channel?.postMessage('transfer')
-        status(t("Đã chuyển vào tài khoản · Chờ đồng bộ"))
-      }catch(e){return failure(e.message)}
-      finally{busy=false}
-      await run(identity.userId)
+    async function login(){
+      if(!await CloudPFM.configured())return failure(t('Máy chủ chưa bật đăng nhập Google.'))
+      await CloudPFM.signIn()
     }
     async function manual(){
-      if(!identity){
-        if(!local.canSync||blocked()||!navigator.onLine)return menu()
-        const button=document.querySelector('.manual-sync')
-        button.disabled=true
-        try{
-          if(!await cloud.configured())return menu()
-          await cloud.signIn()
-        }finally{button.disabled=false}
-        return
-      }
-      if(busy)return failure(t("Đang đồng bộ…"))
-      await run(identity.userId)
-    }
-    async function run(account){
-      const manual=!!account
-      if(blocked()||!local.canSync)return
-      if(busy){pending=true;return}
+      if(blocked()||busy)return
+      if(session)return location.reload()
       busy=true
-      try{
-        const linked=(await local.meta()).userId
-        if(!manual&&!linked)return
-        if(!navigator.onLine)return status(t("Ngoại tuyến · Chờ đồng bộ"))
-        const session=await cloud.session()
-        if(!session||session.userId!==identity?.userId)return reset()
-        if(session.userId!==(account||linked))throw new Error(t("Tài khoản đã thay đổi. Hãy xác nhận lại tài khoản đồng bộ."))
-        status(t("Đang đồng bộ…"))
-        const result=await SyncPFM.run({userId:session.userId,remote:cloud.forUser(session.userId),
-          resolve:options=>{
-            if(!manual||document.querySelector('dialog[open]'))throw new Error(t("Chọn Đồng bộ ngay để xem và hợp nhất dữ liệu."))
-            return preview(options)
-          }})
-        if(result.data)update(result)
-        detail=''
-        status(t("Đã đồng bộ lúc")+" "+new Date().toLocaleTimeString(locale))
-      }catch(e){
-        detail=e.message
-        status(t("Chưa đồng bộ · Xem chi tiết"))
-        try{
-          const record=await local.read()
-          if(record.data)update(record)
-        }catch{}
-        if(manual)failure(detail)
-      }finally{
-        busy=false
-        if(pending){pending=false;run()}
-      }
-    }
-    function login(){
-      dialog(t("Bật đồng bộ"),`<p>${t("Đăng nhập Google để đồng bộ hồ sơ tài khoản. Nếu có dữ liệu khách, bạn có thể chuyển vào tài khoản hoặc giữ riêng trên máy.")}</p>
-        <div class="popup-foot"><button class="btn primary" id="connect">${t("Tiếp tục với Google")}</button></div>`)
-      find('connect').onclick=async event=>{
-        const button=event.currentTarget
-        button.disabled=true
-        try{await cloud.signIn()}
-        catch(e){button.disabled=false;failure(e.message)}
-      }
+      try{await login()}finally{busy=false}
     }
     async function menu(afterLogin=false){
+      if(demoMode)return dialog(t('Chế độ mẫu'),'<button class="btn" data-action="start">'+t('Thoát chế độ mẫu')+'</button>')
+      if(blocked()||busy)return
+      if(!session){
+        dialog(tr('Phiên khách','Guest session'),`<p>${tr('Dữ liệu được mã hóa trước khi lưu tạm trên máy chủ tối đa 24 giờ. Đóng tab có thể làm mất khóa. Đăng nhập trong tab này để lưu lâu dài.','Data is encrypted before temporary storage on the server for up to 24 hours. Closing this tab can lose the key. Sign in here to keep your data.')}</p>
+          <button class="btn primary" id="connect">${t('Tiếp tục với Google')}</button>`)
+        find('connect').onclick=()=>manual().catch(e=>failure(e.message))
+        return
+      }
+      let guest,error
+      try{guest=await LocalPFM.guest()}catch(e){error=e}
+      const hasGuest=guest?.data&&(guest.data.snapshots.length||Object.keys(guest.data.goals).length)
+      if(afterLogin&&!hasGuest&&!error)return
+      if(afterLogin&&popup.open)return
+      dialog(tr('Tài khoản','Account'),`<p>${escape(session.email)}</p>
+        ${error?'<p>'+escape(error.message)+'</p>':''}
+        ${hasGuest?`<p>${tr('Phiên khách có','Guest session contains')} ${t('{0} tháng, {1} mục tiêu',guest.data.snapshots.length,Object.keys(guest.data.goals).length)}. ${tr('Xem trước khi chuyển. Sau khi lưu thành công, phiên khách sẽ kết thúc.','Review before transferring. Saving ends this guest session.')}</p>
+          <button class="btn primary" id="move-guest">${t('Chuyển dữ liệu khách vào tài khoản')}</button>`:''}
+        <div class="popup-foot"><button class="btn" id="disconnect">${t('Đăng xuất')}</button></div>`)
+      if(hasGuest)find('move-guest').onclick=()=>importProfile(guest.data,tr('Phiên khách','Guest session'),guest)
+      find('disconnect').onclick=async()=>{
+        try{await CloudPFM.signOut();VaultUI.lock()}
+        catch(e){failure(e.message)}
+      }
+    }
+    async function check(){
+      if(!session||checking)return
+      checking=true
       try{
-        if(demoMode)return dialog(t("Chế độ mẫu"),`<p>${t("Bản mẫu lưu riêng trên máy. Hãy thoát chế độ mẫu để quản lý tài khoản hoặc vào Dữ liệu để chuyển bản mẫu thành hồ sơ cá nhân.")}</p><button class="btn primary" data-action="start">${t("Thoát chế độ mẫu")}</button>`)
-        if(!local.canSync)return dialog(t("Đồng bộ thiết bị"),
-          `<p>${t("Hãy mở Finora trên web để đồng bộ. Xuất JSON từ bản này rồi nhập vào bản web để chuyển dữ liệu.")}</p>`)
-        if(blocked())return failure(t("Cần khôi phục dữ liệu trên máy trước."))
-        if(busy)return failure(t("Đang đồng bộ. Vui lòng đợi."))
-        if(!navigator.onLine)return failure(t("Cần kết nối mạng để quản lý đồng bộ."))
-        dialog(t("Đồng bộ thiết bị"),`<p id="checking">${t("Đang kiểm tra tài khoản…")}</p>`)
-        const marker=find('checking')
-        const configured=await cloud.configured()
-        if(!marker.isConnected||!popup.open)return
-        if(!configured)return dialog(t("Đồng bộ thiết bị"),`<p>${t("Máy chủ chưa bật đăng nhập Google. Bạn có thể chuyển dữ liệu bằng bản sao JSON.")}</p>`)
-        const session=await cloud.session()
-        const meta=await local.meta()
-        let guest=null
-        let guestError=false
-        if(session)try{guest=await local.guest()}catch{guestError=true}
-        const hasGuest=guest&&(guest.data.snapshots.length||Object.keys(guest.data.goals).length)
-        if(!marker.isConnected||!popup.open)return
-        if(session?.userId!==identity?.userId)return reset()
-        if(!session)return login()
-        const mismatch=meta.userId&&meta.userId!==session.userId
-        if(afterLogin&&!hasGuest&&!guestError&&!mismatch){
-          popup.close()
-          return run(session.userId)
-        }
-        const backup=!mismatch&&meta.backup
-        const info=mismatch?t("Hồ sơ trên máy đã liên kết với tài khoản khác. Hãy đăng xuất và chọn đúng tài khoản."):
-          meta.userId?detail||message:t("Bạn đang dùng hồ sơ riêng của tài khoản trên thiết bị này. Chọn Đồng bộ ngay để kết nối với máy chủ.")
-        dialog(t("Đồng bộ thiết bị"),`<p>${t("Đã đăng nhập ·")} <strong>${escape(session.email)}</strong></p><p>${escape(info)}</p>
-          <p>${t("Đăng xuất sẽ ẩn hồ sơ tài khoản. Hãy đồng bộ trước để lưu các thay đổi lên máy chủ.")}</p>
-          ${guestError?`<p>${t("Không đọc được hồ sơ khách. Đăng xuất để tải bản gốc trong mục Dữ liệu.")}</p>`:''}
-          ${hasGuest?`<p>${t("Hồ sơ khách có")} `+summary(guest.data)+`${t(". Nếu giữ riêng, dữ liệu này vẫn hiện khi đăng xuất. Bản nháp chưa lưu ở lại hồ sơ khách.")}</p>`+button('move-guest',t("Chuyển dữ liệu khách vào tài khoản")):''}
-          ${backup?button('previous',t("Tải bản trên máy trước khi hợp nhất"))+button('previous-cloud',t("Tải bản đám mây trước khi hợp nhất")):''}
-          <div class="popup-foot">${button('disconnect',t("Đăng xuất"))}${mismatch?'':button('retry',hasGuest?t("Giữ riêng và đồng bộ tài khoản"):t("Đồng bộ ngay"))}</div>`)
-        if(hasGuest)find('move-guest').onclick=()=>transfer(guest)
-        if(backup){
-          const exportCopy=data=>download(StoragePFM.toJSON(data),'Finora-backup.json','application/json')
-          find('previous').onclick=()=>exportCopy(backup.local)
-          find('previous-cloud').onclick=()=>exportCopy(backup.cloud)
-        }
-        if(!mismatch)find('retry').onclick=()=>{popup.close();run(session.userId)}
-        find('disconnect').onclick=async()=>{
-          popup.close()
-          try{await cloud.signOut();detail=''}catch(e){return failure(e.message)}
-          channel?.postMessage('logout')
-          reset()
-        }
-      }catch(e){failure(e.message)}
+        const current=await CloudPFM.session()
+        if(current?.userId!==session.userId||current.unlockKey!==session.unlockKey)VaultUI.lock(false)
+      }
+      catch{changed()}
+      finally{checking=false}
     }
     function start(){
-      const strip=document.querySelector('#account-strip')
-      strip.innerHTML=`<button class="identity" data-action="sync"><span class="avatar">${identity?escape(identity.email[0].toUpperCase()):PFM.icon('lock',16)}</span><span><strong>${identity?escape(identity.email):unavailable?t("Chưa xác minh phiên"):t("Chưa đăng nhập")}</strong><small id="cloud-state" aria-live="polite">${escape(message)}</small></span></button>
-      <button class="manual-sync" data-action="synchronize"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-6v6h6M3 14a9 9 0 0 0 15 5l3-3m0 6v-6h-6"/></svg>${identity?t("Đồng bộ ngay"):local.canSync?t("Đăng nhập để đồng bộ"):t("Cách đồng bộ")}</button>`
-      if(!local.canSync)return status(t("Lưu trên thiết bị này"))
-      window.addEventListener('online',refresh)
-      window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
-      document.addEventListener('visibilitychange',refresh)
-      const callback=new URL(location.href)
-      const connect=callback.searchParams.get('connect')
-      if(connect==='google'||connect==='failed'){
-        let requested=false
-        try{
-          const age=Date.now()-Number(sessionStorage.getItem('finora.connectAt'))
-          sessionStorage.removeItem('finora.connectAt')
-          requested=age>=0&&age<15*60*1000
-        }catch{}
-        callback.searchParams.delete('connect')
-        callback.searchParams.delete('error')
-        callback.searchParams.delete('error_description')
-        history.replaceState(history.state,'',callback.href)
-        if(connect==='failed')return failure(t("Không đăng nhập được Google. Vui lòng thử lại."))
-        channel?.postMessage('login')
-        return menu(requested)
+      strip.innerHTML=`<button class="identity" data-action="sync"><span class="avatar">${icon('lock',16)}</span><span><strong>${session?escape(session.email):tr('Đang dùng thử','Trying Finora')}</strong><small id="cloud-state" aria-live="polite"></small></span></button>
+        <button class="manual-sync" data-action="synchronize">${action}</button>`
+      changed()
+      window.addEventListener('online',changed)
+      window.addEventListener('offline',changed)
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})
+      if(session)setInterval(check,60000)
+      const url=new URL(location.href)
+      const callback=url.searchParams.get('connect')
+      if(callback){
+        for(const key of ['connect','error','error_description'])url.searchParams.delete(key)
+        history.replaceState(history.state,'',url.href)
+        if(callback==='failed')return failure(t('Không đăng nhập được Google. Vui lòng thử lại.'))
       }
-      run()
+      if(session)menu(true).catch(e=>failure(e.message))
     }
-    return {manual,menu,start,demo,busy:()=>busy,status:()=>message,changed:()=>setTimeout(()=>run(),0)}
+    return {manual,menu,start,demo,changed,status,busy:()=>busy}
   }
 })()
-
 
 </script>
   <script>
@@ -3874,8 +5624,18 @@ th{font-weight:550}
   // An import has no shared history. A missing key never means deletion.
   function planImport(data,next,loadError){
     if(data.demo||loadError)return null
-    const empty={snapshots:[],goals:{}}
-    const {merged,conflicts}=SyncPFM.merge(empty,data,next)
+    const merged=structuredClone(data), conflicts=[]
+    const saved=new Map(data.snapshots.map(s=>[s.month,s]))
+    for(const item of next.snapshots){
+      if(!saved.has(item.month))merged.snapshots.push(item)
+      else if(JSON.stringify(saved.get(item.month))!==JSON.stringify(item))
+        conflicts.push({kind:'month',key:item.month})
+    }
+    merged.snapshots.sort((a,b)=>a.month.localeCompare(b.month))
+    for(const [key,value] of Object.entries(next.goals)){
+      if(!Object.hasOwn(data.goals,key))merged.goals[key]=value
+      else if(data.goals[key]!==value)conflicts.push({kind:'goal',key})
+    }
     const months=merged.snapshots.length-data.snapshots.length
     const goals=Object.keys(merged.goals).length-Object.keys(data.goals).length
     return {merged,conflicts,months,goals}
@@ -3913,10 +5673,13 @@ th{font-weight:550}
     const find=id=>document.getElementById(id)
     const plan=planImport(data,next,loadError)
     const last=next.snapshots.at(-1)
-    const target=session?(t("tài khoản")+" ")+escape(session.email):t("khách trên trình duyệt này")
-    const warning=session?(" "+t("Các thay đổi sẽ áp dụng trên các thiết bị khác khi đồng bộ.")):''
-    const safety=loadError?t("Hãy tải bản gốc trước khi thay thế hồ sơ bị lỗi."):
-      t("Finora lưu bản cũ trong lịch sử phục hồi trên máy 30 ngày khi dữ liệu thay đổi.")
+    const tr=(vi,en)=>FinoraLocale.language==='en'?en:vi
+    const target=session?(t("tài khoản")+" ")+escape(session.email):tr("khách tạm thời","temporary guest")
+    const warning=session?tr(" Thao tác ghi trực tiếp vào tài khoản."," This writes to your account."):''
+    const safety=session?tr("Bản trước được lưu trong lịch sử máy chủ.","The previous version stays in server history."):tr("Phiên khách không có lịch sử phục hồi.","Guest sessions have no recovery history.")
+    const removed=data.snapshots.filter(s=>!next.snapshots.some(item=>item.month===s.month)).length
+    const removedGoals=Object.keys(data.goals).filter(y=>!Object.hasOwn(next.goals,y)).length
+    const impact=tr('Số tháng và mục tiêu bị xóa','Months and goals removed')+' · '+removed+' / '+removedGoals
     const option=(id,symbol,title,detail)=>`<button class="option" id="${id}"><span class="tile">${icon(symbol,18)}</span>
       <span><strong>${title}</strong><small>${detail}</small></span>${icon('chevron-right',16)}</button>`
     const first=plan&&!data.snapshots.length&&!Object.keys(data.goals).length
@@ -3951,7 +5714,7 @@ th{font-weight:550}
       if(find('import-missing'))find('import-missing').onclick=()=>accept(plan.merged)
       if(first){find('import-first').onclick=()=>commit(next);return}
       find('import-replace').onclick=()=>confirmAction(t("Thay thế toàn bộ hồ sơ?"),
-        `${t("Thay toàn bộ hồ sơ {0} bằng", target)} <strong>${escape(name)}</strong> ${t("({0}). Các kỳ không có trong tệp sẽ bị xóa.{1} {2}", summary(next), warning, safety)}`,
+        `${impact}<br>${t("Thay toàn bộ hồ sơ {0} bằng", target)} <strong>${escape(name)}</strong> ${t("({0}). Các kỳ không có trong tệp sẽ bị xóa.{1} {2}", summary(next), warning, safety)}`,
         next.demo?t("Nhập làm dữ liệu cá nhân"):t("Thay thế dữ liệu"),()=>commit(next),true)
     }
 
@@ -4000,18 +5763,24 @@ th{font-weight:550}
   const blank=()=>({version:1,demo:false,snapshots:[],goals:{}})
   const latest=data=>data.snapshots.at(-1)?.month || now
   const pageKey=()=>Object.hasOwn(Views.pages,location.hash.slice(1))?location.hash.slice(1):'overview'
-  let session=null, unavailable=false
-  if(LocalPFM.canSync){
-    try{session=await CloudPFM.session()}catch{unavailable=true}
-  }
-  let data,loadError,version=null
+  const tr=(vi,en)=>language==='en'?en:vi
+  let session=null,data,loadError,version=null,profileId,saving=false
   try {
-    const record=await LocalPFM.open(session?.userId)
+    if(location.protocol==='file:')throw Error(tr('Hãy mở Finora trên máy chủ để sử dụng.','Open Finora on the server to continue.'))
+    session=await CloudPFM.session()
+    const {id,record}=await VaultUI.open(session)
+    profileId=id
     data=record.data
     version=record.revision
-  } catch(error){loadError=error.message}
+  }catch(error){return VaultUI.stop(session,error)}
+  addEventListener('beforeunload',event=>{
+    if(saving||document.querySelector('.ed-modal[open]')||popup.open&&popup.querySelector('#amount')){
+      event.preventDefault()
+      event.returnValue=true
+    }
+  })
   data ??= blank()
-  const profileScope=session?'account:'+session.userId:'guest'
+  const profileScope=profileId?'account:'+profileId:'guest'
   const guideKey='finora.guide.'+profileScope
   let guide=true
   try{guide=localStorage.getItem(guideKey)!=='done'}catch{}
@@ -4041,9 +5810,10 @@ th{font-weight:550}
       const year=state.month.slice(0,4)
       const tips=document.createElement('section')
       tips.className='next-steps'
-      tips.innerHTML=`<strong>${t("Đã lưu tháng đầu tiên")}</strong>
+      tips.innerHTML=`<strong>${session?t("Đã lưu tháng đầu tiên"):tr('Đã lưu tạm tháng đầu tiên','First month saved temporarily')}</strong>
+        ${session?'':`<button class="link" data-action="sync">${tr('Đăng nhập để giữ dữ liệu vừa nhập','Sign in to keep the data you entered')}</button>`}
         ${data.goals[year]?'':`<button class="link" data-action="goal">${t("Đặt mục tiêu năm")} `+year+'</button>'}
-        <button class="link" data-action="json">${t("Sao lưu JSON")}</button>
+        <button class="link" data-action="backup">${VaultUI.backupTitle}</button>
         ${action('dismissGuide',t("Ẩn gợi ý"),'x')}`
       $('#main .statement').after(tips)
     }
@@ -4082,7 +5852,7 @@ th{font-weight:550}
     $('#footer').innerHTML=`<div class="wrap footer-bar">
       <div class="footer-brand">${Overview.homeLink()}<small>v1.3</small></div>
       <button data-action="about">${icon("info",18)}${t("Giới thiệu & liên lạc")}</button>
-      <button data-action="data">${icon(data.demo?"database":"download",18)}${data.demo?t("Quản lý dữ liệu mẫu"):t("Sao lưu dữ liệu")}</button>
+      <button data-action="data">${icon("database",18)}${tr('Cài đặt','Settings')}</button>
     </div>`
   }
   function navigate(page,filter=''){
@@ -4098,7 +5868,12 @@ th{font-weight:550}
     if(el) el.textContent=message
     else toast(message)
   }
-  async function save(next,month,message,goHome=false,recover=false,label){
+  async function save(next,month,message,goHome=false,recover=false,label,claim){
+    if(saving)return false
+    if(!navigator.onLine&&!next.demo){failure(tr('Chưa lưu được. Hãy giữ trang mở, kết nối lại rồi thử lưu.','Changes were not saved. Keep this page open, reconnect and try again.'));return false}
+    saving=true
+    const saveStatus=$('#save-status')
+    saveStatus.textContent=tr('Đang lưu…','Saving…')
     const wasDemo=data.demo
     const receipt={}
     try{
@@ -4106,16 +5881,21 @@ th{font-weight:550}
       if(sync.busy())throw new Error(t("Đang đồng bộ. Hãy lưu lại sau giây lát."))
       const clean=db.validate(next)
       if(clean.demo)await LocalPFM.demo(clean)
+      else if(claim)version=await LocalPFM.moveGuest(clean,version,claim.revision)
       else version=await LocalPFM.save(clean,version,label,receipt)
       data=clean
       loadError=null
-    }catch(error){failure(error.message);return false}
+    }catch(error){
+      if(error.relock)VaultUI.lock()
+      else failure(tr('Chưa xác nhận lưu thành công. ','Save could not be confirmed. ')+error.message)
+      return false
+    }finally{saving=false;saveStatus.textContent=''}
     state.month=month
     state.filter=''
     if(popup.open) popup.close()
     if(goHome) navigate('overview')
     else render()
-    toast(message)
+    toast(!session&&!data.demo?tr('Đã lưu tạm','Saved temporarily')+' · '+monthText(month):message)
     if(!data.demo){
       if(wasDemo)sync.demo(false)
       else sync.changed()
@@ -4205,29 +5985,15 @@ th{font-weight:550}
     sync.demo(false)
   }
 
-  function importProfile(next,name){
-    showImport({next,name,data,session,loadError,dialog,save,showDemo,failure,latest,confirmAction})
+  function importProfile(next,name,claim){
+    showImport({next,name,data,session,loadError,dialog,save:(...args)=>save(...args,claim),showDemo,failure,latest,confirmAction})
   }
 
   async function versions(){
     const list=await LocalPFM.history()
-    const deleted=list.filter(item=>item.label.startsWith('Trước khi xóa'))
-    dialog(t("Lịch sử phục hồi"),`<p>${t("Các bản sao trên thiết bị này được giữ 30 ngày. Khôi phục sẽ thay toàn bộ hồ sơ hiện tại và lưu lại một bản trước khi thay.")}</p>
-      <div class="version-filter"><button class="btn" id="all-versions" aria-pressed="true">${t("Tất cả ({0})", list.length)}</button>
-      <button class="btn" id="trash" aria-pressed="false">${t("Thùng rác ({0})", deleted.length)}</button></div>
-      <p id="empty-trash" hidden>${t("Chưa có tháng hoặc mục tiêu nào bị xóa trong 30 ngày qua.")}</p>
-      ${list.length?list.map((item,i)=>`<button class="option" data-version="${i}"><span class="tile">${icon('history',17)}</span>
-        <span><strong>${escape(historyLabel(item.label))}</strong><small>${t("{0} · {1} tháng · {2} mục tiêu", new Date(item.time).toLocaleString(locale), item.months, item.goals)}</small></span>${icon('chevron-right',16)}</button>`).join(''):`<p>${t("Chưa có bản sao. Khi bạn thay đổi dữ liệu, bản cũ sẽ xuất hiện ở đây.")}</p>`}`)
-    function filter(deletions){
-      $('#all-versions').setAttribute('aria-pressed',String(!deletions))
-      $('#trash').setAttribute('aria-pressed',String(deletions))
-      $('#empty-trash').hidden=!deletions||deleted.length>0
-      for(const btn of popup.querySelectorAll('[data-version]')){
-        btn.hidden=deletions&&!deleted.includes(list[btn.dataset.version])
-      }
-    }
-    $('#all-versions').onclick=()=>filter(false)
-    $('#trash').onclick=()=>filter(true)
+    dialog(t("Lịch sử phục hồi"),`<p>${tr("Chọn một phiên bản trên máy chủ để xem trước khi khôi phục.","Select a server version to review before restoring.")}</p>
+      ${list.map((item,i)=>`<button class="option" data-version="${i}"><span class="tile">${icon('history',17)}</span>
+        <span><strong>${escape(item.label||String(item.id))}</strong><small>${new Date(item.time).toLocaleString(locale)}</small></span></button>`).join('')||t("Chưa có bản sao. Khi bạn thay đổi dữ liệu, bản cũ sẽ xuất hiện ở đây.")}`)
     for(const btn of popup.querySelectorAll('[data-version]')){
       btn.onclick=()=>review(list[btn.dataset.version]).catch(e=>failure(e.message))
     }
@@ -4242,8 +6008,8 @@ th{font-weight:550}
     const removedMonth=prior.snapshots.find(s=>entry.label==='Trước khi xóa tháng '+s.month)
     const removedYear=Object.keys(prior.goals).find(y=>entry.label==='Trước khi xóa mục tiêu '+y)
     const single=removedMonth&&missing.includes(removedMonth)||removedYear&&goals.includes(removedYear)
-    dialog(t("Khôi phục dữ liệu"),`<p>${escape(historyLabel(entry.label))} · ${new Date(entry.time).toLocaleString(locale)}<br>${t("{0} tháng · {1} mục tiêu.", entry.months, entry.goals)}</p>
-      ${session?`<p>${t("Thay đổi sẽ áp dụng cho tài khoản khi đồng bộ.")}</p>`:''}
+    dialog(t("Khôi phục dữ liệu"),`<p>${escape(historyLabel(entry.label))} · ${new Date(entry.time).toLocaleString(locale)}<br>${t("{0} tháng · {1} mục tiêu.", prior.snapshots.length, Object.keys(prior.goals).length)}</p>
+      ${session?`<p>${tr("Thay đổi sẽ lưu vào tài khoản.","Changes will be saved to your account.")}</p>`:''}
       <button id="download-version" class="btn">${t("Tải bản JSON")}</button>
       ${single?`<button id="recover-one" class="btn primary">${t("Khôi phục")} `+(removedMonth?monthText(removedMonth.month):(t("mục tiêu")+" ")+removedYear)+'</button>':''}
       ${!single&&(missing.length||goals.length)?`<p>${t("Có thể thêm lại {0} tháng và {1} mục tiêu còn thiếu mà vẫn giữ các kỳ hiện có.", missing.length, goals.length)}</p><button id="recover-missing" class="btn primary">${t("Chỉ thêm phần còn thiếu")}</button>`:''}
@@ -4264,6 +6030,10 @@ th{font-weight:550}
       t("Khôi phục"),()=>restore(prior,t("Đã khôi phục hồ sơ")),true)
   }
   function download(text,name,mime){
+    if(/\.(csv|json)$/i.test(name))return VaultUI.plain(()=>saveFile(text,name,mime))
+    saveFile(text,name,mime)
+  }
+  function saveFile(text,name,mime){
     const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}))
     const link=document.createElement('a')
     link.href=url
@@ -4272,25 +6042,25 @@ th{font-weight:550}
     setTimeout(()=>URL.revokeObjectURL(url),30000)
   }
   function dataMenu(){
-    const option=(key,symbol,title,desc)=>`<button class="option" data-action="${key}"><span class="tile">${icon(symbol)}</span>
-      <span><strong>${title}</strong><small>${desc}</small></span>${icon('chevron-right',16)}</button>`
-    dialog(t("Quản lý dữ liệu"),`<p>${t("{0}Dữ liệu được lưu trên thiết bị. Hãy sao lưu trước khi xóa dữ liệu duyệt web hoặc chuyển thiết bị.", data.demo?(t("Đang dùng dữ liệu mẫu.")+" "):'')}</p>
-      ${data.demo?option('start','arrow',t("Thoát chế độ mẫu"),t("Trở về hồ sơ của bạn"))+
-        option('personal','plus',t("Dùng làm dữ liệu cá nhân"),t("Xem lại trước khi thay thế hồ sơ")):
-        !loadError?option('versions','history',t("Lịch sử phục hồi"),t("Hoàn tác và khôi phục trong 30 ngày"))+
-        option('sample','layers',t("Xem dữ liệu mẫu"),t("Bản mẫu lưu riêng trên máy, không đồng bộ")):''}
-      ${data.demo?'':option('sync','lock',t("Đồng bộ thiết bị"),sync.status())}
-      ${option('json','download',t("Xuất JSON"),t("Sao lưu toàn bộ lịch sử và mục tiêu"))}
-      ${option('csv','download',t("Xuất CSV"),t("Mở bằng Excel hoặc ứng dụng bảng tính"))}
-      ${option('import','upload',t("Nhập dữ liệu"),t("Khôi phục từ tệp JSON hoặc CSV của Finora"))}
-      <input hidden type="file" id="file" accept=".json,.csv,application/json,text/csv">
-      <small>${t("Tệp xuất chứa số liệu đầy đủ, kể cả khi chế độ ẩn đang bật. Hãy giữ tệp ở nơi riêng tư.")}</small>`)
+    dialog(tr('Cài đặt','Settings'),Views.dataSettings({
+      demo:data.demo,account:!!session,status:sync.status(),backupTitle:VaultUI.backupTitle,
+      passwordTitle:profileId&&VaultUI.changeTitle
+    }))
     bindFile($('#file'))
+    // Probe metadata only. Keep the import entry if storage discovery is unavailable.
+    const legacy=popup.querySelector('[data-action=legacy]')
+    if(legacy)try{
+      if(!localStorage.getItem(db.key)&&indexedDB.databases){
+        indexedDB.databases().then(dbs=>{
+          if(!dbs.some(item=>item.name==='finora'))legacy.hidden=true
+        }).catch(()=>{})
+      }
+    }catch{}
   }
   function pickImport(){
     const input=document.createElement('input')
     input.type='file'
-    input.accept='.json,.csv,application/json,text/csv'
+    input.accept='.finora,.json,.csv,application/json,text/csv'
     input.hidden=true
     document.body.append(input)
     bindFile(input,true)
@@ -4303,10 +6073,11 @@ th{font-weight:550}
       if(!file) return
       try{
         if(file.size>32*1024*1024)throw new Error(t("Tệp vượt quá 32 MB."))
-        if(!/\.(json|csv)$/i.test(file.name))throw new Error(t("Chỉ hỗ trợ tệp JSON hoặc CSV."))
+        if(!/\.(json|csv|finora)$/i.test(file.name))throw new Error(t("Chỉ hỗ trợ tệp .finora, JSON hoặc CSV."))
         const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
-        const next=/\.csv$/i.test(file.name)?db.fromCSV(content):db.fromJSON(content)
-        if(!input.isConnected||(!direct&&!popup.open))return
+        const next=/\.finora$/i.test(file.name)?await VaultUI.restore(content):/\.csv$/i.test(file.name)?db.fromCSV(content):db.fromJSON(content)
+        input.value=''
+        if(!next||!input.isConnected||(!direct&&!popup.open))return
         importProfile(next,file.name)
       }catch(error){
         input.value=''
@@ -4396,6 +6167,20 @@ th{font-weight:550}
       delete goals[y]
       save({...data,goals},state.month,t("Đã xóa mục tiêu"),false,false,'Trước khi xóa mục tiêu '+y)
     },true),
+    backup:()=>VaultUI.backup(data,download,'Finora-'+now),
+    password:()=>sync.busy()?failure(t("Đang đồng bộ…")):VaultUI.change(session),
+    legacy:async()=>{
+      const options=await LegacyPFM.list(session?.userId)
+      dialog(tr('Dữ liệu cũ','Legacy data'),`<p>${options.length?tr('Xem lại trước khi nhập. Dữ liệu gốc vẫn ở thiết bị.','Review before importing. Originals stay on this device.'):tr('Không tìm thấy hồ sơ cũ.','No old profiles found.')}</p>`+
+        options.map((item,i)=>`<button class="btn" data-legacy="${i}">${escape(item.label)}</button>`).join(''))
+      for(const btn of popup.querySelectorAll('[data-legacy]'))btn.onclick=async()=>{
+        try{
+          const item=options[btn.dataset.legacy]
+          const next=await item.read()
+          if(next)importProfile(next,item.label)
+        }catch(error){failure(error.message)}
+      }
+    },
     json:()=>download(db.toJSON(data),'Finora-'+now+'.json','application/json'),
     csv:()=>download(db.toCSV(data),'Finora-'+now+'.csv','text/csv'),
     import:()=>$('#file').click(),
@@ -4427,25 +6212,12 @@ th{font-weight:550}
   })
   window.addEventListener('storage',e=>{
     if(e.key==='finora.hidden'){state.hidden=e.newValue==='1';render()}
-    if(e.key===db.key||e.key===null)failure(t("Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang."))
+
   })
-  const sync=createSyncUI({session,unavailable,popup,dialog,download,failure,
-    blocked:()=>!!loadError||data.demo,
-    update:record=>{
-      if(data.demo||record.revision===version)return
-      if(document.querySelector('dialog[open]')&&db.toJSON(data)!==db.toJSON(record.data)){
-        failure(t("Dữ liệu đã thay đổi. Hãy tải lại trước khi sửa tiếp."))
-        return
-      }
-      const followLatest=state.month===latest(data)
-      data=record.data
-      version=record.revision
-      if(followLatest)state.month=latest(data)
-      render()
-    }
-  })
+  const sync=createSyncUI({session,popup,dialog,failure,importProfile,blocked:()=>saving||data.demo})
   render()
   sync.start()
+  if(profileId)VaultUI.controls()
 })()
 
 </script>

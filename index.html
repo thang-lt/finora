@@ -11,14 +11,16 @@
   <link rel="stylesheet" href="editor.css">
   <link rel="stylesheet" href="design.css">
   <link rel="stylesheet" href="holdings.css">
+  <link rel="stylesheet" href="vault.css">
 </head>
 <body>
   <header id="top"></header>
-  <section id="account-strip" class="wrap" aria-label="Tài khoản và đồng bộ"></section>
+  <section id="account-strip" class="wrap" aria-label="Tài khoản"></section>
   <main id="main" class="wrap"></main>
   <footer id="footer"></footer>
   <dialog id="popup"></dialog>
   <div id="toast" role="status"></div>
+  <div id="save-status" role="status"></div>
   <noscript>Vui lòng bật JavaScript để dùng Finora. <span lang="en">Enable JavaScript to use Finora.</span></noscript>
   <script src="locale.js"></script>
   <script src="model.js"></script>
@@ -30,9 +32,12 @@
   <script src="overview.js"></script>
   <script src="editor.js"></script>
   <script src="views.js"></script>
-  <script src="local.js"></script>
+  <script src="argon2id.js"></script>
+  <script src="vault.js"></script>
+  <script src="vault-ui.js"></script>
+  <script src="legacy.js"></script>
   <script src="cloud.js"></script>
-  <script src="sync.js"></script>
+  <script src="online.js"></script>
   <script src="sync-ui.js"></script>
   <script src="import-ui.js"></script>
   <script src="app.js"></script>

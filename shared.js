@@ -6,6 +6,7 @@
     history:'<path d="M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l3 2"/>',
     target:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="1.6"/>',
     database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+    settings:'<path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 3v6m8 0v6m-6 0v6"/>',
     eye:'<path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     hidden:'<path d="M3 3l18 18M9 5c5-2 10 1 13 7l-2 3M6 6l-4 6q7 11 16 5M10 10a3 3 0 0 0 4 4"/>',
     'chevron-left':'<path d="M15 6l-6 6 6 6"/>','chevron-right':'<path d="M9 6l6 6-6 6"/>',

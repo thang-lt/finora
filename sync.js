@@ -40,6 +40,8 @@
       throw new Error(t("Dữ liệu trên máy đã liên kết với tài khoản khác."))
 
     const server=await remote.read()
+    if(meta.cloudRevision>server.revision)
+      throw new Error(t("Phiên bản trên máy chủ cũ hơn lần đồng bộ cuối. Đã dừng đồng bộ."))
     if(server.data?.demo) throw new Error(t("Không thể đồng bộ dữ liệu mẫu."))
     if(meta.base && !server.data)
       throw new Error(t("Không tìm thấy hồ sơ đã đồng bộ. Hãy kiểm tra tài khoản trước khi tiếp tục."))
@@ -61,7 +63,7 @@
     const next={...meta,userId}
     if(preview) next.backup={local,cloud}
     let cloudRevision=server.revision
-    if(!server.data || !equal(data,cloud)){
+    if(server.legacy || !server.data || !equal(data,cloud)){
       if(server.data) Object.assign(next,{base:cloud,cloudRevision})
       revision=await db.commit(data,revision,next,server.data)
       cloudRevision=await remote.write(data,server.revision)
